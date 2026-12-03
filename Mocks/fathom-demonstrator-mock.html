@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fathom demonstrator: four views (mock, synthetic data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+[hidden]{display:none!important}
+a{color:#1F3A5F}a:hover{color:#0F223A}
+.g{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.v{display:inline-block;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.vh{background:#1D4E89;color:#FFFFFF}
+.vm{background:#A2410F;color:#FFFFFF}
+.vd{background:#FBE7C6;color:#5C3500;border:1px solid #D9A650}
+.vc{background:#FFFFFF;color:#374151;border:1px dashed #6B7280}
+td,th{padding:12px 10px;border-bottom:1px solid #E6E3DB;vertical-align:top;text-align:left}
+.k{font-size:12px;font-weight:700;letter-spacing:0.06em;color:#5A6169}
+.mv{font-size:13px;padding:4px 9px;border-radius:6px;border:1px solid #C9C6BC;background:#FBFAF7}
+nav a[aria-current="page"]{color:#16191D!important;font-weight:600;border-bottom-color:#1F3A5F!important}
+[id^="g-"]{scroll-margin-top:16px}
+[id^="g-"]:target{background:#FFF4D6;border-radius:6px;outline:4px solid #FFF4D6}
+:focus-visible{outline:3px solid #1F3A5F;outline-offset:2px}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #16191D; background: #F6F5F1; min-height: 100vh">
+  <div style="background: #16191D; color: #F6F5F1; font-size: 12px; letter-spacing: 0.06em; padding: 8px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px">
+    <span style="font-weight: 600"><a class="g" href="#g-synthetic">SYNTHETIC DATA</a> · ILLUSTRATIVE FIGURES · MOCK FOR FEEDBACK</span>
+    <span><a class="g" href="#g-manifest">Assumptions list</a> v0.3 · Data v2026.11 (synthetic) · <a class="g" href="#g-cutoff">Evidence cutoff</a> Nov 30, 2026</span>
+  </div>
+
+  <header style="max-width: 1360px; margin: 0 auto; padding: 24px 32px 0; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Fathom</span>
+        <span style="font-size: 14px; color: #5A6169">Synthetic state · Child care</span>
+      </div>
+      <span style="font-size: 13px; color: #5A6169">Everyone sees the same claims and labels at the same time</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5A6169">THE QUESTION</span>
+      <span style="font-size: 17px; flex: 1 1 420px">Will the subsidy proposal add <strong>10,000 staffed slots</strong> within <strong>three years</strong>?</span>
+      <span style="font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #C9C6BC; background: #FBFAF7; color: #3E444B">Goal and horizon: chosen by legislative budget staff · <a class="g" href="#g-stipulated">stipulated</a></span>
+    </div>
+    <nav aria-label="Views" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #DEDCD5">
+      <a href="#map" data-tab="map" style="text-decoration: none; padding: 10px 14px; font-size: 15px; color: #4A5058; border-bottom: 3px solid transparent">Possibility map</a>
+      <a href="#plans" data-tab="plans" style="text-decoration: none; padding: 10px 14px; font-size: 15px; color: #4A5058; border-bottom: 3px solid transparent">Plans</a>
+      <a href="#watch" data-tab="watch" style="text-decoration: none; padding: 10px 14px; font-size: 15px; color: #4A5058; border-bottom: 3px solid transparent">What to watch</a>
+      <a href="#studies" data-tab="studies" style="text-decoration: none; padding: 10px 14px; font-size: 15px; color: #4A5058; border-bottom: 3px solid transparent">Studies worth funding</a>
+      <a href="#glossary" style="text-decoration: none; padding: 10px 14px; font-size: 15px; color: #4A5058; margin-left: auto">Glossary</a>
+    </nav>
+  </header>
+
+<main id="view-map" data-view="map" aria-label="Possibility map" style="max-width: 1360px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+    <section aria-labelledby="ruled" style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 28px; display: flex; flex-wrap: wrap; gap: 28px">
+      <div style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #FFFFFF; background: #A2410F; padding: 4px 10px; border-radius: 6px">RULED OUT</span>
+          <span style="font-size: 13px; color: #3E444B">Same result under all 7 <a class="g" href="#g-explanation">explanations</a> of the shortage · <a class="g" href="#g-ruled-out">what “ruled out” means</a></span>
+        </div>
+        <h1 id="ruled" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Subsidy-only cannot reach 10,000 staffed slots in three years</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #3E444B; max-width: 680px">The most staff the best historical rates could supply is still below the fewest the target needs. Reaching this did not require settling why child care is scarce.</p>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 4px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+            <div style="flex: 0 0 230px; font-size: 14px"><strong>Fewest staff needed</strong><br><span style="color: #5A6169; font-size: 12px">Arithmetic: ratio rules × leanest age mix</span></div>
+            <div style="flex: 1 1 300px; height: 28px; background: #EFEDE7; border-radius: 6px; position: relative">
+              <div style="width: 86.7%; height: 100%; background: #1F3A5F; border-radius: 6px"></div>
+            </div>
+            <div style="flex: 0 0 90px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">1,300</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+            <div style="flex: 0 0 230px; font-size: 14px"><strong>Most staff available</strong><br><span style="color: #5A6169; font-size: 12px">Best 10-year rates, at proposed pay</span></div>
+            <div style="flex: 1 1 300px; height: 28px; background: #EFEDE7; border-radius: 6px">
+              <div style="width: 73.3%; height: 100%; background: #C8682F; border-radius: 6px"></div>
+            </div>
+            <div style="flex: 0 0 90px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">1,100</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #3E444B">
+            <span style="padding: 3px 9px; border-radius: 999px; background: #F3E4DA; color: #6E2B08; font-weight: 600">Short by at least 200 staff</span>
+            <span style="padding: 3px 9px; border-radius: 999px; border: 1px solid #C9C6BC"><a class="g" href="#g-central">Central estimate</a> ≈ 1,000 · not relied on</span>
+            <span style="padding: 3px 9px; border-radius: 999px; border: 1px solid #C9C6BC">Most slots the plan could staff ≈ 8,500</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #5A6169">
+          <span>The staff floor is an <a class="g" href="#g-accounting">accounting bound</a>; the comparison with staff available is a <a class="g" href="#g-capacity">capacity bound</a></span>
+          <a href="#g-claim-record">Full claim record ›</a>
+        </div>
+      </div>
+
+      <div style="flex: 2 1 340px; min-width: 0; background: #FBFAF7; border: 1px solid #E6E3DB; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">Holds only if</h2>
+        <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.4">
+          <li>Goal counted as <a class="g" href="#g-staffed">staffed slots</a> <span style="color: #5A6169">· <a class="g" href="#g-stipulated">stipulated</a></span></li>
+          <li>Current staff-to-child ratio rules <span style="color: #5A6169">· <a class="g" href="#g-measured-rule">measured as rule</a>, state licensing rules</span></li>
+          <li>Wages at the proposed subsidy rates <span style="color: #5A6169">· <a class="g" href="#g-stipulated">stipulated</a></span></li>
+          <li>Three-year horizon <span style="color: #5A6169">· <a class="g" href="#g-stipulated">stipulated</a></span></li>
+          <li>Worker sources counted: new graduates, returning workers, recruits from other states <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, workforce and training records</span></li>
+        </ul>
+        <div style="border-top: 1px solid #E6E3DB; padding-top: 12px; font-size: 14px; line-height: 1.45">
+          <strong>Would change with</strong> a longer horizon, higher pay, or looser ratios. Looser ratios trade capacity against quality: a choice about values, not settled here.
+        </div>
+        <button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 16px; font: 600 14px Inter, sans-serif; color: #1F3A5F; background: #FFFFFF; border: 1px solid #1F3A5F; border-radius: 8px; cursor: pointer">Add a worker source we missed</button>
+        <span style="font-size: 12px; color: #5A6169">Adding a source forces this bound to be rechecked.</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px">
+      <section aria-labelledby="check" style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="check" style="margin: 0; font-size: 17px; font-weight: 700">Check the question: what counts as a slot</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <div style="flex: 1 1 150px; border: 1px solid #E6E3DB; border-radius: 8px; padding: 12px">
+            <div style="font-size: 13px; color: #5A6169"><a class="g" href="#g-licensed">Licensed capacity</a></div>
+            <div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">142,000</div>
+            <div style="font-size: 12px; color: #5A6169"><a class="g" href="#g-measured">measured</a> · state licensing register</div>
+          </div>
+          <div style="flex: 1 1 150px; border: 2px solid #1F3A5F; border-radius: 8px; padding: 12px">
+            <div style="font-size: 13px; color: #1F3A5F; font-weight: 600"><a class="g" href="#g-staffed">Staffed capacity</a> · used for the goal</div>
+            <div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">128,500</div>
+            <div style="font-size: 12px; color: #5A6169"><a class="g" href="#g-measured">measured</a> · licensing register joined to workforce register</div>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">The 13,500 gap traces to about 1,100 rooms closed for lack of staff, many with waitlists. Licensed capacity overstates the slots families can use.</p>
+        <span style="align-self: flex-start; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #E8EDF4; color: #1F3A5F; font-weight: 600">A choice, not a fact: the questioner picked staffed slots</span>
+      </section>
+
+      <section aria-labelledby="expl" style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
+          <h2 id="expl" style="margin: 0; font-size: 17px; font-weight: 700"><a class="g" href="#g-explanation">Explanations</a> kept side by side (7)</h2>
+          <button type="button" style="min-height: 44px; padding: 0 14px; font: 600 14px Inter, sans-serif; color: #FFFFFF; background: #1F3A5F; border: 0; border-radius: 8px; cursor: pointer">+ Add explanation or factor</button>
+        </div>
+        <div style="font-size: 13px; background: #E8EDF4; color: #16191D; border-radius: 8px; padding: 10px 12px; line-height: 1.45"><strong>All 7 agree:</strong> staff, not funding, limit new staffed slots within three years.</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px">
+          <span>Affordability</span>
+          <span>Workforce: pay</span>
+          <span>Workforce beyond pay</span>
+          <span>Awareness of eligibility</span>
+          <span>Fit: hours, place, trust, type</span>
+          <span>Durability of arrangements</span>
+          <span>Refusal of offered care</span>
+        </div>
+        <div style="font-size: 13px; line-height: 1.45; color: #3E444B; border-top: 1px solid #E6E3DB; padding-top: 10px"><strong>Where they split:</strong> why eligible families do not use subsidy. Awareness, fit, durability and refusal point to different fixes.</div>
+      </section>
+    </div>
+
+    <section aria-labelledby="open" style="background: #FFFFFF; border: 1px dashed #8A8F96; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <h2 id="open" style="margin: 0; font-size: 17px; font-weight: 700">Still <a class="g" href="#g-open">open</a>: not yet examined</h2>
+        <span style="font-size: 13px; color: #5A6169">Each is a limit that could still sink a plan that clears staffing</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+        <span style="padding: 6px 10px; border-radius: 8px; border: 1px dashed #8A8F96">Rooms and facilities</span>
+        <span style="padding: 6px 10px; border-radius: 8px; border: 1px dashed #8A8F96">New slots vs where waiting families live</span>
+        <span style="padding: 6px 10px; border-radius: 8px; border: 1px dashed #8A8F96">Provider finances</span>
+        <span style="padding: 6px 10px; border-radius: 8px; border: 1px dashed #8A8F96">Licensing processing times</span>
+        <span style="padding: 6px 10px; border-radius: 8px; border: 1px dashed #8A8F96">Would eligible families who don't apply use the slots?</span>
+      </div>
+    </section>
+
+    <p style="margin: 0; font-size: 13px; color: #5A6169">Fathom shows no forecasts, no probabilities the evidence cannot support, and no recommendation of which plan to adopt. Terms with a dotted underline link to the glossary below.</p>
+  </main>
+<main id="view-plans" data-view="plans" aria-label="Plans" style="max-width: 1360px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">Each plan, tested against every explanation</h1>
+        <p style="margin: 0; font-size: 15px; color: #3E444B">A plan <a class="g" href="#g-holds">holds up</a> only if it holds up under all seven <a class="g" href="#g-explanation">explanations</a>. Where they disagree, the verdict says on what.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px">
+        <a class="v vh" href="#g-holds" style="text-decoration: none">Holds up</a>
+        <a class="v vm" href="#g-misses" style="text-decoration: none">Misses the target</a>
+        <a class="v vd" href="#g-depends" style="text-decoration: none">Depends on…</a>
+        <a class="v vc" href="#g-cannot-tell" style="text-decoration: none">Cannot tell yet</a>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; overflow-x: auto">
+      <table style="border-collapse: collapse; width: 100%; min-width: 1180px; font-size: 14px">
+        <thead>
+          <tr style="background: #FBFAF7">
+            <th scope="col" rowspan="2" style="width: 230px; font-size: 13px; color: #5A6169">Plan</th>
+            <th scope="colgroup" colspan="7" style="font-size: 12px; letter-spacing: 0.06em; color: #5A6169; padding-bottom: 4px; border-bottom: 0">WHY IS CARE SCARCE? EACH EXPLANATION</th>
+            <th scope="col" rowspan="2" style="width: 250px; font-size: 13px; color: #5A6169">Verdict</th>
+            <th scope="col" rowspan="2" style="width: 200px; font-size: 13px; color: #5A6169"><a class="g" href="#g-waiting">What waiting costs</a> · undo?</th>
+          </tr>
+          <tr style="background: #FBFAF7; font-size: 12px; color: #3E444B">
+            <th scope="col">Afford­ability</th>
+            <th scope="col">Pay</th>
+            <th scope="col">Work beyond pay</th>
+            <th scope="col">Aware­ness</th>
+            <th scope="col">Fit</th>
+            <th scope="col">Dura­bility</th>
+            <th scope="col">Refusal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><strong>Status quo</strong><br><span style="font-weight: 400; font-size: 12px; color: #5A6169">Baseline, always shown</span></th>
+            <td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td>
+            <td><span class="v vm">Misses the target</span><div style="font-size: 13px; margin-top: 6px; color: #3E444B">No added staff route</div></td>
+            <td style="font-size: 13px; color: #3E444B">Each year without pipeline growth pushes the earliest feasible date back ≈ 1 year</td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>Subsidy only</strong><br><span style="font-weight: 400; font-size: 12px; color: #5A6169">Raise subsidy payment rates</span></th>
+            <td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td><td><span class="v vm">Misses</span></td>
+            <td><span class="v vm">Misses the target</span><div style="font-size: 13px; margin-top: 6px; color: #3E444B">Most staff available (1,100) is below the fewest needed (1,300). At most ≈ 8,500 staffed slots</div></td>
+            <td style="font-size: 13px; color: #3E444B">Reversible · error shows within a year</td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>Revised plan</strong><br><span style="font-weight: 400; font-size: 12px; color: #5A6169">Subsidy + wage supplement + funded apprenticeships</span></th>
+            <td><span class="v vd">Depends</span></td><td><span class="v vd">Depends</span></td><td><span class="v vd">Depends</span></td><td><span class="v vc">Can't tell</span></td><td><span class="v vc">Can't tell</span></td><td><span class="v vc">Can't tell</span></td><td><span class="v vc">Can't tell</span></td>
+            <td><span class="v vc">Cannot tell yet</span><div style="font-size: 13px; margin-top: 6px; color: #3E444B">Clears staffing only if it adds 200–400 staff beyond the pipeline. Demand limits <a class="g" href="#g-open">not yet examined</a></div><a href="#watch" style="font-size: 13px">What to watch ›</a></td>
+            <td style="font-size: 13px; color: #3E444B">Partly reversible · apprenticeship funding is a multi-year commitment</td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>Start pipeline expansion now</strong><br><span style="font-weight: 400; font-size: 12px; color: #5A6169">An action, not a full plan</span></th>
+            <td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td><td><span class="v vh">Holds</span></td>
+            <td><span class="v vh">Holds up</span><div style="font-size: 13px; margin-top: 6px; color: #3E444B">Every route to the target needs ≥ 1,300 more staff. <a class="g" href="#g-reach">Reach</a>: child care target only; covers starting, not scale</div></td>
+            <td style="font-size: 13px; color: #3E444B">Each year of delay ≈ 1 year later earliest date</td>
+          </tr>
+          <tr style="background: #FFFBF3">
+            <th scope="row" style="border-bottom: 0"><strong>Parity plan: pay equal to public pre-K</strong><br><span style="font-weight: 400; font-size: 12px; color: #5A6169">Wage supplement paid only to credentialed staff</span></th>
+            <td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td><td style="border-bottom: 0"><span class="v vd">Depends</span></td>
+            <td style="border-bottom: 0"><span class="v vd">Depends on an effect <a class="g" href="#g-unmeasured">not measured</a></span><div style="font-size: 13px; margin-top: 6px; color: #3E444B">How much hours, calendar and workload pull credentialed staff to pre-K once pay is equal. No size given</div></td>
+            <td style="font-size: 13px; color: #3E444B; border-bottom: 0">Hard to reverse once parity is in statute</td>
+          </tr>
+          <tr style="background: #FFFBF3">
+            <td colspan="10" style="padding-top: 0">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px">
+                <span style="font-weight: 700; color: #5C3500"><a class="g" href="#g-warning">Warnings</a>, raised before testing:</span>
+                <span style="padding: 4px 10px; border-radius: 999px; border: 1px solid #D9A650; background: #FFFFFF"><a class="g" href="#g-new-doors">New doors</a>: the credential also qualifies staff for public pre-K jobs</span>
+                <span style="padding: 4px 10px; border-radius: 999px; border: 1px solid #D9A650; background: #FFFFFF"><a class="g" href="#g-unmeasured">Not measured, not zero</a>: hours, calendar, workload</span>
+                <span style="padding: 4px 10px; border-radius: 999px; border: 1px solid #D9A650; background: #FFFFFF"><a class="g" href="#g-shared-pool">Shared pool</a>: draws on the same workers as pre-K</span>
+                <a href="#g-warning">How warnings are raised ›</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px">
+      <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700"><a class="g" href="#g-reach">Reach</a> of these verdicts</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Child care target only. Elder care, disability care and public pre-K hire from the same workers, so a plan that draws on them moves a shortage rather than closing it.</p>
+      </section>
+      <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700">Bring another party's plan</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">A provider association or the agency can submit its own plan. It is tested by the same rules; who proposed it never changes a label.</p>
+        <button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 16px; font: 600 14px Inter, sans-serif; color: #1F3A5F; background: #FFFFFF; border: 1px solid #1F3A5F; border-radius: 8px; cursor: pointer">Submit a plan</button>
+      </section>
+    </div>
+
+    <p style="margin: 0; font-size: 13px; color: #5A6169">No forecasts, no probabilities the evidence cannot support, no recommendation of which plan to adopt. Terms with a dotted underline link to the glossary below.</p>
+  </main>
+<main id="view-watch" data-view="watch" aria-label="What to watch" style="max-width: 1360px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">What to watch, and when to look again</h1>
+      <p style="margin: 0; font-size: 15px; color: #3E444B; max-width: 820px">Every conditional verdict and warning carries a <a class="g" href="#g-trigger">trigger card</a>. <strong><a class="g" href="#g-strength">Strength</a></strong> says what the evidence supports; <strong><a class="g" href="#g-status">status</a></strong> says whether that judgment still stands. They are shown apart, so a strong but outdated claim never looks like a weak one.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 20px">
+
+      <article style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">Revised plan: will it clear staffing?</h2>
+          <a class="v vd" href="#g-depends" style="text-decoration: none">Depends on staffing</a>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Clears the staff floor only if the wage supplement and apprenticeships add 200–400 staff beyond the existing pipeline.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+          <span style="padding: 3px 9px; border-radius: 6px; background: #EEF0F2">Strength: <strong><a class="g" href="#g-capacity">capacity bound</a></strong></span>
+          <span style="padding: 3px 9px; border-radius: 6px; border: 1px solid #1D4E89; color: #1D4E89">● Status: current</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="k">WATCH</span>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <li>Child care vacancy rate <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, workforce register</span></li>
+            <li>Care-worker wage index <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, workforce register and labor-market data</span></li>
+            <li>Care-worker panel: do they plan to stay? Quarterly <span style="color: #5A6169">· <a class="g" href="#g-elicited">elicited</a></span></li>
+          </ul>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; border-top: 1px solid #E6E3DB; padding-top: 12px">
+          <div style="flex: 2 1 240px"><span class="k"><a class="g" href="#g-trigger">WARNING SIGN</a></span><div style="font-size: 14px; margin-top: 4px">Vacancies not falling after 12 months</div></div>
+          <div style="flex: 1 1 140px"><span class="k"><a class="g" href="#g-trigger">LOOK AGAIN</a></span><div style="font-size: 14px; margin-top: 4px; font-weight: 600">Dec 2027</div></div>
+        </div>
+      </article>
+
+      <article style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">Parity plan: will staff leave for public pre-K?</h2>
+          <a class="v vd" href="#g-unmeasured" style="text-decoration: none">Warning: not measured, not zero</a>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">With pay equal, shorter days, a school calendar and lighter work may pull credentialed infant and toddler staff to pre-K. The records never showed these jobs at equal pay, so no size is given.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+          <span style="padding: 3px 9px; border-radius: 6px; background: #EEF0F2">Strength: <strong><a class="g" href="#g-unmeasured">not measurable from records</a></strong>, tested across a range</span>
+          <span style="padding: 3px 9px; border-radius: 6px; border: 1px solid #1D4E89; color: #1D4E89">● Status: current</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="k">WATCH</span>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <li>Share of child care leavers whose next job is public pre-K <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, workforce register</span></li>
+            <li>Same share among credentialed infant and toddler staff <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, workforce register and training records</span></li>
+          </ul>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; border-top: 1px solid #E6E3DB; padding-top: 12px">
+          <div style="flex: 2 1 240px"><span class="k"><a class="g" href="#g-trigger">WARNING SIGN</a></span><div style="font-size: 14px; margin-top: 4px">Share rises above 15% (baseline ≈ 9%)</div></div>
+          <div style="flex: 1 1 140px"><span class="k"><a class="g" href="#g-trigger">LOOK AGAIN</a></span><div style="font-size: 14px; margin-top: 4px; font-weight: 600">6 months after parity starts</div></div>
+        </div>
+      </article>
+
+      <article style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">Start pipeline expansion now</h2>
+          <a class="v vh" href="#g-holds" style="text-decoration: none">Holds up</a>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Every route to the target needs at least 1,300 more staff. <strong><a class="g" href="#g-waiting">Cost of waiting</a>:</strong> each year of delay pushes the earliest feasible date back about a year.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+          <span style="padding: 3px 9px; border-radius: 6px; background: #EEF0F2">Strength: <strong><a class="g" href="#g-accounting">accounting bound</a></strong></span>
+          <span style="padding: 3px 9px; border-radius: 6px; border: 1px solid #1D4E89; color: #1D4E89">● Status: current</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="k">WATCH</span>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55">
+            <li>Apprenticeship enrollments and completions against plan <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, training records</span></li>
+            <li>Time to qualify, by program <span style="color: #5A6169">· <a class="g" href="#g-measured">measured</a>, training records</span></li>
+          </ul>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; border-top: 1px solid #E6E3DB; padding-top: 12px">
+          <div style="flex: 2 1 240px"><span class="k"><a class="g" href="#g-reach">REACH</a></span><div style="font-size: 14px; margin-top: 4px">Child care target only; covers starting, not scale</div></div>
+          <div style="flex: 1 1 140px"><span class="k"><a class="g" href="#g-trigger">LOOK AGAIN</a></span><div style="font-size: 14px; margin-top: 4px; font-weight: 600">Dec 2027</div></div>
+        </div>
+      </article>
+
+      <article style="background: #FFFFFF; border: 2px solid #C98A1E; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 6px; background: #FBE7C6; color: #5C3500">◐ UNDER REASSESSMENT</span>
+          <span style="font-size: 13px; color: #5A6169">Example: what happens when a rule changes</span>
+        </div>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">Infant ratio rule amended, Nov 28, 2026</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">The staff floor of 1,300 leaned on the old infant ratio. Its strength is unchanged, but it no longer counts as <a class="g" href="#g-status">current</a> until rerun.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="k">WHAT IT TOUCHES</span>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px">
+            <span style="padding: 4px 9px; border-radius: 6px; border: 1px solid #C9C6BC">Infant ratio rule</span><span aria-hidden="true">→</span>
+            <span style="padding: 4px 9px; border-radius: 6px; border: 1px solid #C98A1E; background: #FFFBF3">Staff floor</span><span aria-hidden="true">→</span>
+            <span style="padding: 4px 9px; border-radius: 6px; border: 1px solid #C98A1E; background: #FFFBF3">Subsidy-only verdict</span>
+            <span style="padding: 4px 9px; border-radius: 6px; border: 1px solid #C98A1E; background: #FFFBF3">Pipeline verdict</span>
+          </div>
+        </div>
+        <div style="font-size: 14px; border-top: 1px solid #E6E3DB; padding-top: 12px"><strong>Unaffected, still current:</strong> the workforce ceiling of 1,100, the explanations list, the parity plan's warnings.</div>
+      </article>
+    </div>
+  </main>
+<main id="view-studies" data-view="studies" aria-label="Studies worth funding" style="max-width: 1360px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">Studies that could change a decision</h1>
+      <p style="margin: 0; font-size: 15px; color: #3E444B; max-width: 820px">Ranked by how many verdicts each result <a class="g" href="#g-could-move">could move</a>, not by how much precision it adds. Every open verdict produces at least one entry.</p>
+    </div>
+
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+      <li style="background: #FFFFFF; border: 2px solid #1F3A5F; border-radius: 12px; padding: 22px; display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: #1F3A5F">1</div>
+        <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 19px; font-weight: 700">Compare whole jobs: child care against public pre-K, elder care and disability care</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Daily hours, calendar, workload and credential, not just pay, linked to where leavers go next. Gives a range for the effect the records <a class="g" href="#g-unmeasured">cannot show</a>.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="mv">Parity plan: depends on → holds up or misses</span><span class="mv">Revised plan: staffing range narrows</span><span class="mv">Elder and disability care plans: <a class="g" href="#g-shared-pool">shared workers</a></span></div>
+        </div>
+        <div style="flex: 0 1 240px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div><span class="k">COULD MOVE</span><div style="font-weight: 600">4 verdicts · 4 sectors</div></div>
+          <div><span class="k">INDICATIVE COST</span><div>[cost to be set]</div></div>
+          <div><span class="k">TIME</span><div>[months]</div></div>
+        </div>
+      </li>
+
+      <li style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: #1F3A5F">2</div>
+        <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 19px; font-weight: 700">Tell awareness from fit: survey of eligibility beliefs, linked to records</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Ask families what they believe about their eligibility and whether care fits their hours and location; link to who actually qualifies. Asking whether they ever applied shows whether a belief was tested.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="mv">Revised plan: cannot tell yet → a firm range on demand</span><span class="mv">Separates the two leading demand explanations</span></div>
+        </div>
+        <div style="flex: 0 1 240px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div><span class="k">COULD MOVE</span><div style="font-weight: 600">2 verdicts</div></div>
+          <div><span class="k">INDICATIVE COST</span><div>[cost to be set]</div></div>
+          <div><span class="k">TIME</span><div>[months]</div></div>
+        </div>
+      </li>
+
+      <li style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: #1F3A5F">3</div>
+        <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 19px; font-weight: 700">Why arrangements break: subsidy spell lengths and a family panel</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">How long subsidized arrangements last, matched to parents' work schedules; a small panel of families reports why care ended. Their views enter as <a class="g" href="#g-elicited">elicited</a>, never simulated.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="mv">Revised plan: durability limit open → a firm range</span></div>
+        </div>
+        <div style="flex: 0 1 240px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div><span class="k">COULD MOVE</span><div style="font-weight: 600">1 verdict</div></div>
+          <div><span class="k">INDICATIVE COST</span><div>[cost to be set]</div></div>
+          <div><span class="k">TIME</span><div>[months]</div></div>
+        </div>
+      </li>
+
+      <li style="background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 22px; display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 0 0 48px; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: #1F3A5F">4</div>
+        <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 19px; font-weight: 700">Licensing throughput: how fast can new rooms be approved?</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3E444B">Processing times from the licensing register. Shows whether providers that "choose" not to expand are in fact blocked.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="mv">Revised plan: capacity limit open → a firm range</span><span class="mv">Provider expansion: <a class="g" href="#g-cant-wont">won't → can't</a>, if it binds</span></div>
+        </div>
+        <div style="flex: 0 1 240px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div><span class="k">COULD MOVE</span><div style="font-weight: 600">1 verdict</div></div>
+          <div><span class="k">INDICATIVE COST</span><div>[cost to be set]</div></div>
+          <div><span class="k">TIME</span><div>[months]</div></div>
+        </div>
+      </li>
+    </ol>
+
+    <section style="background: #FFFFFF; border: 1px dashed #8A8F96; border-radius: 12px; padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <span class="k"><a class="g" href="#g-gap">MEASUREMENT GAP</a>: NOT MEASURED AT ALL</span>
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700">Where staff go after leaving home-based programs</h2>
+        <p style="margin: 0; font-size: 14px; color: #3E444B">The workforce register records the next employer for center staff only, so the shared-pool warning cannot be checked for home-based care.</p>
+      </div>
+      <span style="font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E8EDF4; color: #1F3A5F; font-weight: 600">Eligible for the <a class="g" href="#g-protected">protected share</a></span>
+    </section>
+  </main>
+<section id="glossary" aria-labelledby="glossary-title" style="font-family: Inter, system-ui, sans-serif; color: #16191D; background: #F6F5F1; border-top: 1px solid #DEDCD5">
+  <div style="max-width: 1360px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 id="glossary-title" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Glossary</h2>
+      <p style="margin: 0; font-size: 15px; color: #3E444B; max-width: 820px">Plain meanings of the terms in these views. Words with a dotted underline link here. Where Fathom's specification uses a different name, it is shown in grey.</p>
+    </div>
+
+    <div style="columns: 3 380px; column-gap: 20px">
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Where a number came from</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-stipulated"><dt style="font-weight: 700">Stipulated</dt><dd style="margin: 0; color: #3E444B">Chosen by a named party, such as the goal and time horizon set by the people asking the question. A choice, not a finding.</dd></div>
+          <div id="g-measured"><dt style="font-weight: 700">Measured</dt><dd style="margin: 0; color: #3E444B">Taken from records, such as the state's licensing, workforce or training records. In these mocks the records are synthetic.</dd></div>
+          <div id="g-measured-rule"><dt style="font-weight: 700">Measured as rule</dt><dd style="margin: 0; color: #3E444B">The text of a rule as written, such as a staff-to-child ratio. Whether the rule actually binds in practice is a separate claim, with its own evidence.</dd></div>
+          <div id="g-elicited"><dt style="font-weight: 700">Elicited</dt><dd style="margin: 0; color: #3E444B">Reported by real people, such as care workers or families in a panel or survey. Never simulated by AI.</dd></div>
+          <div id="g-estimated"><dt style="font-weight: 700">Estimated</dt><dd style="margin: 0; color: #3E444B">Worked out from records by a stated method.</dd></div>
+          <div id="g-assumed"><dt style="font-weight: 700">Assumed</dt><dd style="margin: 0; color: #3E444B">Taken as given for the analysis and labeled, so anyone can question it.</dd></div>
+          <div id="g-imported"><dt style="font-weight: 700">Imported</dt><dd style="margin: 0; color: #3E444B">Taken from another state or study, with a note on how comparable it is.</dd></div>
+        </dl>
+        <p style="margin: 12px 0 0; font-size: 12px; color: #5A6169">Specification: provenance classes</p>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Counting child care</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-licensed"><dt style="font-weight: 700">Licensed capacity</dt><dd style="margin: 0; color: #3E444B">How many children programs are permitted to serve. It can overstate the slots families can use, because a program may lack the staff to open every room.</dd></div>
+          <div id="g-staffed"><dt style="font-weight: 700">Staffed capacity, staffed slots</dt><dd style="margin: 0; color: #3E444B">The slots programs have the staff to run under the ratio rules. The goal in these views is counted this way.</dd></div>
+          <div id="g-central"><dt style="font-weight: 700">Central estimate</dt><dd style="margin: 0; color: #3E444B">The single most likely value. Shown for context only; a ruled-out result never rests on it.</dd></div>
+          <div id="g-synthetic"><dt style="font-weight: 700">Synthetic data</dt><dd style="margin: 0; color: #3E444B">Made-up records shaped like real state records, with known causes planted in them so Fathom can be checked. Every figure is illustrative, not a finding.</dd></div>
+        </dl>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">How strong a finding is</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-strength"><dt style="font-weight: 700">Strength</dt><dd style="margin: 0; color: #3E444B">What the evidence supports, from arithmetic (strongest) through historical capacity to contested. <span style="color: #5A6169">Specification: warrant state</span></dd></div>
+          <div id="g-ruled-out"><dt style="font-weight: 700">Ruled out</dt><dd style="margin: 0; color: #3E444B">Shown unable to work under stated conditions, whichever explanation of the problem is right. The label says whether arithmetic, historical capacity or a named rule makes it so.</dd></div>
+          <div id="g-accounting"><dt style="font-weight: 700">Accounting bound</dt><dd style="margin: 0; color: #3E444B">A limit that follows by arithmetic from the rules, such as staff needed = new slots ÷ children allowed per staff member. No explanation of the shortage changes it. <span style="color: #5A6169">Specification: accounting-excluded</span></dd></div>
+          <div id="g-capacity"><dt style="font-weight: 700">Capacity bound</dt><dd style="margin: 0; color: #3E444B">The most an institution has ever managed, from its best rates in the historical records. It holds only if the future stays within that range. <span style="color: #5A6169">Specification: capacity-bounded</span></dd></div>
+          <div id="g-unmeasured"><dt style="font-weight: 700">Not measured, not zero</dt><dd style="margin: 0; color: #3E444B">The effect of something that never varied enough in the records to be weighed. For example, pre-K always paid more, so no record shows how much shorter days matter at equal pay. Fathom tests the plan across a range of possible effects and never states a size. <span style="color: #5A6169">Specification: unidentified weight</span></dd></div>
+        </dl>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Verdicts on plans</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-holds"><dt style="font-weight: 700">Holds up</dt><dd style="margin: 0; color: #3E444B">Reaches the goal under every explanation and condition examined.</dd></div>
+          <div id="g-misses"><dt style="font-weight: 700">Misses the target</dt><dd style="margin: 0; color: #3E444B">Cannot reach the goal under any explanation examined.</dd></div>
+          <div id="g-depends"><dt style="font-weight: 700">Depends on…</dt><dd style="margin: 0; color: #3E444B">Reaches the goal in some cases and not others, and one named factor decides which. Always comes with a trigger card.</dd></div>
+          <div id="g-cannot-tell"><dt style="font-weight: 700">Cannot tell yet</dt><dd style="margin: 0; color: #3E444B">The evidence does not settle it. The studies view names what would.</dd></div>
+          <div id="g-open"><dt style="font-weight: 700">Open, not yet examined</dt><dd style="margin: 0; color: #3E444B">A limit that could still block a plan but has not been checked yet.</dd></div>
+          <div id="g-explanation"><dt style="font-weight: 700">Explanation</dt><dd style="margin: 0; color: #3E444B">One complete account of why child care is scarce. Several are kept side by side, and Fathom never picks one in order to proceed. <span style="color: #5A6169">Specification: account, explanation ensemble</span></dd></div>
+          <div id="g-reach"><dt style="font-weight: 700">Reach</dt><dd style="margin: 0; color: #3E444B">What a verdict covers and what it does not, such as "the child care target only" or "starting, not scale".</dd></div>
+          <div id="g-waiting"><dt style="font-weight: 700">Cost of waiting</dt><dd style="margin: 0; color: #3E444B">What delaying a decision costs, assessed for every option, including doing nothing.</dd></div>
+          <div id="g-cant-wont"><dt style="font-weight: 700">Can't versus won't</dt><dd style="margin: 0; color: #3E444B">Limits people cannot get past are mapped before any choice is read as a preference. A provider that "chooses" not to expand may in fact be blocked by licensing delays.</dd></div>
+        </dl>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Effects a plan may set off</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-warning"><dt style="font-weight: 700">Warning</dt><dd style="margin: 0; color: #3E444B">A flag raised by fixed rules before a plan is tested, where the plan changes other people's options or relies on behavior the records have never shown. Each shows the rule and evidence that raised it. <span style="color: #5A6169">Specification: second-order warning</span></dd></div>
+          <div id="g-new-doors"><dt style="font-weight: 700">New doors</dt><dd style="margin: 0; color: #3E444B">Options a plan opens or closes for workers, families or providers, such as a credential that also qualifies its holder for public pre-K jobs. <span style="color: #5A6169">Specification: choice-set change</span></dd></div>
+          <div id="g-shared-pool"><dt style="font-weight: 700">Shared pool</dt><dd style="margin: 0; color: #3E444B">Child care, elder care, disability care and public pre-K hire from the same workers. A plan that draws on them may move a shortage rather than close it.</dd></div>
+        </dl>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Keeping findings current</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-status"><dt style="font-weight: 700">Status</dt><dd style="margin: 0; color: #3E444B">Whether a finding still stands: current, aging, under reassessment (something it rests on has changed) or stale. Shown apart from strength, so a strong but outdated finding never looks weak. <span style="color: #5A6169">Specification: validity state</span></dd></div>
+          <div id="g-trigger"><dt style="font-weight: 700">Trigger card</dt><dd style="margin: 0; color: #3E444B">Turns a conditional verdict into something to monitor: what to watch, the warning sign that the verdict may be failing, and the date to look again.</dd></div>
+          <div id="g-manifest"><dt style="font-weight: 700">Assumptions list</dt><dd style="margin: 0; color: #3E444B">The record of every choice and input the analysis rests on. Its version number, with the data version, lets anyone reproduce a result. <span style="color: #5A6169">Specification: binding manifest</span></dd></div>
+          <div id="g-cutoff"><dt style="font-weight: 700">Evidence cutoff</dt><dd style="margin: 0; color: #3E444B">The date of the latest evidence the analysis uses.</dd></div>
+          <div id="g-claim-record"><dt style="font-weight: 700">Claim record</dt><dd style="margin: 0; color: #3E444B">Everything behind one finding: what it rests on, its strength and status, the alternatives considered, and who approved it. <span style="color: #5A6169">Specification: Evidence Status Ledger entry</span></dd></div>
+        </dl>
+      </div>
+
+      <div style="break-inside: avoid; margin-bottom: 20px; background: #FFFFFF; border: 1px solid #DEDCD5; border-radius: 12px; padding: 20px">
+        <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 700">Studies</h3>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.45">
+          <div id="g-could-move"><dt style="font-weight: 700">Could move</dt><dd style="margin: 0; color: #3E444B">The verdicts a study's possible results could change. Studies are ranked by this, not by how much precision they add. <span style="color: #5A6169">Specification: research opportunity</span></dd></div>
+          <div id="g-gap"><dt style="font-weight: 700">Measurement gap</dt><dd style="margin: 0; color: #3E444B">Something not recorded at all, so no analysis can use it until someone measures it.</dd></div>
+          <div id="g-protected"><dt style="font-weight: 700">Protected share</dt><dd style="margin: 0; color: #3E444B">Part of the research funding set aside for measurement gaps, so they are not crowded out by studies of things already measured.</dd></div>
+        </dl>
+      </div>
+
+    </div>
+  </div>
+</section>
+</div>
+<script>
+(function () {
+  var views = ['map', 'plans', 'watch', 'studies'];
+  var current = 'map';
+  function show(name) {
+    current = name;
+    views.forEach(function (v) {
+      document.getElementById('view-' + v).hidden = (v !== name);
+      var tab = document.querySelector('[data-tab="' + v + '"]');
+      if (v === name) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    });
+  }
+  function route() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (views.indexOf(h) >= 0) { show(h); window.scrollTo(0, 0); return; }
+    show(current);
+    var target = h && document.getElementById(h);
+    if (target) target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
