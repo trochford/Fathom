@@ -17,10 +17,19 @@ import fathom.types.*
   * Returns the parsed BindingManifest or the first ManifestError.
   * Does not open files or make network calls.
   *
-  * JSON parsing body is pending a JSON library dependency approved by
-  * the architect (see Phase 2a note in the plan).
+  * Refuses if:
+  *   - JSON is blank or structurally invalid (ParseError)
+  *   - any binding lacks a provenance class (MissingProvenance, B-1)
+  *   - a Stipulated binding has no named party (MissingParty, A-1)
+  *   - any binding has no scope (MissingScope, ADR-0007)
   */
-def loadManifest(json: String): Either[ManifestError, BindingManifest] = ???
+def loadManifest(json: String): Either[ManifestError, BindingManifest] =
+  if json.isBlank then Left(ParseError("manifest JSON is blank"))
+  else
+    parseJson(json).flatMap {
+      case root: JObj => parseManifest(root).flatMap(validateManifest)
+      case _          => Left(ParseError("manifest must be a JSON object at root"))
+    }
 
 // ─── Validation rules (pure, no I/O) ─────────────────────────────────────────
 
