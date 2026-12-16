@@ -1,0 +1,523 @@
+# Framing register — Minnesota DHS demonstrator
+# Scenario S11: Rival framings (Must, D4)
+# RFA rev 1 §2–§7; demonstrator requirements A-5, L-1 to L-10
+#
+# Three parties submitted framings. Each is decomposed below (L-1).
+# Common ground is stated first (L-6): the staffing exclusion holds
+# under every framing (see disputes.common_ground).
+#
+# All decompositions drafted by agent; ratified by Tim Rochford 2026-12-16.
+# No real organization speaks for any party. Names are MN role-name proxies
+# for a demonstration; a production run requires confirmation from actual parties.
+#
+# Stipulations (thresholds not derivable from the evidence record alone)
+# are listed in `stipulations:` and cross-referenced below.
+
+register_version: "1.0"
+state_layout: mn-dhs
+scenario: S11
+ratified_by: Tim Rochford
+ratified_date: "2026-12-16"
+
+# ---------------------------------------------------------------------------
+# Stipulated thresholds — drafted by agent, ratified by Tim Rochford
+# Each has alternatives; a change here reruns the sweep (A-2).
+# ---------------------------------------------------------------------------
+
+stipulations:
+
+  - stipulation_id: ST-1
+    description: >
+      Wage-gap threshold for the provider compensation account.
+      The account is triggered when child care worker median hourly pay
+      (SOC 39-9011) falls more than this percentage below the regional
+      median for comparable healthcare aide roles (SOC 31-1122).
+    adopted_value: "15 percent below SOC 31-1122 regional median"
+    alternatives:
+      - "10 percent below (tighter; more regions trigger)"
+      - "20 percent below (looser; fewer regions trigger; closer to K-12 gap)"
+    measurement_source: "SYN_OCC_WAGE_YR — MED_HRLY by AREA_CD and SOC_CD"
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+
+  - stipulation_id: ST-2
+    description: >
+      Administrative burden indicator for the agency take-up account.
+      Burden is flagged when application-to-decision time in
+      SYN_LIC_APPLICATION exceeds this threshold.
+    adopted_value: "30 calendar days (DECISION_DT minus RECV_DT)"
+    alternatives:
+      - "21 calendar days (tighter; aligns with MN DHS internal target)"
+      - "45 calendar days (looser; flags only severe delays)"
+    measurement_source: "SYN_SUB_APPLICATION — APP_DT, DECISION_DT"
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+
+  - stipulation_id: ST-3
+    description: >
+      Schedule-fit measure for the family advocates framing.
+      A family's arrangement is counted as a schedule fit when the
+      provider's operating days cover the family's primary worker schedule.
+      Stability is defined as an arrangement lasting at least this many
+      continuous months.
+    adopted_value: >
+      Fit: provider DAYS_OPEN covers P1_SCHED_CD (SD = Mon–Fri covered by
+      MTWRF or MTWRFSU; NS = MTWRFSU required; IR = any; EV = MTWRFSU required).
+      Stability: AUTH_END_DT minus AUTH_START_DT ≥ 6 months.
+    alternatives:
+      - "Fit: hours overlap only (HRS_OPEN/HRS_CLOSE vs. P1_WORK_HRS); no schedule-type requirement"
+      - "Stability threshold: 3 months (more permissive; counts short-term arrangements)"
+    measurement_source: >
+      SYN_HH_SURVEY (P1_SCHED_CD, P2_SCHED_CD);
+      SYN_LIC_PROVIDER (DAYS_OPEN, HRS_OPEN, HRS_CLOSE);
+      SYN_SUB_CHILD_MONTH (AUTH_START_DT, AUTH_END_DT)
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+
+  - stipulation_id: ST-4
+    description: >
+      CCAP take-up baseline. Approximately 15 percent of income-eligible
+      families (≤85 percent SMI under R000008) receive CCAP in a given month.
+      This is the starting point for the agency question. Source: MN DHS
+      public program data; reproduced here as a stipulated figure because
+      the synthetic fixture is not drawn from real administrative records.
+    adopted_value: "15 percent take-up among income-eligible families"
+    alternatives:
+      - "12 percent (lower bound from federal CCDF participation analyses)"
+      - "18 percent (upper bound from MN DHS internal estimates)"
+    measurement_source: "Stipulated; not derivable from SYN_SUB_FAMILY_MONTH alone"
+    provenance_class: stipulated
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+
+# ---------------------------------------------------------------------------
+# Common ground (L-6) — stated first in every party's view
+# ---------------------------------------------------------------------------
+
+common_ground:
+  description: >
+    The staffing exclusion (AccountingExcluded, CapacityBounded warrant) holds
+    under every framing. A subsidy-only plan — one that raises payment rates
+    or reduces copays without addressing the workforce — cannot close the
+    capacity gap within the horizon, by arithmetic on staff, ratios and
+    training time, regardless of which causal account is correct.
+    Every lens opens with this result (S2 scenario).
+  warrant_class: AccountingExcluded
+  holds_under: [MN Provider Association, MN DHS, MN Families United]
+  source_scenario: S2
+
+# ---------------------------------------------------------------------------
+# Framings
+# ---------------------------------------------------------------------------
+
+framings:
+
+  - party: MN Provider Association
+    party_role: provider_association
+    submission_date: "2026-12-16"
+    submitted_text: >
+      Licensed child care providers cannot sustain the workforce they need
+      to meet their licensed capacity. Workers leave for comparable roles in
+      elder care, healthcare and K-12 that pay more. Without a wage floor
+      tied to comparable sectors, the shortage persists regardless of subsidy
+      rate changes or eligibility expansions.
+    confirmation: "Ratified without party confirmation (demonstration run; MN role-name proxy)"
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+    decomposition:
+      question:
+        raw: "Will raising wages end the shortage?"
+        restated: >
+          Under which conditions does closing the wage gap between child care
+          workers (SOC 39-9011) and comparable healthcare aide roles (SOC 31-1122)
+          to within 5 percent reduce the licensed-to-staffed capacity gap in each
+          service region to below 10 percent within three years?
+      causal_account:
+        label: compensation
+        statement: >
+          The staffing shortage is primarily a wage gap. Child care worker median
+          hourly pay (SOC 39-9011) is more than 15 percent below the regional
+          median for comparable healthcare aide roles (SOC 31-1122) [ST-1].
+          Workers exit to higher-paid roles in elder care (NAICS 624120),
+          K-12 (NAICS 611110) and healthcare. Closing the gap stabilizes exits.
+        observable_difference: >
+          Regions where the wage gap exceeds the ST-1 threshold (15 percent) show
+          higher workforce exit rates in SYN_UI_WAGE. A wage supplement closing
+          that gap predicts lower exits in those regions. This is distinct from
+          the take-up account: if take-up barriers are the primary driver,
+          the correlation between wage gap and exit rate would be absent.
+        measurement_sources:
+          - "SYN_OCC_WAGE_YR (MED_HRLY by AREA_CD, SOC_CD) — wage gap by region"
+          - "SYN_UI_WAGE (sector transitions) — exit rate from NAICS 624410"
+          - "SYN_WFR_EMPLOYMENT (SEP_RSN_CD) — separation type"
+        status: live
+        admitted: true
+      objectives:
+        - id: obj-pa-1
+          label: provider_viability
+          statement: >
+            Share of licensed providers operating at or above 80 percent of
+            licensed capacity (staffed slots / licensed slots ≥ 0.80).
+        - id: obj-pa-2
+          label: compensation
+          statement: >
+            Child care worker median hourly wage (SOC 39-9011) at or above
+            95 percent of SOC 31-1122 regional median in every service region.
+      levers:
+        - label: CCAP payment rate increases
+          authority_holder: MN DHS
+          rule_ref: R000007
+          authority_type: administrative
+        - label: Wage parity supplement
+          authority_holder: MN Legislature
+          event_ref: EV00000003
+          authority_type: legislative_proposal
+          note: >
+            Currently proposed (EV00000003); routed to MN DHS and MN Legislature
+            as proposal. Association holds proposal authority only.
+      factors_raised:
+        - factor: Regulatory burden
+          placement: held_fixed_and_screened
+          reason: >
+            Regulatory requirements are held fixed in this analysis horizon.
+            Materiality screen: does not move the S11 verdict given existing
+            constraints.
+        - factor: Insurance costs
+          placement: out_of_scope
+          reason: >
+            Not modeled in core tables; no measurement path in SD-1 through SD-8.
+        - factor: Subsidy payment delays
+          placement: measurement_gap
+          reason: >
+            SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment
+            disbursement timing. The gap is recorded in the measurement_gap table.
+
+  - party: MN DHS
+    party_role: state_agency
+    submission_date: "2026-12-16"
+    submitted_text: >
+      Subsidy take-up among income-eligible families is approximately 15 percent.
+      Most families who could benefit from CCAP never apply. The main barriers
+      are awareness and administrative burden: the application process is complex,
+      processing times are long, and many families do not know the program exists.
+      Raising payment rates helps, but it does not reach families who never apply.
+    confirmation: "Ratified without party confirmation (demonstration run; MN role-name proxy)"
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+    decomposition:
+      question:
+        raw: "How do we get more families into CCAP?"
+        restated: >
+          Under which conditions does the share of income-eligible families
+          (≤85 percent SMI under R000008) receiving CCAP rise above 25 percent
+          within three years, with the increase distributed equitably across
+          service regions (Metro:NE/C take-up ratio ≤ 1.5)?
+      causal_account:
+        label: take_up
+        statement: >
+          Low take-up is primarily an administrative and awareness barrier [ST-2, ST-4].
+          Families eligible for CCAP face application-to-decision times above 30 days
+          [ST-2] and low program awareness (HH survey HEARD_PROG_IND = N for a majority
+          of eligible families). Simplifying eligibility rules, reducing documentation
+          requirements and targeted outreach reduce these barriers and raise take-up
+          independently of payment-rate changes.
+        observable_difference: >
+          If take-up barriers are the primary driver, take-up should respond to
+          outreach intensity and processing time reductions in regions where
+          HEARD_PROG_IND rates are low, independently of wage-gap levels.
+          If compensation is the primary driver, take-up should be correlated
+          with provider density in high-wage regions. These are discriminable
+          from SYN_HH_SURVEY × SYN_OCC_WAGE_YR × SYN_SUB_FAMILY_MONTH.
+        measurement_sources:
+          - "SYN_HH_SURVEY (HEARD_PROG_IND, EVER_APPLIED_IND, BELIEVES_ELIG_CD)"
+          - "SYN_SUB_APPLICATION (APP_DT, DECISION_DT — processing time per ST-2)"
+          - "SYN_SUB_FAMILY_MONTH (COUNTY_FIPS, RPT_MO — take-up by region)"
+          - "SYN_RULE_ELIG (R000008 — income eligibility thresholds by family size)"
+        status: live
+        admitted: true
+      objectives:
+        - id: obj-dhs-1
+          label: families_served_per_dollar
+          statement: >
+            Income-eligible families receiving CCAP per million dollars of
+            program expenditure; maximize.
+        - id: obj-dhs-2
+          label: regional_equity
+          statement: >
+            Ratio of Metro to NE/C service region take-up rate ≤ 1.5;
+            measured from SYN_SUB_FAMILY_MONTH × SYN_RULE_ELIG.
+      levers:
+        - label: Eligibility rules
+          authority_holder: MN DHS
+          rule_ref: R000008
+          authority_type: administrative
+        - label: Payment rates
+          authority_holder: MN DHS
+          rule_ref: R000007
+          authority_type: administrative
+        - label: Outreach programs
+          authority_holder: MN DHS
+          authority_type: administrative
+        - label: Licensing procedure simplification
+          authority_holder: MN DHS
+          authority_type: administrative
+      factors_raised:
+        - factor: Program integrity
+          placement: core_constraint
+          reason: >
+            Binds provider eligibility to participate in CCAP; affects which
+            providers can appear in SYN_SUB_PROVIDER. Modeled as a constraint,
+            not a lever.
+        - factor: Quality ratings (QRIS, Parent Aware)
+          placement: core
+          reason: >
+            QRIS level determines CCAP rate tier in R000007. Already in core;
+            affects both payment rates and provider incentives.
+
+  - party: MN Families United
+    party_role: family_advocacy
+    submission_date: "2026-12-16"
+    submitted_text: >
+      Families need care that actually works for them: hours that match their
+      jobs, locations they can reach, providers they trust, and arrangements
+      that last. Affordability matters, but a subsidy for a slot that closes
+      at 5:30 when your shift ends at 6:00 is not a solution. Stability matters
+      too — families who lose arrangements mid-year face cascading problems.
+    confirmation: "Ratified without party confirmation (demonstration run; MN role-name proxy)"
+    ratified_by: Tim Rochford
+    ratified_date: "2026-12-16"
+    decomposition:
+      question:
+        raw: "How do we get care that actually works for families?"
+        restated: >
+          Under which conditions does the share of subsidized families whose
+          care arrangement fits their primary worker's schedule [ST-3] exceed
+          70 percent, with arrangements lasting at least 6 continuous months
+          [ST-3], within three years?
+      causal_account:
+        label: fit_and_durability
+        statement: >
+          Care access failures are driven by fit and durability, not affordability
+          alone. Families exit care when provider schedules do not match work
+          schedules [ST-3], when providers close (SYN_LIC_PROVIDER LIC_STATUS_CD
+          changes), or when arrangements end before 6 months. These failures are
+          distinct from affordability and are not addressed by wage increases alone.
+        observable_difference: >
+          If fit is the primary driver, regions with better schedule-type match
+          (EVE_WKND_IND, DAYS_OPEN covering P1_SCHED_CD) should show lower
+          arrangement churn (AUTH_END_DT - AUTH_START_DT), independently of
+          wage-gap levels or take-up rates. This is the two-world discrimination
+          target (DR-9): from aggregates alone the honest verdict is CannotTellYet.
+        measurement_sources:
+          - "SYN_HH_SURVEY (P1_SCHED_CD, P2_SCHED_CD, CARE_ENDED_12M_IND, CARE_END_RSN_CD)"
+          - "SYN_LIC_PROVIDER (DAYS_OPEN, HRS_OPEN, HRS_CLOSE, EVE_WKND_IND)"
+          - "SYN_SUB_CHILD_MONTH (AUTH_START_DT, AUTH_END_DT — arrangement duration)"
+        status: live
+        admitted: true
+      objectives:
+        - id: obj-fmu-1
+          label: schedule_fit
+          statement: >
+            Share of subsidized arrangements (SYN_SUB_CHILD_MONTH) where
+            provider operating schedule covers family primary worker schedule
+            per ST-3 definition; maximize.
+        - id: obj-fmu-2
+          label: arrangement_stability
+          statement: >
+            Share of arrangements lasting at least 6 continuous months
+            (AUTH_END_DT minus AUTH_START_DT ≥ 182 days); maximize.
+      levers:
+        - label: Advocacy (proposals to MN DHS)
+          authority_holder: MN DHS
+          authority_type: proposal_only
+          note: >
+            MN Families United holds proposal authority only; all operational
+            levers are routed to MN DHS or MN Legislature.
+        - label: Elicited evidence from families
+          authority_holder: MN Families United
+          authority_type: evidence_submission
+          note: >
+            SD-4 (SYN_HH_SURVEY) captures elicited family evidence.
+            Families and care workers are never simulated (BS §5.2).
+      factors_raised:
+        - factor: Cultural and linguistic match
+          placement: measurement_gap
+          reason: >
+            SYN_HH_SURVEY does not capture language of instruction or
+            cultural matching. The gap is recorded in the measurement_gap table.
+        - factor: Food provision
+          placement: out_of_scope
+          reason: Not modeled in core tables; no measurement path.
+        - factor: Transportation and commute
+          placement: core
+          reason: >
+            HH survey COMMUTE_MIN field captures commute burden. Materiality
+            screen: could move access verdict in NE and C regions where
+            provider density is lower. Screened in; linked to K-3 (OutOfRange
+            warning if commute thresholds are exceeded).
+
+# ---------------------------------------------------------------------------
+# Disputes (L-7, L-8)
+# ---------------------------------------------------------------------------
+
+disputes:
+
+  - dispute_id: D-1
+    kind: causal
+    label: take_up_vs_compensation
+    parties: [MN Provider Association, MN DHS]
+    description: >
+      Both the compensation account and the take-up account are live.
+      Verdicts that turn on the difference report DependsOn.
+      A discriminating study would separate them.
+    resolution_route: >
+      Matched quasi-experiment comparing MN CCAP take-up in counties with
+      wage-supplement program uptake versus counties with simplified eligibility
+      rules, drawing on administrative records and HH surveys.
+      Estimated duration: 18 months. Indicative cost: $1.2M–$1.8M
+      (study costs open decision — not yet ratified).
+    current_state: live
+    research_opportunity: RO-1
+
+  - dispute_id: D-2
+    kind: causal
+    label: fit_vs_take_up
+    parties: [MN Families United, MN DHS]
+    description: >
+      The fit-and-durability account and the take-up account predict different
+      patterns of arrangement churn by region. From aggregate data alone,
+      the honest verdict is CannotTellYet (DR-9 two-world test).
+    resolution_route: >
+      Arrangement durability study linking SYN_HH_SURVEY schedule variables
+      to SYN_SUB_CHILD_MONTH duration records, requiring a follow-up survey
+      wave that captures schedule-type and outcome variables jointly.
+      Estimated duration: 12 months. Indicative cost: $600K–$900K
+      (study costs open decision — not yet ratified).
+    current_state: live
+    research_opportunity: RO-2
+
+  - dispute_id: D-3
+    kind: value
+    label: provider_viability_vs_family_access
+    parties: [MN Provider Association, MN Families United]
+    description: >
+      Provider viability (obj-pa-1) and family access (obj-fmu-1, obj-fmu-2)
+      are both legitimate objectives. Evidence cannot settle which matters
+      more; they are swept. A plan is reported as holding under the
+      association's objectives or depending on fit under the advocates',
+      never collapsed to one verdict.
+    resolution_route: swept
+    current_state: swept_not_arbitrated
+
+# ---------------------------------------------------------------------------
+# Factor placements summary (L-5) — one entry per raised factor
+# ---------------------------------------------------------------------------
+
+factor_placements:
+
+  - factor: Parental leave
+    raised_by: MN Families United
+    placement: connected_system
+    reason: >
+      Interacts with child care demand; not modeled in the core tables.
+      Linked to K-5 shared-pool warning if parental leave uptake affects
+      care demand significantly.
+    verdicts_could_move: []
+    review_trigger: If MN parental leave policy changes in the analysis horizon.
+    ratified_by: Tim Rochford
+
+  - factor: Public pre-K and K-12 hiring
+    raised_by: MN DHS
+    placement: core
+    placement_detail: shared_pool
+    reason: >
+      SD-2 tracks leavers from NAICS 624410 to NAICS 611110 via SYN_UI_WAGE.
+      Already in core as a shared-pool variable (K-5 warning).
+    verdicts_could_move: [S11, S12]
+    review_trigger: If MN 124D.165 (VPK) enrollment expands significantly.
+    ratified_by: Tim Rochford
+
+  - factor: Wage parity effect on exits
+    raised_by: MN Provider Association
+    placement: core
+    placement_detail: second_order_warning
+    reason: >
+      Weight not identified in SYN_UI_WAGE. Swept over unidentified-weight
+      range Θ per K-7. Never estimated; size not reported.
+    verdicts_could_move: [S11]
+    review_trigger: EV00000003 — if wage parity supplement enacted.
+    ratified_by: Tim Rochford
+
+  - factor: Regulatory burden
+    raised_by: MN Provider Association
+    placement: held_fixed_and_screened
+    reason: >
+      Held fixed in analysis horizon. Materiality screen: does not move
+      S11 verdict given existing constraints and three-year horizon.
+    verdicts_could_move: []
+    ratified_by: Tim Rochford
+
+  - factor: Insurance costs
+    raised_by: MN Provider Association
+    placement: out_of_scope
+    reason: Not modeled; no measurement path in SD-1 through SD-8.
+    verdicts_could_move: []
+    ratified_by: Tim Rochford
+
+  - factor: Subsidy payment delays
+    raised_by: MN Provider Association
+    placement: measurement_gap
+    reason: >
+      SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment
+      disbursement timing. Gap recorded in measurement_gap table; linked to
+      H-3.
+    verdicts_could_move: [S11]
+    ratified_by: Tim Rochford
+
+  - factor: Program integrity
+    raised_by: MN DHS
+    placement: core
+    placement_detail: constraint
+    reason: >
+      Binds provider eligibility for CCAP; already enforced in SYN_SUB_PROVIDER
+      linkage. Modeled as a constraint, not a lever.
+    verdicts_could_move: []
+    ratified_by: Tim Rochford
+
+  - factor: Quality ratings (QRIS / Parent Aware)
+    raised_by: MN DHS
+    placement: core
+    reason: >
+      QRIS level (SYN_LIC_PROVIDER QRIS_LVL) determines CCAP rate tier
+      in R000007. Already in core; affects both payment rates and
+      provider incentives.
+    verdicts_could_move: [S11]
+    review_trigger: If Parent Aware rating criteria change.
+    ratified_by: Tim Rochford
+
+  - factor: Cultural and linguistic match
+    raised_by: MN Families United
+    placement: measurement_gap
+    reason: >
+      SYN_HH_SURVEY does not capture language of instruction or cultural
+      matching preference. Gap recorded in measurement_gap table.
+    verdicts_could_move: [S11]
+    ratified_by: Tim Rochford
+
+  - factor: Food provision
+    raised_by: MN Families United
+    placement: out_of_scope
+    reason: Not modeled; no measurement path.
+    verdicts_could_move: []
+    ratified_by: Tim Rochford
+
+  - factor: Transportation and commute
+    raised_by: MN Families United
+    placement: core
+    reason: >
+      HH survey COMMUTE_MIN field present. Materiality screen: could move
+      access verdict in NE and C regions. Screened in. Linked to K-3
+      (OutOfRange warning).
+    verdicts_could_move: [S11]
+    review_trigger: If NE/C provider density changes more than 20 percent.
+    ratified_by: Tim Rochford
