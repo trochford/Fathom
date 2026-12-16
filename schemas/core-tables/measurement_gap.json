@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/measurement_gap/v1",
+  "title": "measurement_gap",
+  "description": "Concept not collected in the data — feeds research opportunities (H-3). PK: gap_id.",
+  "type": "object",
+  "required": ["gap_id", "concept", "raised_by_run"],
+  "additionalProperties": false,
+  "properties": {
+    "gap_id":            { "type": "string", "minLength": 1 },
+    "concept":           { "type": "string", "minLength": 1 },
+    "expected_table":    { "type": ["string", "null"] },
+    "expected_column":   { "type": ["string", "null"] },
+    "reason":            { "type": ["string", "null"] },
+    "raised_by_run":     { "type": "string", "minLength": 1, "description": "adapter_run_id that raised this gap" }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-5-training/v1",
+  "title": "SD-5 Training pipeline",
+  "description": "Three files: SYN_TRN_PROGRAM, SYN_TRN_ENROLLMENT, SYN_CRED_ELIGIBILITY. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_TRN_PROGRAM": {
+      "type": "object",
+      "required": ["PROG_CD", "PROG_YR", "SYN_FLAG"],
+      "properties": {
+        "PROG_CD":         { "type": "string" },
+        "PROG_YR":         { "type": "string" },
+        "PROG_NM":         { "type": "string", "maxLength": 60 },
+        "CRED_CD":         { "type": "string", "enum": ["CDA", "ITC", "AAECE", "BAECE", "PKCERT", ""] },
+        "NOMINAL_MO":      { "type": "string" },
+        "SEATS_YR":        { "type": "string" },
+        "APPRENTICE_IND":  { "type": "string" },
+        "FUNDED_IND":      { "type": "string" },
+        "SYN_FLAG":        { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_TRN_ENROLLMENT": {
+      "type": "object",
+      "required": ["ENRL_ID", "PROG_CD", "EXIT_CD", "SYN_FLAG"],
+      "properties": {
+        "ENRL_ID":          { "type": "string", "maxLength": 10 },
+        "REG_ID":           { "type": "string" },
+        "STUDENT_NM":       { "type": "string" },
+        "DOB":              { "type": "string" },
+        "PROG_CD":          { "type": "string" },
+        "ENRL_DT":          { "type": "string" },
+        "EXIT_DT":          { "type": "string" },
+        "EXIT_CD":          { "type": "string", "enum": ["CMP", "WDR", "ACT", "TRF"] },
+        "CRED_AWARDED_CD":  { "type": "string" },
+        "SPONSOR_LIC_NBR":  { "type": "string" },
+        "SYN_FLAG":         { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_CRED_ELIGIBILITY": {
+      "type": "object",
+      "required": ["CRED_CD", "SECTOR_CD", "ROLE_CD", "EFF_DT", "RULE_ID", "SYN_FLAG"],
+      "properties": {
+        "CRED_CD":    { "type": "string" },
+        "SECTOR_CD":  { "type": "string", "enum": ["CC", "PK", "K12", "EC", "DC"] },
+        "ROLE_CD":    { "type": "string" },
+        "EFF_DT":     { "type": "string" },
+        "END_DT":     { "type": "string" },
+        "RULE_ID":    { "type": "string", "maxLength": 10 },
+        "SYN_FLAG":   { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+# Definition choices for the generic-composite layout (data-schemas-v1.md §"Definition choices")
+# Each choice is stipulated and must be ratified by a named data analyst before a run.
+# ratified_by: <UNRATIFIED> means the choice is a draft; the adapter will refuse to run.
+#
+# To ratify: replace <UNRATIFIED> with the analyst's name and set ratified_date to today's date.
+
+choices:
+
+  - choice_id: choice-1
+    description: >
+      State infant band (0-17 months) versus core infant band (0-11 months).
+      The state's infant group spans six weeks to 17 months; the core band ends
+      at 11 months. Slots licensed in the state's infant group must be apportioned.
+    adopted_option: >
+      Apportion licensed slots across infant (0-11 months) and toddler (12-35 months)
+      by the age mix of enrolled subsidy children in the reference period.
+    alternatives:
+      - Count the entire state infant band as core infant, raising the staff floor.
+    provenance_class: stipulated
+    affects:
+      - capacity_licensed.licensed_slots
+      - capacity_licensed.age_band
+      - capacity_licensed.apportion_rule
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-2
+    description: >
+      License-exempt home care — whether to give it its own setting type or
+      count it as family home care.
+    adopted_option: >
+      Exempt home care gets its own setting type `exempt_home`.
+    alternatives:
+      - Count exempt home care as family home care (setting_type=family_home).
+    provenance_class: stipulated
+    affects:
+      - provider.setting_type
+      - subsidy_child_month.setting_type
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-3
+    description: >
+      NAICS 624120 covers both elder care and disability services. Where the state's
+      own program flags are present, split by those flags. Where absent, the default
+      is to count as elder care.
+    adopted_option: >
+      Split by state program flags where present; count as elder_care otherwise.
+    alternatives:
+      - Count all NAICS 624120 as disability_care.
+      - Count as a combined sector (not supported in core code list).
+    provenance_class: stipulated
+    affects:
+      - person_quarter_earnings.sector
+      - sector_labor_quarter.sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-4
+    description: >
+      Public pre-K and K-12 share NAICS 611110 in UI wage records; the records do
+      not show which job a person holds.
+    adopted_option: >
+      Count all NAICS 611110 as k12 and record a measurement_gap for public_prek.
+    alternatives:
+      - Count as public_prek any school-district job held by someone with a
+        pre-K-eligible credential (SYN_CRED_ELIGIBILITY).
+    provenance_class: stipulated
+    affects:
+      - person_quarter_earnings.sector
+      - worker_transition.next_sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-5
+    description: >
+      Window to find a leaver's next employer sector in UI wage records.
+    adopted_option: 2 quarters
+    alternatives:
+      - 1 quarter
+      - 4 quarters
+    provenance_class: stipulated
+    affects:
+      - worker_transition.window_quarters
+      - worker_transition.next_sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-6
+    description: >
+      When a subsidy arrangement is considered to have ended: after how many months
+      with no payment.
+    adopted_option: After 1 month with no payment
+    alternatives:
+      - After 2 months with no payment
+    provenance_class: stipulated
+    affects:
+      - subsidy_arrangement.end_month
+      - subsidy_arrangement.gap_months_allowed
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-7
+    description: >
+      Wage entries in HRLY_WAGE that are far above any plausible hourly rate
+      were entered as annual pay by mistake (planted fault type 2).
+    adopted_option: >
+      Divide by usual weekly hours × 52 and set wage_converted=true.
+    alternatives:
+      - Exclude the row and record a quality_issue.
+    provenance_class: stipulated
+    affects:
+      - employment_spell.hourly_wage
+      - employment_spell.wage_converted
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-8
+    description: >
+      How to compute staffed capacity (the numerator of the staff floor formula).
+    adopted_option: >
+      Licensed slots minus slots in classrooms closed for staffing reasons
+      (rooms_closed_reason = staffing).
+    alternatives:
+      - Provider-reported operating capacity (capacity_observed.operating_capacity_reported).
+      - Staff on site at most recent visit × applicable staff-child ratio.
+    provenance_class: stipulated
+    affects:
+      - capacity_licensed.licensed_slots
+      - capacity_observed.operating_capacity_reported
+      - capacity_observed.rooms_closed_reason
+    ratified_by: <UNRATIFIED>
+    ratified_date: null

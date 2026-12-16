@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/ledger/claim/v1",
+  "title": "ClaimRecord",
+  "description": "Claim record (FR-G-3). Warrant state and validity state are separate fields, never merged.",
+  "type": "object",
+  "required": ["claimId", "warrantState", "validityState", "dependencies", "subscriptions", "evidenceCutoff", "registeredAt"],
+  "additionalProperties": false,
+  "properties": {
+    "claimId":       { "type": "string", "minLength": 1 },
+    "evidenceCutoff": { "type": "string", "format": "date" },
+    "registeredAt":  { "type": "string", "format": "date-time" },
+    "warrantState": {
+      "type": "string",
+      "enum": ["AccountingExcluded", "CapacityBounded", "MechanismExcluded", "Bounds", "Directional", "Contested"],
+      "description": "CBS §10 warrant states; never merged with validityState (G-3)"
+    },
+    "validityState": {
+      "type": "string",
+      "enum": ["Current", "Aging", "UnderReassessment", "Stale"],
+      "description": "JWC §8 validity states; separate field (G-3)"
+    },
+    "dependencies": {
+      "type": "object",
+      "required": ["claimId", "dependsOn"],
+      "additionalProperties": false,
+      "properties": {
+        "claimId":   { "type": "string", "minLength": 1 },
+        "dependsOn": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DependencyEdge" }
+        }
+      }
+    },
+    "subscriptions": {
+      "type": "object",
+      "required": ["claimId", "subscribedEvents"],
+      "additionalProperties": false,
+      "properties": {
+        "claimId": { "type": "string", "minLength": 1 },
+        "subscribedEvents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["RatioAmendment", "RateChange", "WageParityEvent", "NewProgram", "FederalRequirement", "LayoutChange", "RuleDocUpdate"]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "DependencyEdge": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "datasetId", "fieldId"],
+          "additionalProperties": false,
+          "properties": {
+            "type":      { "type": "string", "const": "DependsOnMeasurement" },
+            "datasetId": { "type": "string" },
+            "fieldId":   { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "ruleDocId", "ruleSection"],
+          "additionalProperties": false,
+          "properties": {
+            "type":        { "type": "string", "const": "DependsOnRule" },
+            "ruleDocId":   { "type": "string" },
+            "ruleSection": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "assumptionId"],
+          "additionalProperties": false,
+          "properties": {
+            "type":         { "type": "string", "const": "DependsOnAssumption" },
+            "assumptionId": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "accountId"],
+          "additionalProperties": false,
+          "properties": {
+            "type":      { "type": "string", "const": "DependsOnAccount" },
+            "accountId": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "claimId"],
+          "additionalProperties": false,
+          "properties": {
+            "type":    { "type": "string", "const": "DependsOnClaim" },
+            "claimId": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

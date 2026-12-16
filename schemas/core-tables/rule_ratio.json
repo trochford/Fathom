@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/rule_ratio/v1",
+  "title": "rule_ratio",
+  "description": "Staff-child ratio and group-size limits per rule version, setting and age band. PK: (rule_key, version, setting_type, age_band).",
+  "type": "object",
+  "required": ["rule_key", "version", "setting_type", "age_band", "staff", "children", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "rule_key":        { "type": "string", "minLength": 1 },
+    "version":         { "type": "string", "minLength": 1 },
+    "setting_type":    { "type": "string", "enum": ["center", "group_home", "family_home", "exempt_center", "exempt_home", "in_child_home"] },
+    "age_band":        { "type": "string", "enum": ["infant", "toddler", "preschool", "school_age"] },
+    "staff":           { "type": "integer", "minimum": 1 },
+    "children":        { "type": "integer", "minimum": 1 },
+    "max_group":       { "type": ["integer", "null"], "minimum": 1 },
+    "src_age_grp_cd":  { "type": ["string", "null"] },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

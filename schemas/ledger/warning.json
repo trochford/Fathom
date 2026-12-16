@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/ledger/warning/v1",
+  "title": "FathomWarning",
+  "description": "One of the five second-order warning types (FR-K). Never a verdict.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type", "warningId", "actorType", "addedOptions", "removedOptions", "description", "triggerCard"],
+      "additionalProperties": false,
+      "properties": {
+        "type":           { "type": "string", "const": "ChoiceSetChange" },
+        "warningId":      { "type": "string", "minLength": 1 },
+        "actorType":      { "type": "string", "minLength": 1 },
+        "addedOptions":   { "type": "array", "items": { "type": "string" } },
+        "removedOptions": { "type": "array", "items": { "type": "string" } },
+        "description":    { "type": "string" },
+        "triggerCard":    { "$ref": "#/$defs/TriggerCard" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "warningId", "attributeLabel", "planId", "description", "triggerCard"],
+      "additionalProperties": false,
+      "properties": {
+        "type":           { "type": "string", "const": "HiddenAttribute" },
+        "warningId":      { "type": "string", "minLength": 1 },
+        "attributeLabel": { "type": "string", "minLength": 1 },
+        "planId":         { "type": "string", "minLength": 1 },
+        "description":    { "type": "string" },
+        "triggerCard":    { "$ref": "#/$defs/TriggerCard" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "warningId", "inputId", "historicalMin", "historicalMax", "projectedValue", "description", "triggerCard"],
+      "additionalProperties": false,
+      "properties": {
+        "type":           { "type": "string", "const": "OutOfRange" },
+        "warningId":      { "type": "string", "minLength": 1 },
+        "inputId":        { "type": "string", "minLength": 1 },
+        "historicalMin":  { "type": "number" },
+        "historicalMax":  { "type": "number" },
+        "projectedValue": { "type": "number" },
+        "description":    { "type": "string" },
+        "triggerCard":    { "$ref": "#/$defs/TriggerCard" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "warningId", "actorId", "heldFixedAs", "description", "triggerCard"],
+      "additionalProperties": false,
+      "properties": {
+        "type":        { "type": "string", "const": "ResponderHeldFixed" },
+        "warningId":   { "type": "string", "minLength": 1 },
+        "actorId":     { "type": "string", "minLength": 1 },
+        "heldFixedAs": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "triggerCard": { "$ref": "#/$defs/TriggerCard" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "warningId", "affectedSectors", "description", "triggerCard"],
+      "additionalProperties": false,
+      "properties": {
+        "type":            { "type": "string", "const": "SharedPool" },
+        "warningId":       { "type": "string", "minLength": 1 },
+        "affectedSectors": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "description":     { "type": "string" },
+        "triggerCard":     { "$ref": "#/$defs/TriggerCard" }
+      }
+    }
+  ],
+  "$defs": {
+    "TriggerCard": { "$ref": "trigger-card.json" }
+  }
+}

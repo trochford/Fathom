@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/training_program/v1",
+  "title": "training_program",
+  "description": "One row per training program × year. PK: (program_key, year).",
+  "type": "object",
+  "required": ["program_key", "year", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "program_key":     { "type": "string", "minLength": 1 },
+    "year":            { "type": "integer", "minimum": 2000 },
+    "credential":      { "type": ["string", "null"] },
+    "nominal_months":  { "type": ["integer", "null"], "minimum": 1 },
+    "seats":           { "type": ["integer", "null"], "minimum": 0 },
+    "apprenticeship":  { "type": "boolean" },
+    "funded":          { "type": "boolean" },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

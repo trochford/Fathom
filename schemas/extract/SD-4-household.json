@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-4-household/v1",
+  "title": "SD-4 Household survey",
+  "description": "Two files: SYN_HH_SURVEY, SYN_HH_CHILD. All fields elicited; never linked to administrative records. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_HH_SURVEY": {
+      "type": "object",
+      "required": ["HH_ID", "SURVEY_YR", "SYN_FLAG"],
+      "properties": {
+        "HH_ID":           { "type": "string", "maxLength": 10 },
+        "SURVEY_YR":       { "type": "string" },
+        "STRATUM":         { "type": "string" },
+        "PSU":             { "type": "string" },
+        "HH_WT":           { "type": "string" },
+        "SVC_REGION_CD":   { "type": "string" },
+        "COUNTY_FIPS":     { "type": "string" },
+        "HH_INC_CAT":      { "type": "string" },
+        "FPL_PCT":         { "type": "string" },
+        "N_ADULTS":        { "type": "string" },
+        "P1_WORK_HRS":     { "type": "string" },
+        "P2_WORK_HRS":     { "type": "string" },
+        "P1_SCHED_CD":     { "type": "string", "enum": ["SD", "NS", "IR", "NW", ""] },
+        "P2_SCHED_CD":     { "type": "string", "enum": ["SD", "NS", "IR", "NW", ""] },
+        "COMMUTE_MIN":     { "type": "string" },
+        "HEARD_PROG_IND":  { "type": "string" },
+        "BELIEVES_ELIG_CD": { "type": "string", "enum": ["Y", "N", "DK"] },
+        "EVER_APPLIED_IND": { "type": "string" },
+        "SYN_FLAG":        { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_HH_CHILD": {
+      "type": "object",
+      "required": ["HH_ID", "CHILD_NBR", "SYN_FLAG"],
+      "properties": {
+        "HH_ID":             { "type": "string" },
+        "CHILD_NBR":         { "type": "string" },
+        "AGE_MO":            { "type": "string" },
+        "CUR_CARE_CD":       { "type": "string", "enum": ["PAR", "RLU", "RLP", "HBN", "CTR", "PK", "HS", "NON"] },
+        "CUR_CARE_HRS":      { "type": "string" },
+        "CUR_SUB_IND":       { "type": "string" },
+        "PREF_CARE_CD":      { "type": "string", "enum": ["PAR", "RLU", "RLP", "HBN", "CTR", "PK", "HS", "NON"] },
+        "FREE_CTR_USE_CD":   { "type": "string", "enum": ["Y", "N", "DK"] },
+        "CARE_ENDED_12M_IND": { "type": "string" },
+        "CARE_END_RSN_CD":   { "type": "string", "enum": ["HRS", "CST", "LOC", "QUA", "PCL", "OTH", ""] },
+        "OFFER_REFUSED_IND": { "type": "string" },
+        "REFUSE_RSN_CD":     { "type": "string", "enum": ["HRS", "CST", "LOC", "QUA", "PCL", "OTH", ""] },
+        "SYN_FLAG":          { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

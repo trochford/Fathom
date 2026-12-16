@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-3-subsidy/v1",
+  "title": "SD-3 Subsidy administrative records",
+  "description": "Four files: SYN_SUB_FAMILY_MONTH, SYN_SUB_CHILD_MONTH, SYN_SUB_PROVIDER, SYN_SUB_APPLICATION. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_SUB_FAMILY_MONTH": {
+      "type": "object",
+      "required": ["RPT_MO", "CASE_NBR", "SYN_FLAG"],
+      "properties": {
+        "RPT_MO":         { "type": "string", "pattern": "^\\d{6}$" },
+        "CASE_NBR":       { "type": "string", "maxLength": 10 },
+        "HOH_LAST_NM":    { "type": "string" },
+        "HOH_FIRST_NM":   { "type": "string" },
+        "HOH_DOB":        { "type": "string" },
+        "HOH_SSN":        { "type": "string" },
+        "FAM_SIZE":       { "type": "string" },
+        "MO_INCOME":      { "type": "string" },
+        "REASON_CARE_CD": { "type": "string", "enum": ["EMP", "TRN", "BOTH", "PROT", "OTH"] },
+        "TANF_IND":       { "type": "string" },
+        "COPAY_AMT":      { "type": "string" },
+        "HOME_ZIP5":      { "type": "string" },
+        "COUNTY_FIPS":    { "type": "string" },
+        "SYN_FLAG":       { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_SUB_CHILD_MONTH": {
+      "type": "object",
+      "required": ["RPT_MO", "CASE_NBR", "CHILD_SEQ", "SYN_FLAG"],
+      "properties": {
+        "RPT_MO":         { "type": "string" },
+        "CASE_NBR":       { "type": "string" },
+        "CHILD_SEQ":      { "type": "string" },
+        "CHILD_NM":       { "type": "string" },
+        "CHILD_DOB":      { "type": "string" },
+        "PRV_ID":         { "type": "string", "maxLength": 10 },
+        "SETTING_CD":     { "type": "string", "enum": ["01", "02", "03", "04"] },
+        "REG_STATUS_CD":  { "type": "string", "enum": ["L", "E"] },
+        "AUTH_START_DT":  { "type": "string" },
+        "AUTH_END_DT":    { "type": "string" },
+        "CARE_HRS_MO":    { "type": "string" },
+        "PAID_AMT_MO":    { "type": "string" },
+        "SYN_FLAG":       { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_SUB_PROVIDER": {
+      "type": "object",
+      "required": ["PRV_ID", "SYN_FLAG"],
+      "properties": {
+        "PRV_ID":       { "type": "string", "maxLength": 10 },
+        "LIC_NBR":      { "type": "string" },
+        "RATE_TIER_CD": { "type": "string" },
+        "SYN_FLAG":     { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_SUB_APPLICATION": {
+      "type": "object",
+      "required": ["APP_ID", "DECISION_CD", "SYN_FLAG"],
+      "properties": {
+        "APP_ID":        { "type": "string", "maxLength": 10 },
+        "CASE_NBR":      { "type": "string" },
+        "APP_DT":        { "type": "string" },
+        "DECISION_DT":   { "type": "string" },
+        "DECISION_CD":   { "type": "string", "enum": ["APR", "DINC", "DACT", "DDOC", "WDR"] },
+        "WAITLIST_IND":  { "type": "string" },
+        "CHILD_CNT":     { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

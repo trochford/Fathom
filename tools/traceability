@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Verify that every Must requirement in demonstrator-requirements-v1.md
+# has at least one test referencing its ID (e.g., // FR-A-1, // NF-2, // A-1).
+# CI: traceability.yml; non-zero exit blocks merge for Must requirements.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$SCRIPT_DIR/.."
+REQS="$ROOT/docs/spec/demonstrator-requirements-v1.md"
+
+if [ ! -f "$REQS" ]; then
+  echo "traceability: FAIL — requirements file not found: $REQS" >&2
+  exit 1
+fi
+
+# Extract Must requirement IDs from two formats in the spec file:
+#   Format 1 (data/delivery reqs): "DR-1 (Must)." — parenthesised label
+#   Format 2 (functional table): "| A-1 | ... | Must |" — table priority column
+# Temporarily disable exit-on-error while extracting requirement IDs.
+# grep returns 1 when no match is found — that is not an error here.
+set +e
+_fmt1=$(grep -P '\(Must\)' "$REQS" | grep -oP '[A-Z]+-\d+')
+_fmt2=$(grep -P '^\|[[:space:]]*[A-Z]+-\d+[[:space:]]*\|.*\|\s*Must\s*[\|,]' "$REQS" \
+  | grep -oP '^\|\s*\K[A-Z]+-\d+')
+set -e
+mapfile -t MUST_IDS < <(printf '%s\n%s\n' "$_fmt1" "$_fmt2" | grep -v '^$' | sort -u)
+
+if [ ${#MUST_IDS[@]} -eq 0 ]; then
+  echo "traceability: WARNING — no requirement IDs found in $REQS"
+  exit 0
+fi
+
+# Collect all test files (Scala, Python, TypeScript).
+TEST_FILES=$(find "$ROOT/core" "$ROOT/adapter" "$ROOT/views" \
+  -type f \( -name "*Test*.scala" -o -name "*Suite*.scala" \
+              -o -name "test_*.py" -o -name "*_test.py" \
+              -o -name "*.test.ts" -o -name "*.spec.ts" \) 2>/dev/null) || true
+
+FAIL=0
+COVERED=0
+MISSING=()
+
+for id in "${MUST_IDS[@]}"; do
+  if echo "$TEST_FILES" | xargs grep -l "$id" 2>/dev/null | grep -q .; then
+    COVERED=$((COVERED + 1))
+  else
+    MISSING+=("$id")
+  fi
+done
+
+echo "traceability: $COVERED / ${#MUST_IDS[@]} requirement IDs covered by tests"
+
+if [ ${#MISSING[@]} -gt 0 ]; then
+  echo ""
+  echo "UNCOVERED Must requirements (add tests referencing these IDs):"
+  for id in "${MISSING[@]}"; do
+    echo "  $id"
+  done
+  echo ""
+  echo "traceability: FAILED" >&2
+  FAIL=1
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+  exit 1
+fi
+
+echo "traceability: OK"

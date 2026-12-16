@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/family/v1",
+  "title": "family",
+  "description": "One row per subsidy case. PK: family_key.",
+  "type": "object",
+  "required": ["family_key", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "family_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "region_key":       { "type": ["string", "null"] },
+    "county_fips":      { "type": ["string", "null"], "pattern": "^\\d{5}$" },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

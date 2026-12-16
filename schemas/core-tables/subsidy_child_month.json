@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/subsidy_child_month/v1",
+  "title": "subsidy_child_month",
+  "description": "Child × provider × month subsidy record. PK: (child_key, month, provider_key).",
+  "type": "object",
+  "required": ["child_key", "month", "provider_key", "family_key", "setting_type", "regulatory_status", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "child_key":          { "type": "string", "minLength": 16, "maxLength": 16 },
+    "month":              { "type": "string", "format": "date" },
+    "provider_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "family_key":         { "type": "string", "minLength": 16, "maxLength": 16 },
+    "age_months":         { "type": ["integer", "null"], "minimum": 0 },
+    "age_band":           { "type": ["string", "null"], "enum": ["infant", "toddler", "preschool", "school_age", null] },
+    "setting_type":       { "type": "string", "enum": ["center", "group_home", "family_home", "exempt_center", "exempt_home", "in_child_home"] },
+    "regulatory_status":  { "type": "string", "enum": ["licensed", "exempt_registered", "unregulated"] },
+    "authorized_from":    { "type": ["string", "null"], "format": "date" },
+    "authorized_to":      { "type": ["string", "null"], "format": "date" },
+    "care_hours":         { "type": ["integer", "null"], "minimum": 0 },
+    "paid_amount":        { "type": ["number", "null"], "minimum": 0 },
+    "src_setting_cd":     { "type": ["string", "null"] },
+    "source_record_id":   { "type": "string", "minLength": 1 },
+    "synthetic_flag":     { "type": "boolean" }
+  }
+}

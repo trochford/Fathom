@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/occupation_wage_year/v1",
+  "title": "occupation_wage_year",
+  "description": "Area × year × occupation wage statistics. PK: (area_key, year, soc_code).",
+  "type": "object",
+  "required": ["area_key", "year", "soc_code", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "area_key":        { "type": "string", "minLength": 1 },
+    "year":            { "type": "integer", "minimum": 2000 },
+    "soc_code":        { "type": "string", "pattern": "^\\d{2}-\\d{4}$" },
+    "employment":      { "type": ["integer", "null"], "minimum": 0 },
+    "median_hourly":   { "type": ["number", "null"], "minimum": 0 },
+    "p25_hourly":      { "type": ["number", "null"], "minimum": 0 },
+    "p75_hourly":      { "type": ["number", "null"], "minimum": 0 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

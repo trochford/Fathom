@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/person/v1",
+  "title": "person",
+  "description": "One row per registered worker. No direct identifiers. PK: person_key.",
+  "type": "object",
+  "required": ["person_key", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "person_key":        { "type": "string", "minLength": 16, "maxLength": 16 },
+    "highest_education": { "type": ["string", "null"], "enum": ["hs", "some_college", "aa", "ba", "ma", null] },
+    "career_level":      { "type": ["integer", "null"], "minimum": 1, "maximum": 10 },
+    "registered_date":   { "type": ["string", "null"], "format": "date" },
+    "source_record_id":  { "type": "string", "minLength": 1 },
+    "synthetic_flag":    { "type": "boolean" }
+  }
+}

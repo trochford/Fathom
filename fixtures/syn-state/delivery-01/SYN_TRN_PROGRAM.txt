@@ -1,0 +1,12 @@
+PROG_CD|PROG_YR|PROG_NM|CRED_CD|NOMINAL_MO|SEATS_YR|APPRENTICE_IND|FUNDED_IND|SYN_FLAG
+CDAP|2022|Child Development Associate Program|CDA|12|20|N|Y|Y
+CDAP|2023|Child Development Associate Program|CDA|12|20|N|Y|Y
+CDAP|2024|Child Development Associate Program|CDA|12|22|N|Y|Y
+ITCP|2022|Infant-Toddler Credential Program|ITC|9|12|N|Y|Y
+ITCP|2023|Infant-Toddler Credential Program|ITC|9|12|N|Y|Y
+ITCP|2024|Infant-Toddler Credential Program|ITC|9|14|N|Y|Y
+AAECP|2022|Associate Degree in Early Childhood Education|AAECE|24|30|N|N|Y
+AAECP|2023|Associate Degree in Early Childhood Education|AAECE|24|30|N|N|Y
+AAECP|2024|Associate Degree in Early Childhood Education|AAECE|24|32|N|N|Y
+ECAPP|2023|Early Childhood Apprenticeship Program|CDA|18|8|Y|Y|Y
+ECAPP|2024|Early Childhood Apprenticeship Program|CDA|18|10|Y|Y|Y

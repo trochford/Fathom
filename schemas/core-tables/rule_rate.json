@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/rule_rate/v1",
+  "title": "rule_rate",
+  "description": "Subsidy rate per rule version, setting, age band, region and quality level. PK: (rule_key, version, setting_type, age_band, region_key, quality_level).",
+  "type": "object",
+  "required": ["rule_key", "version", "setting_type", "age_band", "region_key", "quality_level", "rate_unit", "rate", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "rule_key":        { "type": "string", "minLength": 1 },
+    "version":         { "type": "string", "minLength": 1 },
+    "setting_type":    { "type": "string", "enum": ["center", "group_home", "family_home", "exempt_center", "exempt_home", "in_child_home"] },
+    "age_band":        { "type": "string", "enum": ["infant", "toddler", "preschool", "school_age"] },
+    "region_key":      { "type": "string", "minLength": 1 },
+    "quality_level":   { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+    "rate_unit":       { "type": "string", "enum": ["week", "day", "hour"] },
+    "rate":            { "type": "number", "minimum": 0 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

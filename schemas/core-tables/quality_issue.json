@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/quality_issue/v1",
+  "title": "quality_issue",
+  "description": "Data quality check result per adapter run. PK: (adapter_run_id, check_id).",
+  "type": "object",
+  "required": ["adapter_run_id", "check_id", "table_name", "severity", "row_count", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "adapter_run_id": { "type": "string", "minLength": 1 },
+    "check_id":       { "type": "string", "minLength": 1 },
+    "table_name":     { "type": "string", "minLength": 1 },
+    "severity":       { "type": "string", "enum": ["info", "warn", "halt"] },
+    "row_count":      { "type": "integer", "minimum": 0 },
+    "action":         { "type": "string", "enum": ["kept", "corrected", "excluded", "gap_recorded"] }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/ref_age_band/v1",
+  "title": "ref_age_band",
+  "description": "Age band × version — month boundaries are stipulated (definition_choice 1).",
+  "type": "object",
+  "required": ["age_band", "version", "min_months", "max_months", "provenance_class", "definition_id"],
+  "additionalProperties": false,
+  "properties": {
+    "age_band":        { "type": "string", "enum": ["infant", "toddler", "preschool", "school_age"] },
+    "version":         { "type": "string", "minLength": 1 },
+    "min_months":      { "type": "integer", "minimum": 0 },
+    "max_months":      { "type": "integer", "minimum": 0 },
+    "provenance_class": { "type": "string", "const": "stipulated" },
+    "definition_id":   { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,28 @@
+# Approved public constructors / apply / factory methods in core/types.
+# Adding an entry requires architect approval and an ADR entry.
+# CI: tools/construction-routes fails if core/types exports anything not listed.
+#
+# Phase 1 initial implementation — approved in the Phase 1 plan review.
+allowed:
+  # Domain claim factory (C0) — the primary governed route
+  - Claim.new
+
+  # Opaque type smart constructors — identifier types
+  - OptionId.apply
+  - PersonId.apply
+  - MotiveDomain.apply
+
+  # Opaque type smart constructors — measurement scalars
+  - Reliability.apply
+  - Discount.apply
+  - Precision.apply
+  - Probability.apply
+  - Investment.apply
+  - ShadowPrice.apply
+
+  # Evidence constructors
+  - CohortEvidence.apply
+  - EvidenceFor.apply   # requires Slower[Slow, Fast] witness
+
+  # Aggregate behaviour
+  - Aggregate.apply

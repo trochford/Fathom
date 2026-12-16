@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-1-licensing/v1",
+  "title": "SD-1 Licensing register",
+  "description": "Four pipe-delimited extract files: SYN_LIC_PROVIDER, SYN_LIC_CAPACITY, SYN_LIC_MONITOR, SYN_LIC_APPLICATION. All rows carry SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_LIC_PROVIDER": {
+      "type": "object",
+      "required": ["LIC_NBR", "FAC_TYPE_CD", "LIC_STATUS_CD", "SYN_FLAG"],
+      "properties": {
+        "LIC_NBR":        { "type": "string", "maxLength": 8 },
+        "PRV_NAME":       { "type": "string", "maxLength": 60 },
+        "OWNER_NM":       { "type": "string", "maxLength": 60 },
+        "ADDR_LINE1":     { "type": "string", "maxLength": 60 },
+        "FAC_TYPE_CD":    { "type": "string", "enum": ["CCC", "GCH", "FCH", "EXC", "EXH"] },
+        "LIC_STATUS_CD":  { "type": "string", "enum": ["A", "P", "S", "C", "R"] },
+        "ORIG_LIC_DT":    { "type": "string" },
+        "LIC_EFF_DT":     { "type": "string" },
+        "LIC_EXP_DT":     { "type": "string" },
+        "CLOSE_DT":       { "type": "string" },
+        "CLOSE_RSN_CD":   { "type": "string", "enum": ["VOL", "ENF", "OWN", "UNK", ""] },
+        "COUNTY_FIPS":    { "type": "string" },
+        "SVC_REGION_CD":  { "type": "string" },
+        "ZIP5":           { "type": "string" },
+        "TOT_LIC_CAP":    { "type": "string" },
+        "HRS_OPEN":       { "type": "string" },
+        "HRS_CLOSE":      { "type": "string" },
+        "DAYS_OPEN":      { "type": "string" },
+        "EVE_WKND_IND":   { "type": "string" },
+        "CCDF_ACCEPT_IND": { "type": "string" },
+        "QRIS_LVL":       { "type": "string" },
+        "SYN_FLAG":       { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_LIC_CAPACITY": {
+      "type": "object",
+      "required": ["LIC_NBR", "AGE_GRP_CD", "LIC_CAP_NBR", "CAP_EFF_DT", "SYN_FLAG"],
+      "properties": {
+        "LIC_NBR":     { "type": "string", "maxLength": 8 },
+        "AGE_GRP_CD":  { "type": "string", "enum": ["INF", "TOD", "PRE", "SCH"] },
+        "LIC_CAP_NBR": { "type": "string" },
+        "CAP_EFF_DT":  { "type": "string" },
+        "SYN_FLAG":    { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_LIC_MONITOR": {
+      "type": "object",
+      "required": ["LIC_NBR", "VISIT_DT", "VISIT_TYPE_CD", "SYN_FLAG"],
+      "properties": {
+        "LIC_NBR":          { "type": "string" },
+        "VISIT_DT":         { "type": "string" },
+        "VISIT_TYPE_CD":    { "type": "string", "enum": ["ANN", "CMP", "REN", "FUP"] },
+        "ENRL_TOT":         { "type": "string" },
+        "OPER_CAP_RPT":     { "type": "string" },
+        "RMS_CLOSED_CNT":   { "type": "string" },
+        "RMS_CLOSED_RSN_CD": { "type": "string", "enum": ["STF", "FAC", "ENR", ""] },
+        "WAITLIST_CNT":     { "type": "string" },
+        "STAFF_ONSITE_CNT": { "type": "string" },
+        "SYN_FLAG":         { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_LIC_APPLICATION": {
+      "type": "object",
+      "required": ["APP_NBR", "APP_TYPE_CD", "DECISION_CD", "SYN_FLAG"],
+      "properties": {
+        "APP_NBR":       { "type": "string", "maxLength": 10 },
+        "LIC_NBR":       { "type": "string" },
+        "APP_TYPE_CD":   { "type": "string", "enum": ["NEW", "CAP", "REN"] },
+        "RECV_DT":       { "type": "string" },
+        "COMPLETE_DT":   { "type": "string" },
+        "INSPECT_DT":    { "type": "string" },
+        "DECISION_DT":   { "type": "string" },
+        "DECISION_CD":   { "type": "string", "enum": ["APR", "DEN", "WDR", "PND"] },
+        "REQ_CAP":       { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

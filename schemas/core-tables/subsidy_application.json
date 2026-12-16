@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/subsidy_application/v1",
+  "title": "subsidy_application",
+  "description": "One row per subsidy application. PK: application_key.",
+  "type": "object",
+  "required": ["application_key", "decision", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "application_key": { "type": "string", "minLength": 16, "maxLength": 16 },
+    "family_key":      { "type": ["string", "null"], "description": "Null if no case was opened" },
+    "applied_date":    { "type": ["string", "null"], "format": "date" },
+    "decision_date":   { "type": ["string", "null"], "format": "date" },
+    "decision":        { "type": "string", "enum": ["approved", "over_income", "no_activity", "incomplete", "withdrawn"] },
+    "waitlisted":      { "type": ["boolean", "null"] },
+    "children":        { "type": ["integer", "null"], "minimum": 0 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

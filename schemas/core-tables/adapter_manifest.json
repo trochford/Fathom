@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/adapter_manifest/v1",
+  "title": "adapter_manifest",
+  "description": "One row per adapter run. PK: adapter_run_id.",
+  "type": "object",
+  "required": ["adapter_run_id", "delivery_id", "source_record_ids", "adapter_version", "crosswalk_version", "core_schema_version", "synthetic_flag", "run_at"],
+  "additionalProperties": false,
+  "properties": {
+    "adapter_run_id":      { "type": "string", "minLength": 1 },
+    "delivery_id":         { "type": "string", "minLength": 1 },
+    "source_record_ids":   { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "adapter_version":     { "type": "string", "minLength": 1 },
+    "crosswalk_version":   { "type": "string", "minLength": 1 },
+    "core_schema_version": { "type": "string", "minLength": 1 },
+    "quality_report_ref":  { "type": ["string", "null"] },
+    "link_report_ref":     { "type": ["string", "null"] },
+    "table_fingerprints":  { "type": "array", "items": { "type": "object", "required": ["table_name", "sha256"], "additionalProperties": false, "properties": { "table_name": { "type": "string" }, "sha256": { "type": "string" } } } },
+    "synthetic_flag":      { "type": "boolean" },
+    "run_at":              { "type": "string", "format": "date-time" }
+  }
+}

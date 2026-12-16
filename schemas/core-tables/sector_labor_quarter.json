@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/sector_labor_quarter/v1",
+  "title": "sector_labor_quarter",
+  "description": "Area × quarter × sector aggregate employment. PK: (area_key, year_quarter, sector).",
+  "type": "object",
+  "required": ["area_key", "year_quarter", "sector", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "area_key":        { "type": "string", "minLength": 1 },
+    "year_quarter":    { "type": "string", "pattern": "^\\d{4}-Q[1-4]$" },
+    "sector":          { "type": "string", "enum": ["child_care", "elder_care", "disability_care", "public_prek", "k12", "other", "none_in_state"] },
+    "employment":      { "type": ["integer", "null"], "minimum": 0 },
+    "hires":           { "type": ["integer", "null"], "minimum": 0 },
+    "separations":     { "type": ["integer", "null"], "minimum": 0 },
+    "avg_weekly_wage": { "type": ["number", "null"], "minimum": 0 },
+    "src_naics6":      { "type": "array", "items": { "type": "string" } },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

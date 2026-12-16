@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/capacity_observed/v1",
+  "title": "capacity_observed",
+  "description": "One row per provider and observation date. Source for staffed-capacity definitions (A-2). PK: (provider_key, observed_date).",
+  "type": "object",
+  "required": ["provider_key", "observed_date", "observation_type", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "provider_key":               { "type": "string", "minLength": 16, "maxLength": 16 },
+    "observed_date":              { "type": "string", "format": "date" },
+    "observation_type":           { "type": "string", "enum": ["annual", "complaint", "renewal", "follow_up"] },
+    "enrolled":                   { "type": ["integer", "null"], "minimum": 0 },
+    "operating_capacity_reported": { "type": ["integer", "null"], "minimum": 0 },
+    "rooms_closed":               { "type": ["integer", "null"], "minimum": 0 },
+    "rooms_closed_reason":        { "type": ["string", "null"], "enum": ["staffing", "facility", "low_enrollment", null] },
+    "waitlist":                   { "type": ["integer", "null"], "minimum": 0 },
+    "staff_on_site":              { "type": ["integer", "null"], "minimum": 0 },
+    "source_record_id":           { "type": "string", "minLength": 1 },
+    "synthetic_flag":             { "type": "boolean" }
+  }
+}

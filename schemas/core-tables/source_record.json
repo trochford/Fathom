@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/source_record/v1",
+  "title": "source_record",
+  "description": "One row per delivered file — makes every core figure traceable in three steps (B-2). PK: source_record_id.",
+  "type": "object",
+  "required": ["source_record_id", "source", "version", "extract_date", "delivery_id", "file_sha256", "transformation", "synthetic_flag", "provenance_class"],
+  "additionalProperties": false,
+  "properties": {
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "source":           { "type": "string", "minLength": 1, "description": "Dataset and system (e.g. 'SD-1:SYN_LIC_PROVIDER')" },
+    "version":          { "type": "string", "minLength": 1 },
+    "extract_date":     { "type": "string", "format": "date" },
+    "delivery_id":      { "type": "string", "minLength": 1 },
+    "file_sha256":      { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "transformation":   { "type": "string", "minLength": 1, "description": "Adapter run ID that read this file" },
+    "synthetic_flag":   { "type": "boolean" },
+    "provenance_class": { "type": "string", "enum": ["stipulated", "measured", "measured_as_rule", "elicited", "estimated", "assumed", "imported"] }
+  }
+}

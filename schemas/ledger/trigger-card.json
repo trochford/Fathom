@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/ledger/trigger-card/v1",
+  "title": "TriggerCard",
+  "description": "Trigger card attached to each warning (K-6): indicator, threshold, review date, linked claims.",
+  "type": "object",
+  "required": ["indicator", "threshold", "reviewDate", "linkedClaimIds", "rationale"],
+  "additionalProperties": false,
+  "properties": {
+    "indicator":      { "type": "string", "minLength": 1 },
+    "threshold":      { "type": "string", "minLength": 1 },
+    "reviewDate":     { "type": "string", "format": "date" },
+    "linkedClaimIds": { "type": "array", "items": { "type": "string" } },
+    "rationale":      { "type": "string" }
+  }
+}

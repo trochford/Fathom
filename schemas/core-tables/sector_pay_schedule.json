@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/sector_pay_schedule/v1",
+  "title": "sector_pay_schedule",
+  "description": "Year × sector × role × credential pay schedule. PK: (year, sector, role, credential).",
+  "type": "object",
+  "required": ["year", "sector", "role", "credential", "annual_salary", "contract_days", "hourly_equivalent", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "year":              { "type": "integer", "minimum": 2000 },
+    "sector":            { "type": "string", "enum": ["child_care", "elder_care", "disability_care", "public_prek", "k12", "other", "none_in_state"] },
+    "role":              { "type": "string", "enum": ["director", "lead_teacher", "assistant_teacher", "aide", "family_provider", "substitute"] },
+    "credential":        { "type": "string", "minLength": 1 },
+    "annual_salary":     { "type": "number", "minimum": 0 },
+    "contract_days":     { "type": "integer", "minimum": 1 },
+    "hourly_equivalent": { "type": "number", "minimum": 0, "description": "annual_salary ÷ contract_days ÷ stated daily hours" },
+    "source_record_id":  { "type": "string", "minLength": 1 },
+    "synthetic_flag":    { "type": "boolean" }
+  }
+}

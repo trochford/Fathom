@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/definition_choice/v1",
+  "title": "definition_choice",
+  "description": "Mapping choice — stipulated, ratified by a named person with a date (A-2, A-4). PK: choice_id.",
+  "type": "object",
+  "required": ["choice_id", "description", "adopted_option", "alternatives", "provenance_class", "affects", "ratified_by", "ratified_date"],
+  "additionalProperties": false,
+  "properties": {
+    "choice_id":        { "type": "string", "minLength": 1 },
+    "description":      { "type": "string", "minLength": 1 },
+    "adopted_option":   { "type": "string", "minLength": 1 },
+    "alternatives":     { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "provenance_class": { "type": "string", "const": "stipulated" },
+    "affects":          { "type": "array", "items": { "type": "string" }, "description": "Table/column names affected by this choice" },
+    "ratified_by":      { "type": "string", "minLength": 1, "description": "Named person (A-1); no anonymous ratifications" },
+    "ratified_date":    { "type": "string", "format": "date" }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/link_report/v1",
+  "title": "link_report",
+  "description": "Dataset pair × adapter run record linkage report. PK: (adapter_run_id, left_dataset, right_dataset).",
+  "type": "object",
+  "required": ["adapter_run_id", "left_dataset", "right_dataset", "method", "match_rate", "uncertain_count", "threshold", "passed"],
+  "additionalProperties": false,
+  "properties": {
+    "adapter_run_id":  { "type": "string", "minLength": 1 },
+    "left_dataset":    { "type": "string", "minLength": 1 },
+    "right_dataset":   { "type": "string", "minLength": 1 },
+    "method":          { "type": "string", "enum": ["exact_id", "deterministic", "probabilistic"] },
+    "match_rate":      { "type": "number", "minimum": 0, "maximum": 1 },
+    "uncertain_count": { "type": "integer", "minimum": 0 },
+    "threshold":       { "type": "number", "minimum": 0, "maximum": 1 },
+    "passed":          { "type": "boolean" }
+  }
+}

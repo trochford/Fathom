@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/licensing_application/v1",
+  "title": "licensing_application",
+  "description": "One row per licensing application. PK: application_key.",
+  "type": "object",
+  "required": ["application_key", "application_type", "decision", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "application_key":  { "type": "string", "minLength": 16, "maxLength": 16 },
+    "provider_key":     { "type": ["string", "null"], "description": "Null for a new provider not yet licensed" },
+    "application_type": { "type": "string", "enum": ["new", "capacity_increase", "renewal"] },
+    "received_date":    { "type": ["string", "null"], "format": "date" },
+    "complete_date":    { "type": ["string", "null"], "format": "date" },
+    "inspection_date":  { "type": ["string", "null"], "format": "date" },
+    "decision_date":    { "type": ["string", "null"], "format": "date" },
+    "decision":         { "type": "string", "enum": ["approved", "denied", "withdrawn", "pending"] },
+    "requested_slots":  { "type": ["integer", "null"], "minimum": 0 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

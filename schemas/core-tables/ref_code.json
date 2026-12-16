@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/ref_code/v1",
+  "title": "ref_code",
+  "description": "Code list × code × version — versioned core code lists.",
+  "type": "object",
+  "required": ["code_list", "code", "version", "label", "valid_from"],
+  "additionalProperties": false,
+  "properties": {
+    "code_list":  { "type": "string", "minLength": 1 },
+    "code":       { "type": "string", "minLength": 1 },
+    "version":    { "type": "string", "minLength": 1 },
+    "label":      { "type": "string" },
+    "valid_from": { "type": "string", "format": "date" },
+    "valid_to":   { "type": ["string", "null"], "format": "date" }
+  }
+}

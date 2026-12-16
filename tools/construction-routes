@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Verify that core/types exports no public constructor, apply, or factory
+# method that is not listed in tools/construction-routes.yaml.
+# Run after every edit to core/types/: tools/construction-routes
+# CI: invoked by core.yml; non-zero exit blocks merge.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TYPES_SRC="$SCRIPT_DIR/../core/types/src/main/scala"
+ALLOWLIST="$SCRIPT_DIR/construction-routes.yaml"
+
+if [ ! -f "$ALLOWLIST" ]; then
+  echo "construction-routes: FAIL — allowlist not found: $ALLOWLIST" >&2
+  exit 1
+fi
+
+# No source files yet — pass trivially.
+if [ ! -d "$TYPES_SRC" ] || [ -z "$(find "$TYPES_SRC" -name '*.scala' 2>/dev/null)" ]; then
+  echo "construction-routes: OK (no source files in core/types yet)"
+  exit 0
+fi
+
+# Extract allowed names from YAML (strip leading "  - " and trailing whitespace/comments).
+mapfile -t ALLOWED < <(grep -E '^\s+-\s+\S' "$ALLOWLIST" \
+  | sed 's/^\s*-\s*//' | sed 's/\s*#.*//' | sed 's/[[:space:]]*$//')
+
+FAIL=0
+
+while IFS= read -r file; do
+  # Scan each Scala file; track the last-seen enclosing object/class name.
+  while IFS=" " read -r enclosing method; do
+    candidate="$enclosing.$method"
+    found=0
+    for a in "${ALLOWED[@]}"; do
+      [[ "$a" == "$candidate" ]] && { found=1; break; }
+    done
+    if [ "$found" -eq 0 ]; then
+      echo "FAIL: Unapproved public '$candidate' in $file"
+      FAIL=1
+    fi
+  done < <(awk '
+    /^[[:space:]]*(object|class|case class|case object)[[:space:]]/ {
+      n = split($0, words, " ")
+      for (i = 1; i <= n; i++) {
+        if (words[i] == "object" || words[i] == "class") {
+          current = words[i+1]
+          gsub(/[^A-Za-z0-9_]/, "", current)
+          break
+        }
+      }
+    }
+    /^[[:space:]]*\/\// { next }
+    /^[[:space:]]+def apply/ && !/private|protected/ { print current " apply" }
+    /^[[:space:]]+def new/   && !/private|protected/ { print current " new"   }
+  ' "$file")
+done < <(find "$TYPES_SRC" -name "*.scala" | sort)
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "" >&2
+  echo "construction-routes: FAILED — add entry to tools/construction-routes.yaml with architect approval." >&2
+  exit 1
+fi
+
+echo "construction-routes: OK"

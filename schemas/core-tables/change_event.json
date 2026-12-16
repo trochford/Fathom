@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/change_event/v1",
+  "title": "change_event",
+  "description": "Change event — the ledger subscribes claims to these (G-2). PK: event_key.",
+  "type": "object",
+  "required": ["event_key", "event_type", "effective_date", "summary", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "event_key":       { "type": "string", "minLength": 1 },
+    "event_type":      { "type": "string", "enum": ["rule_amendment", "rate_change", "wage_parity", "new_program", "federal_requirement", "layout_change"] },
+    "announced_date":  { "type": ["string", "null"], "format": "date" },
+    "effective_date":  { "type": "string", "format": "date" },
+    "rule_key":        { "type": ["string", "null"] },
+    "new_version":     { "type": ["string", "null"] },
+    "summary":         { "type": "string", "maxLength": 200 },
+    "source":          { "type": ["string", "null"] },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

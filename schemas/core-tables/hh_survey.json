@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/hh_survey/v1",
+  "title": "hh_survey",
+  "description": "Responding household — survey table, all columns elicited. PK: hh_key.",
+  "type": "object",
+  "required": ["hh_key", "survey_year", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "hh_key":           { "type": "string", "minLength": 16, "maxLength": 16 },
+    "survey_year":      { "type": "integer", "minimum": 2000 },
+    "stratum":          { "type": ["string", "null"] },
+    "psu":              { "type": ["string", "null"] },
+    "weight":           { "type": ["number", "null"] },
+    "region_key":       { "type": ["string", "null"] },
+    "income_band":      { "type": ["string", "null"] },
+    "pct_fpl":          { "type": ["integer", "null"], "minimum": 0 },
+    "adults":           { "type": ["integer", "null"], "minimum": 1 },
+    "p1_hours":         { "type": ["integer", "null"], "minimum": 0 },
+    "p2_hours":         { "type": ["integer", "null"], "minimum": 0 },
+    "p1_schedule":      { "type": ["string", "null"], "enum": ["standard", "nonstandard", "irregular", "not_working", null] },
+    "p2_schedule":      { "type": ["string", "null"], "enum": ["standard", "nonstandard", "irregular", "not_working", null] },
+    "commute_minutes":  { "type": ["integer", "null"], "minimum": 0 },
+    "aware_of_program": { "type": ["boolean", "null"] },
+    "believes_eligible": { "type": ["string", "null"], "enum": ["yes", "no", "dont_know", null] },
+    "ever_applied":     { "type": ["boolean", "null"] },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

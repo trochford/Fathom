@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/job_attribute/v1",
+  "title": "job_attribute",
+  "description": "Sector × role × attribute × period (long not wide; K-2 reads historical variation from here). PK: (sector, role, attribute, valid_from).",
+  "type": "object",
+  "required": ["sector", "role", "attribute", "valid_from", "value", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "sector":           { "type": "string", "enum": ["child_care", "elder_care", "disability_care", "public_prek", "k12", "other", "none_in_state"] },
+    "role":             { "type": "string", "enum": ["director", "lead_teacher", "assistant_teacher", "aide", "family_provider", "substitute"] },
+    "attribute":        { "type": "string", "enum": ["daily_hours", "months_per_year", "ages_served", "credential_required", "physical_demand"] },
+    "valid_from":       { "type": "string", "format": "date" },
+    "valid_to":         { "type": ["string", "null"], "format": "date" },
+    "value":            { "type": "string", "description": "String value; type varies by attribute" },
+    "source_document":  { "type": ["string", "null"] },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

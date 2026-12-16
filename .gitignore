@@ -1,0 +1,34 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.Zone.Identifier
+*.Identifier
+*.zip:Zone.Identifier
+*.md:Zone.Identifier
+.idea/
+.vscode/
+
+# Scala / sbt
+**/target/
+core/project/project/
+
+# Python
+adapter/.venv/
+adapter/src/fathom/__pycache__/
+adapter/tests/__pycache__/
+adapter/src/fathom/*.pyc
+adapter/tests/*.pyc
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+
+# TypeScript / Node
+views/node_modules/
+views/dist/
+
+# No data files outside fixtures/
+*.csv
+*.parquet
+*.db
+*.sqlite

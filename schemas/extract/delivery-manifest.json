@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/delivery-manifest/v1",
+  "title": "SYN_DELIVERY_MANIFEST",
+  "description": "One per delivery. World identity, planted weights and fault list are NOT here — sealed only.",
+  "type": "object",
+  "required": ["delivery_id", "layout_version", "extract_date", "period_start", "period_end", "generator_version", "profile_version", "files", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "delivery_id":       { "type": "string", "maxLength": 12, "description": "Opaque; carries no world label (DR-10)" },
+    "layout_version":    { "type": "string", "maxLength": 8 },
+    "extract_date":      { "type": "string", "format": "date" },
+    "period_start":      { "type": "string", "format": "date", "description": "At least ten years of history (DR-1)" },
+    "period_end":        { "type": "string", "format": "date" },
+    "generator_version": { "type": "string", "maxLength": 16 },
+    "profile_version":   { "type": "string", "maxLength": 16 },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["file_name", "record_count", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "file_name":    { "type": "string", "pattern": "^SYN_.*\\.txt$" },
+          "record_count": { "type": "integer", "minimum": 0 },
+          "sha256":       { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "synthetic_flag": { "type": "string", "const": "Y" }
+  }
+}

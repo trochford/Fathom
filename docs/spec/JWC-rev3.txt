@@ -1,0 +1,2200 @@
+TEXT SNAPSHOT: Joining Warrant and Comprehension (JWC), revision 3
+Extracted from JWC-rev3.pdf with pdftotext -layout. The PDF is authoritative.
+Tables, diagrams and code indentation may be flattened or broken at page breaks;
+check the PDF before relying on layout. Project file name: joining-warrant-and-comprehension_3.pdf
+==============================================================================
+
+                        Joining Warrant and Comprehension
+
+
+Companion document 3, to the stratified decision framework and the binding specification. An architecture for teaching
+contested social mechanisms at scale without teaching them as settled: the objective, discovery, the model ensemble, the
+notation, attribution, the simulators, support for acting under uncertainty, what each increment of certainty costs, how
+a result is distributed, and how the whole is financed.
+Proposal, not a binding. This document binds no topic. Its own stipulated and assumed bindings are enumerated in
+§15.
+Contents
+
+  0. What this document does
+  1. Why the goal has to be restated
+  2. The objective — warrant calibration, not comprehension
+  3. Discovery
+  4. The warranted model ensemble
+  5. Notation, and the admissibility envelope
+  6. Attribution
+  7. Simulators
+  8. Operating under uncertainty
+  9. Making the binding affordable
+ 10. What each increment of certainty costs
+ 11. Plurality is a requirement, not a virtue
+ 12. Syndication
+ 13. Financing
+ 14. Tripwires
+ 15. This document’s own bindings
+ 16. Summary
+
+
+0. What this document does
+
+The two existing documents specify how to bind a topic and what may then be claimed about it. Neither
+specifies how a claim reaches a hundred million people, and neither contains anything resembling maximize
+comprehension per minute. A separate proposal — the recursive topic-discovery and explanation engine —
+supplies exactly that, and supplies no provenance discipline at all.
+This document specifies the join. It proposes four things that the join requires and that neither parent doc-
+ument contains: an objective function, a public notation for warrant, a design discipline for simulators, and
+a cost path for deciding which uncertainty to pay to reduce.
+What this has become. The join now spans more than communication: phenomenon sensing, question for-
+mation, model-space generation, research routing, epistemic adjudication, knowledge maintenance, public
+explanation, decision structuring, and the financing of measurement. Public explanation is one output of
+that, not the whole of it. The document keeps its narrow title deliberately. A grander label would claim
+
+
+territory, and claiming territory is exactly what makes the single-supplier problem of §11 concrete — the
+scope is better stated plainly than announced.
+
+     The join is not a merge. Two recursive loops meet here and must not become one.
+     Learning-performance data cannot alter warrant. Separately collected evidential data can.
+     The line is drawn by how an observation was collected, not by who supplied it. A learner can also be a
+     respondent; what disqualifies a comprehension score is that it measures performance against the current
+     explanation, not the world.
+
+   WORLD
+     │
+     ▼    anomaly · trend break · divergence · constraint shift ·
+     │    belief–behaviour gap · prediction failure · disagreement
+   PHENOMENON              stated as an observation, never as a cause
+     │
+     ▼    M0 first: definition · composition · denominator ·
+     │                 timing · coupling · sampling
+   DECOMPOSITION GATE ──► dissolves ──► publish the decomposition
+     │
+     ▼
+   QUESTION SET       Q1 … Qk
+     │
+     ▼
+   ACCOUNT FAMILIES       F1 … Fk + M0 + out-of-framework slot    (§3)
+     │
+     ▼
+   ROUTING         bindable · other engine · not yet mature · settled
+     │
+     ▼
+   ┌────────────────────────────────┐
+   │ BINDING (tiered, §9)                  │
+   │ scope · posture · constraints │
+   │ vocabulary · provenance               │
+   └───────────────┬────────────────┘
+                       ▼
+         WARRANTED MODEL ENSEMBLE               (§4)
+              F1           F2           F3
+                 \          │           /
+                   ▼        ▼         ▼
+                     WARRANT ENGINE
+                            │
+          ┌──────────────┴──────────────┐
+          ▼                                   ▼
+  consensus core                  contested structure
+          └──────────────┬──────────────┘
+                            ▼
+                      WARRANT LEDGER
+   claim · scope · provenance · warrant class · dependencies ·
+   discriminating design · alternatives · freshness · audit
+                            │
+              ┌───────────▼────────────────┐
+              │ EXPLANATION       (§5–§8)        │
+              │ notation · envelopes ·           │
+              │ simulators · decision            │
+              │ support under uncertainty │
+              └───────────┬────────────────┘
+                            ▼
+            WARRANT CALIBRATION AND TRANSFER
+                            │
+   ┌────────────────────┴──────────────────────┐
+   │ LOOP A                               LOOP B     │
+   │ learning performance:          evidence           │
+   │ miscalibration,                collected under │
+
+
+   │ confusion, failed         the binding       │
+   │ transfer                  discipline        │
+   │      │                         │            │
+   │      ▼                         ▼            │
+   │ revise the                reopen the        │
+   │ explanation only          binding           │
+   └───────────────────────────────────────────┘
+
+   LOOP C    ontology alerts · a family failing in a new context ·
+             measurement-regime change ──► reopen discovery (§3.9)
+
+   LOOP D    absence scan ──► measurement gap ──► financing (§13)
+             ──► new series ──► newly observable phenomena ──►
+             discovery
+
+   Four loops, four rates. A revises the explanation (weeks).
+   B revises warrant from evidence (months). C revises what is
+   representable (yearly, or on trigger). D revises what is
+   observable at all (years). The wall between A and B is the whole
+   design; C and D are rate-limited because an architecture that
+   reopens its ontology on every anomaly never settles anything,
+   and one that commissions a series it cannot sustain has created
+   nothing.
+
+
+What this does not forbid. A learner who says that is not why people in my town moved may be supplying
+information about a constraint or a belief rather than reporting confusion. That observation can reach Loop
+B — but only if it is collected as evidence under the elicitation discipline the binding requires, carrying
+every weakness elicited data carries. Nothing reaches Loop B by way of a comprehension score, because a
+comprehension score cannot tell disagreement from failure to understand.
+
+
+1. Why the goal has to be restated
+
+The recursive mission is to help a large public understand how these issues work. The framework’s answer,
+for most of these issues, is that what can be defended is rarely a mechanism. Its strongest outputs are
+exclusions and invariants — what cannot happen whatever anyone’s preferences are. Its weakest outputs
+are exactly the mechanism stories a public explainer wants to tell.
+So a combined system that stays honest teaches something other than what was originally promised. It
+teaches constraints, structure, and the shape of disagreement, and it teaches how sure to be. That content is
+less narratively satisfying, which is why the objective function has to be changed rather than reweighted.
+
+
+2. The objective: warrant calibration, not comprehension
+
+The original objective rewarded comprehension, systems transfer, and reach, and penalized polarization.
+Three of those four terms work against teaching uncertainty. Reach rewards confident simple messages. A
+polarization penalty rewards content nobody finds uncomfortable, which quietly selects against true and
+unwelcome findings. Comprehension, defined as agreement with the system’s own graph, is circular: it
+measures fidelity to the model, and the model may be wrong.
+Replace the maximand with calibration.
+
+
+      Maximize K and T, subject to R and I.
+      K — warrant calibration. Does the strength with which a person holds a claim fall inside what the ledger
+      licenses for it? T — transfer. Can they apply the moves to a topic they were never taught? R — reach,
+      as a floor to be met, never a quantity to be maximized. I — audience invariance. Framing may vary by
+      audience; the structure and the warrant labels may not.
+
+Four properties make this the right maximand for the join.
+
+   • It is measurable without a ground-truth mechanism. It is scored against the ledger rather than against
+     the truth, which is also its limit — stated plainly in §2.2 rather than hidden inside the word calibration.
+   • It penalizes both failure modes at once. False certainty and manufactured doubt both score badly. A
+     system optimizing reach alone can only be pushed toward the first.
+   • It cannot be gamed by better teaching of a fixed graph. Raising confidence in a weakly warranted
+     edge lowers K. This is the wall of §0 expressed as arithmetic rather than as governance.
+   • It makes the framework’s strongest outputs the most valuable ones to teach. Exclusions carry high
+     warrant, so confident belief in them is rewarded. Under the old objective they were the least shareable
+     content available.
+
+
+2.1 Scoring it without inventing probabilities
+
+A proper scoring rule scores a probability against an outcome. The ledger does not hold probabilities; it
+holds epistemic categories — established, plausible, contested, ruled out. There is no defensible mapping
+from plausible to 0.65, and imposing one would manufacture exactly the numerical precision the parent
+framework refuses.
+Nor is warrant a single strength ladder. The parent framework is explicit that its categories fall into four
+families rather than one ordering: ruled out is a modality claim and established is a claim about sharpness,
+and they are not opposite ends of one scale. A single ordinal confidence slider therefore mis-states the object
+it is measuring.
+So ask two questions per claim, and score the pair against the licensed range:
+
+(a)   modality        Is this ruled out, unsettled, or supported?
+(b)   assertion       How strongly may I put it?
+                      flat assertion · with conditions · as one live account
+                      · as my own guess · not at all
+
+
+Keep the two axes separate: K = (K_m, K_s), modality calibration and strength calibration. The reason is
+remedial rather than aesthetic. A modality error — hearing makes possible as causes — is a notation failure,
+repaired in the edge grammar of §5. A strength error — hearing probably contributes as determines — is a
+wording failure, repaired in the copy. A single scalar tells Loop A that something is wrong without saying
+which layer to open. Aggregating the two for reporting is permitted; the weights are stipulated and appear
+in §15.
+Monitor both as distributions, never as means. An audience split evenly between 0.2 and 0.9 produces
+a respectable average with nobody calibrated, and that bimodal shape is exactly what a contested topic
+produces. The reported quantities are overclaim rate, underclaim rate, the two error distributions, and
+variance across subgroups.
+Overclaiming is weighted more heavily than underclaiming. That asymmetry is a normative choice, de-
+clared as stipulated in §15 rather than tuned.
+An ordinal distance loss is not proper, and a person can hedge everything toward the middle and score
+tolerably. Two guards. Include items whose licensed answer sits at an extreme — exclusions, and measured
+
+
+quantities — where hedging is itself an error. And include model-level items that hedging cannot satisfy:
+which conclusion survives every account in the ensemble, and which observation would separate two of
+them.
+Probability scoring is used only where the binding actually produced a distribution, and nowhere else.
+
+
+2.2 What K actually measures
+
+What is measurable is calibration to the ledger’s current judgment, not calibration to reality. The document
+should say so rather than let the word carry an implication it cannot support.
+Three things keep this from being the circularity of the original proposal, which measured agreement with
+a taught mechanism. The ledger’s classes are set by evidence under a declared discipline, not by teaching
+performance. Every record is auditable, and §4.4 specifies the fields that make it so. And the ensemble
+retains accounts the ledger does not currently favour, so a learner can be scored on the disagreement rather
+than only on the favourite.
+It remains a proxy. It is listed as Assumed in §15, and the tripwire in §14 for a ledger whose classes never
+move is the check on it.
+
+
+2.3 Transfer
+
+T carries the scale argument. Per-topic bindings do not scale; reasoning moves do. Four moves transfer
+across nearly every topic in the original list: ask whether a difference is in what people want or in what
+they can do; ask whether an explanation ever leaves the individual when the thing to be explained is an
+aggregate; ask whether a claim is ruled out or merely unsettled; ask what observation would decide it. A
+person holding those four questions is better served than one holding eighteen mechanisms.
+
+
+3. Discovery
+
+Discovery decides what is ever considered at all, which makes it the one stage no downstream rigour can
+repair. A biased or shallow discovery process yields a perfectly warranted analysis of the wrong question,
+and the architecture has no way to notice.
+
+     Discovery proposes phenomena, questions and candidate accounts. It never supplies warrant.
+     Discovery is deliberately divergent: it expands the space of admissible explanations. Binding and warrant-
+     ing are deliberately convergent: they shrink it against evidence. Running both under one optimiser is the
+     same failure as collapsing Loops A and B, one stage upstream.
+
+
+3.1 Four stages, and why the gate comes third
+  PHENOMENON     →    DECOMPOSITION GATE       →    QUESTION SET       →    ACCOUNTS
+
+
+Phenomenon, then the null decomposition, then questions, then accounts. The gate sits before question
+generation deliberately: once a mechanism has been named, everyone who sees the file is anchored, and the
+cheapest possible explanation stops being examined.
+
+
+A phenomenon that dissolves at the gate is a publishable result, not a failure. This apparent trend is a 2019
+change in how the series is defined is high-warrant public content produced for almost nothing, and a healthy
+system generates a lot of it.
+
+
+3.2 What counts as a signal
+
+Not what is being discussed. What is discussed and what is structurally important are different quantities,
+and optimising the first is how the original recursive proposal would have chosen its topics.
+
+Signal                                    Why it matters
+Level change or trend break               A trajectory that held for a long time stops holding
+Divergence                                Measures, groups or regions that moved together separate
+Constraint change                         A feasible set visibly expands or contracts
+Belief–behaviour gap                      Stated preference and observed behaviour part company
+Institutional discontinuity               A rule, technology or market structure changes
+Prediction failure                        Established models miss repeatedly, in the same direction
+Vocabulary conflict                       Disciplines describe the same observations with materially different constructs
+Disagreement density                      Competent analyses persistently disagree on shared data — often a sign of different
+                                          causal structures rather than different facts, which is precisely where an ensemble
+                                          earns its keep
+High-consequence uncertainty              Decisions must be made now under an unresolved mechanism, with or without a
+                                          dramatic trend
+
+
+So the screen is signal + structural novelty + decision consequence + explanatory uncertainty,
+not news frequency.
+
+
+3.3 Observation is not interpretation
+
+Young people no longer value homeownership is not a phenomenon. It is a candidate mechanism wearing the
+clothes of one. The provenance discipline applies at the front door or it applies nowhere:
+
+observed phenomenon           homeownership by age 35 fell from X to Y
+population                    …
+time window                   …
+measure                       …   and the competing definitions
+signal provenance             which series, which release, which revision
+not yet known                 whether this reflects preferences, income,
+                              credit, supply, sorting, family timing, or
+                              some combination
+
+
+3.4 Questions come in sets
+
+One phenomenon rarely has a unique correct question, and the first attractive framing otherwise fixes the
+whole analysis. Falling participation in some group admits at least: what changed in incentives; what
+changed in the feasible set; what changed in beliefs about the feasible set; whether the aggregate move
+is compositional rather than behavioural; and whether selection into the observed population changed.
+Those engage different parts of the parent framework and license different claims. Generate the set, prune
+it with the arrow diagnostic and by locating each question’s posture, then choose one to bind — and record
+the ones not chosen.
+
+
+3.5 Generating accounts: families, axes, levels, and a null
+
+Generate families, not models. Seventeen models disagreeing and four families disagreeing produce very
+different public impressions from identical evidence. Group variants into families, explain publicly at family
+level, and retain the variants in research. One guard carries over verbatim from §4.3: a family may not
+contain two members whose difference is the thing in dispute.
+
+F1   Constraint accounts         M11 housing cost · M12 childcare cost
+F2   Preference accounts         M21 family size · M22 career
+F3   Belief / reflexive          M31 perceived feasibility
+                                 M32 pluralistic ignorance
+F4   Institutional accounts      M41 labour structure · M42 regulation
+M0   Null account                measurement · composition · timing
+
+
+Diversity means mechanism, not politics. Two politically opposed stories often share one causal topology,
+and two researchers with identical commitments can propose incompatible mechanisms. Generate across
+causal topology, unit of analysis, timescale, constraint versus valuation, endogenous versus exogenous cause,
+feedback structure, agent heterogeneity, selection, and ontology. Disciplinary and political plurality is a
+useful instrument for finding omissions, not the definition of the target.
+Search every level. Individual, household, network, institution, market, population. Many bad explana-
+tions are level mismatches: rising aggregate polarisation does not entail individuals becoming more extreme,
+since sorting, differential participation, network segregation, realignment and composition all produce it.
+The aggregation arrows must be asked about before binding, not after.
+Always generate M0, and let it retire like anything else. Measurement change, composition, denomina-
+tor, timing shift without lifetime change, coupled definitions, sampling, noise. Generating it is mandatory;
+keeping it live is not. Once the decomposition alternatives have actually been discriminated, M0 retires on
+a recorded result like any other member (§4.5), with its tests preserved in the manifest so it stays auditable.
+Leaving it permanently on the diagram implies an uncertainty that has been resolved. It reopens automati-
+cally on a measurement-regime change, which the ledger’s dependency field already detects.
+Always open an out-of-framework slot. Collective-actor, institutional and game-theoretic accounts enter
+the ensemble even though the parent framework cannot bind them (§4.2). Without the slot, discovery is
+structurally biased toward the framework that will later analyse it.
+Stop on saturation of families. Discovery ends when further effort yields near-duplicates rather than new
+mechanisms, levels, feedback structures or distinct counterfactual predictions. We found twenty explanations
+is not a stopping condition; it is a symptom.
+
+
+3.6 Auditing the generator
+
+Whoever generates candidate accounts decides what exists. If an agent generates them, the ensemble inherits
+the generator’s training distribution — the single-supplier failure relocated into model space, where it is
+least visible. The parent specification’s delegation rule applies unchanged: generate divergently, adjudicate
+plurally and humanly.
+That rule is checkable, and this is the discovery analogue of parameter recovery. Coverage recovery test:
+take topics with well-mapped literatures, withhold them from the generator, and measure what fraction of
+the known account families it recovers and which kinds it systematically misses. Publish the score with the
+manifest.
+What this measures is coverage competence, not coverage completeness. Recovering known families on
+mature topics is partly a memory test of the generator’s training material, and a generator can score well there
+while failing on genuinely novel phenomena. So the suite carries three classes: canonical-family recovery;
+
+
+recovery of deliberately withheld or unusual families; and cross-domain transfer, where a phenomenon is
+drawn from a domain whose familiar vocabulary does not apply and the question is whether the generator
+still searches constraint, selection, belief, institutional and aggregation mechanisms. The third is the one that
+tests the capability actually needed, and no test establishes completeness. A generator that reliably misses
+institutional or selection accounts is usable only with a compensating pass — and that can only be known
+by testing it.
+
+
+3.7 Route, do not select
+
+Discovery does not output selected and rejected. It outputs a routing status, because a topic can be important
+and analytically immature at the same time:
+
+bindable                             needs definitional resolution
+needs another engine                 insufficient measurement
+too early to separate signal         already well understood
+  from noise                         high consequence, poorly identifiable
+
+
+Routing decides which engine analyses a topic. It never decides which accounts exist: non-bindable accounts
+stay in the ensemble marked run alongside.
+
+
+3.8 Priority, and the attention budget
+
+Rank by expected epistemic return, not by reach:
+
+D   =   f( novelty, consequence, unresolved uncertainty,
+           discriminability, generality )
+
+
+The last two carry most of the weight and are the ones a popularity signal never sees. A vast controversy
+with no available discriminating evidence can be worth less than a modest issue where one feasible study
+moves the central edge from contested to causal. Some topics are worth more than their subject warrants
+because they teach transferable reasoning.
+Societal importance and expected epistemic return are different quantities, and the portfolio needs both.
+Publish the profile, not only the score. Collapsing five dimensions into one number turns a social value
+judgement into an apparently objective queue: weights of 0.4, 0.3 and 0.2 are a statement about what society
+should investigate, wearing the clothes of arithmetic. The primary representation is therefore the dimension
+profile, topic by topic, so the portfolio makes its trade-offs in the open. Where a scalar is needed to order a
+queue, its weights are recorded as Stipulated in the manifest and in §15, and they are swept like any other
+stipulation.
+The discovery queue and the publication queue are also different objects. Every surfaced topic spends at-
+tention that §8 says should sometimes be spent elsewhere, so the licence to ignore is worth nothing if the
+system ships forty topics a month. The publication queue is capped independently of how much discovery
+finds.
+
+
+3.9 Graveyard, versioning, reopening
+
+Keep the graveyard. Every rejected candidate keeps its reason, the screen applied, the evidence cutoff and
+the condition for reconsideration. Otherwise an account rejected in one year is rediscovered two years later
+as new.
+
+
+Version the state. E_t → E_t+1 = E_t + M_new − M_retired. The system can then say what the live
+families were in September 2026 and what entered in March 2028 on which evidence. That history is one of
+the few things a public system can teach that no single explanation can.
+Reopen on triggers, and rate-limit it (Loop C). Ontology alerts, a family failing in a new context, a
+measurement-regime change, an institutional discontinuity in the domain. The limiter is the churn tripwire
+in §14: repeated expansion that never changes an exclusion, an invariant or a discriminability is complexity
+accumulating rather than inquiry proceeding.
+
+
+3.10 Cost, and where this sits in the tiering
+
+Discovery is costed like everything else in §10. A fast pass runs on every phenomenon — signal provenance,
+M0, two or three questions, the obvious families — at roughly ×1. The full pass runs only on what survives
+routing, at roughly ×3, and it is Tier 0.5 in the table in §9.
+
+
+3.11 The discovery manifest
+
+Binding has a manifest; discovery needs one, for the same reason.
+
+DISCOVERY MANIFEST
+
+phenomenon                   what was observed, as an observation
+signal provenance            series, release, revision
+population / window          who, when
+measurement alts             competing definitions considered
+decomposition (M0)           what was ruled out at the gate
+candidate questions          Q1 … Qk, and which was chosen
+account families             F1 … Fk, with the axes covered
+levels searched              individual … population
+out-of-framework             which, and which engine they need
+omission search              disciplines and literatures searched
+generator + score            who generated, coverage-recovery result
+retired candidates           and the condition for reconsideration
+unrepresented margin         what may still be missing
+status                       exploratory · saturated · reopened
+
+
+3.12 What discovery must never do
+
+   • Supply warrant. A frequently detected phenomenon is not a better-supported one.
+   • Screen candidates for teachability or reach. That is the explanation engine reaching upstream, and it
+     is the original proposal’s failure in its most damaging position.
+   • Fix the framing that will be bound without recording the alternatives it beat.
+   • Drop an account because the framework cannot bind it.
+   • Outrun the attention budget.
+
+
+3.13 Instrumentation
+
+Metric                                                    Reads as healthy when
+Coverage recovery, by account type                        High, and stable across prompting regimes
+
+
+Metric                                                        Reads as healthy when
+Dissolution rate at the M0 gate, against planted cases        The gate dissolves historical cases known to be definitional or
+                                                              compositional artifacts. A low live rate is ambiguous — it may
+                                                              mean the gate is decorative or that upstream screening is
+                                                              excellent — so the benchmark, not the direction, is what is
+                                                              monitored
+Families per topic; families added after binding began        The second is rare, which is Tier 0.5 doing its job
+Discovery-to-binding latency                                  Inside the ledger’s freshness window
+Popularity’s residual contribution to priority                Near zero after consequence, novelty, uncertainty,
+                                                              discriminability and generality are accounted for. Raw
+                                                              correlation is the wrong test, because consequential topics are
+                                                              often popular and a topic many people act on genuinely matters
+                                                              more. Regress actual selection on the five dimensions plus
+                                                              popularity: the popularity coeﬀicient is the capture test, and the
+                                                              estimated dimension weights are themselves diagnostic, since
+                                                              they show what the process weights rather than what it says it
+                                                              weights
+
+
+3.14 The limit discovery cannot fix
+
+Trend breaks and divergences can only be seen in series that exist. Domains with frequent oﬀicial mea-
+surement generate detected phenomena at a far higher rate than domains without, which biases the queue
+toward prices, employment and anything with a monthly release, and away from care work, informal
+economies, loneliness and most of what happens inside households.
+The manifest’s unrepresented margin records this topic by topic. The bias cannot be repaired by the dis-
+covery subsystem alone — better detection of existing series cannot find what has never been measured —
+but the architecture as a whole does contain a partial remedy, and it runs through financing. The absence
+scan produces a measurement gap; the gap is routed to the pool or the reserved share (§13); a series is com-
+missioned; and phenomena that were previously unobservable become detectable. That is Loop D, and it
+is the slowest and least reversible of the four.
+Two consequences follow. Sentinel panels are Loop D’s cheapest entry point, because a panel asking the
+same question on a schedule becomes a crude series from its second round onward, and a gap record cannot
+be promoted without a series of some kind. And because D is slow and expensive, most of it should come
+from the reserved neglect share rather than from public allocation, which responds to what people already
+know is missing.
+The bias itself is listed among this document’s own bindings in §15.
+
+
+4. The warranted model ensemble
+
+What passes from research into explanation is not a bag of independently rated arrows. It is a set of whole
+accounts, each internally coherent, together with an explicit statement of what they share and where they
+part.
+
+
+4.1 Why an edge ledger is not enough
+
+Rate edges one at a time and the ledger will eventually license a mechanism nobody proposes. Suppose one
+literature holds
+
+
+    M1:      A ──► B ──► C
+
+
+and another
+
+    M2:      A ──► D ──► C
+
+
+Every arrow in each account has some support. An edge-wise ledger asked separately about A→B, B→D and
+D→C can answer favourably three times and thereby endorse
+
+    A ──► B ──► D ──► C
+
+
+which is no one’s theory. Coherence is a property of a model, and a representation that stores only edges
+has already discarded it.
+
+
+4.2 The object
+    E     = { M1, M2, … Mn }
+
+    Mi = ( variables, edges, scope, assumptions, provenance )
+
+
+Members are retained until evidence distinguishes them, and they are not equals: each carries a warrant
+record of its own rather than a scalar probability, because a probability over models in this domain is usually
+false precision wearing a number.
+Members are grouped into families (§3.5) and explained publicly at family level, so that several variants of
+one account do not read as a wide disagreement. The guard on families is the guard on mappings: a family
+may not contain two members whose difference is the thing in dispute.
+A member may be an account this framework cannot bind — a population-level or institutional account of a
+topic whose unit of analysis is a collective actor. It enters the ensemble marked as run alongside rather than
+bound (§9). Admitting only bindable members would bias every consensus core toward individual-level
+explanation, which is a conclusion the architecture would be smuggling rather than earning.
+
+
+4.3 Core and contested structure, and the mapping that makes them possible
+
+The useful derived objects are the shared trunk and the fork:
+
+    consensus core             =   what every retained account asserts
+    contested structure        =   what some assert and others do not
+
+
+Two things make this harder than set intersection, and both must be recorded rather than assumed away.
+The vocabulary mapping is a stipulated binding. Intersection presupposes that accounts share variables,
+and the parent framework’s central worry is that they do not. Comparing them requires a declared mapping
+between vocabularies; that mapping is Stipulated, is recorded with alternatives tested, and where no defen-
+sible mapping exists the accounts stand in parallel with no core at all. This is precisely the step at which
+the original recursive proposal made disputes disappear — merging two variable names and then reporting
+the disagreement resolved. The guard: a mapping may not merge two variables whose distinction is the
+thing in dispute.
+Edges are not independent of what a model conditions on. An arrow from A to C present in one account
+and absent in another because it is mediated there is not a disagreement about A to C; it is the same claim
+under different conditioning. Differencing raw edge lists will report a dispute that does not exist. Claims
+enter the comparison with their conditioning sets attached.
+
+
+4.4 The record the ensemble produces
+
+The ledger is the ensemble’s public face, and because §2 asks people to calibrate to it, each entry has to be
+auditable by anyone it reaches. The fields are the warrant on the warrant:
+
+claim                 HousingCost ──► HouseholdFormationDelay
+warrant               directional
+basis                 longitudinal; one quasi-experimental design
+provenance            imported + measured
+depends on            measurement definition H2 · mapping V4 ·
+                      assumption A7
+scope                 US adults 20–39, 2000–2025
+live alternatives     by rung (§6.9): named 3 · applicable 2 ·
+                      generates 1 · survived a test 1
+discriminating design what would move this, and to what class
+excluded alternatives which, and which screen each failed
+freshness             current · aging · stale · under reassessment
+evidence cutoff       2026-09-01
+audit                 who ratified the class, when, and any dissent
+
+
+Warrant and validity are separate axes, and the record carries both. Warrant state is what the evidence
+licenses: directional, causal, contested, ruled out. Validity state is whether that judgement still stands:
+current, dependency-changed, stale, under reassessment. A claim can be causal and current, or causal and
+stale, and those must never render identically — the second is not a weaker claim but a possibly outdated
+one, and only the second is repaired by looking again.
+Two of those fields do structural work. Dependencies make the ledger a provenance graph rather than a list
+of independent entries: change a measurement definition or a vocabulary mapping and every downstream
+record is mechanically flagged rather than left quietly stale. Freshness separates two things that look identi-
+cal from outside — a claim that is weakly warranted, and a claim whose warrant may simply be out of date.
+Only the second is repaired by looking again, and the distinction matters most where discovery runs weekly
+and binding runs for months.
+Every claim rendered publicly links to its record. A warrant label with no visible basis is a stipulation
+wearing the authority of a result, which is the failure the parent specification exists to prevent.
+
+
+4.5 Generation, retirement, maintenance
+
+Generation comes before constraint analysis. Insert a Tier 0.5 between triage and constraints (§9): enumer-
+ate the credible competing accounts and record what each would require the system to represent. Without
+it, Tier 1 inherits an ontology nobody chose, and the cheapest tier becomes the one that quietly fixes the
+vocabulary.
+Retirement requires a recorded discriminating result. A member leaves the ensemble when something
+separated it, and the thing that separated it is written down. An ensemble that shrinks over time is either
+genuine progress or premature closure, and from the inside the two are indistinguishable — which is why
+§14 carries a tripwire for members retired without a result.
+Maintenance is a standing cost, not a setup cost. Re-deriving cores when a member or a mapping changes
+recurs for the life of the topic, and it competes for the same budget as refinement (§10). A programme
+that funds ensemble generation and not ensemble maintenance will end up with a stale core presented as a
+current one.
+
+
+5. Notation, and the admissibility envelope
+
+Calibration is unteachable if every arrow in a diagram looks the same. The public representation therefore
+needs a notation in which warrant is visible at a glance and is not optional.
+
+
+5.1 Two grammars, not one
+
+A node’s glyph records how the quantity entered the model. An edge’s stroke records what is known about
+the relation. These are different questions, and a notation that answers them with one mark undoes the
+distinction the whole three-document system rests on: a beautifully measured A and a beautifully measured
+B establish nothing whatever about A causing B.
+
+  NODES — provenance                  EDGES — warrant
+
+  ●   measured                        ────►    causally identified
+  ○   elicited                        ╌╌╌►    directional or conditional support
+  ◇   estimated                       · ·►    contested; accounts disagree
+  ▣   stipulated                      ──╫╫    ruled out, under stated scope
+  △   assumed
+  ⊞   imported
+
+
+So a fragment reads:
+
+  ● Housing cost
+        │
+        │ ╌╌╌►    directional; one quasi-experimental design
+        ▼
+  ○ Perceived attainability
+
+
+— a measured quantity, an elicited one, and an honest statement that the link between them is supported in
+direction and not yet identified.
+
+
+5.2 Exclusion is scope-conditional
+
+Exclusion carries the heaviest rendering in this notation, which makes it the place where overreach does the
+most damage. This specification cannot produce the observed pattern is not this mechanism is impossible. So the
+scope travels with the mark, never behind it:
+
+  A ──╫╫ B          ruled out under scope S, assumptions A, constraints C
+
+
+In public language: ruled out under the tested conditions. Still the strongest thing the architecture can say,
+and no longer a claim about all possible worlds.
+
+
+5.3 Three further rules
+
+Every edge carries the discriminating evidence or design that could change its warrant — not a single
+observation, since most of these claims move only under a natural experiment, a panel, an instrument, a
+replication, or a cohort comparison. For some the honest entry is that no observation within the current
+vocabulary would do it, and a different account would be required. That entry is more informative than any
+number.
+
+
+Every diagram carries a margin standing for the variables the model does not contain, because leaving it out
+teaches that the diagram is the world.
+And every contested entry carries a holds-regardless line — what is true across every retained account —
+at the same prominence as the contested label. A single sentence is what gets quoted onward, so the robust
+core has to be as quotable as the doubt. Without this rule the representation supplies ammunition for delay
+(§8.8) every time it is honest about disagreement.
+One imported finding shapes how the categories themselves are rendered. Controlled experiments on com-
+municating uncertainty find that trust falls only slightly overall, but falls more for verbal expressions than
+numeric ones, and that verbal expressions lead people to overestimate how uncertain a quantity is. This
+architecture communicates warrant in words by design (§2.1), so it inherits that risk directly: a category is
+never rendered as a bare word, but always with its envelope and its evidential basis, and the strength axis
+of the calibration measure exists partly to detect inflated perceived uncertainty. (Imported; see §15.)
+The full notation is richer than a first glance can absorb, so disclose it in layers: edge warrant and the ontol-
+ogy margin by default; provenance glyphs, scope, assumptions, alternatives and discriminating design on
+demand. Two exceptions are not negotiable. Exclusion scope never hides: the exclusion mark is the one
+most likely to be over-read, and putting its conditions behind a tap reproduces exactly the failure §5.2 exists
+to prevent. And validity state never hides: a stale claim shown as though current misleads in the direction
+of overconfidence, which is the direction this notation exists to guard.
+
+
+5.4 Is a cone of uncertainty the right shape?
+
+Partly, and the part that is wrong matters more than the part that is right.
+The cone arrives from two places at once. In project estimation it narrows as work proceeds and information
+accumulates. In hurricane forecasting it widens with lead time. That the same figure is used for opposite
+claims is the first warning: the cone is a container, and by itself it asserts nothing.
+
+What the cone imports                                      Verdict     Consequence for the join
+Uncertainty as a first-class visual object rather than a   Keep        The main reason to use it at all. A general audience
+caveat in prose                                                        already reads this shape
+Uncertainty changing as you move away from what is         Keep        Matches the framework’s own gradient: strong near
+known                                                                  constraints, weak at prediction
+A centerline with a band around it                         Discard     The centerline becomes the forecast. This is the
+                                                                       documented misreading of the hurricane cone, and here
+                                                                       there is usually no defensible center to draw
+Interior read as probability mass                          Discard     Most of these claims license admissibility, not a
+                                                                       distribution. Shading the interior asserts a measure the
+                                                                       analysis does not have
+Uncertainty as one quantity, indexed by time               Discard     Three uncertainties behave differently and need
+                                                                       different purchases: parameters, structure, and the
+                                                                       vocabulary itself
+Monotone narrowing with effort                             Discard     Admitting a missing variable widens the cone. A figure
+                                                                       that cannot widen teaches that inquiry always converges
+
+
+What survives is a different figure with the same silhouette, and it should not keep the name. Call it an
+admissibility envelope: the word cone carries forecasting semantics, while what is being drawn is the parent
+framework’s own progression from impossible through possible to feasible. The silhouette is borrowed
+deliberately, because a general audience already reads it, and the figure is shown beside the forecast version
+so the borrowing is visible rather than covert.
+Invert the semantics: the boundary is the claim, and the interior is explicitly unranked.
+
+  FORECAST CONE         (discard)                           ADMISSIBILITY ENVELOPE      (use)
+
+
+                                   ╱                          /////////////////////////////
+                               ╱                              ════════════════════ ruled out
+                           ╱                                     ──────────────── established
+    ● ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌          ← reads as                 ●     ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ plausible
+                           ╲      the answer                     · · · · · · · · contested
+                               ╲                              ════════════════════ ruled out
+                                 ╲                            /////////////////////////////
+
+  interior implies a distribution                             //// = no variable for this
+  over the whole band                                         interior explicitly unranked
+                                                              the figure may WIDEN, and the
+  now ──────────────────► horizon                             widening is annotated as an event
+
+
+On the left the eye is drawn to a path the analysis cannot support. On the right the heavy strokes are the
+exclusions, which is where the warrant actually is; the competing accounts appear as separate strokes in the
+notation of §5; the hatched margin marks what the model has no variable for.
+Three companion figures complete the set, and each exists because a different purchase fixes a different
+uncertainty.
+
+Figure                                 Shows                                            Teaches the learner to ask
+Admissibility envelope                 What is ruled out under the tested conditions,   Is this scenario excluded, or merely unsettled?
+                                       what remains admissible, what the model is
+                                       silent about
+Three-layer bar                        Uncertainty split into parameter, structure,     Would more data help here, or a different
+                                       and vocabulary, each with its own remedy         design, or a different account entirely?
+Consensus core with contested          The ensemble’s shared trunk (§3.3), then the     Where exactly does the disagreement start?
+branches                               fork where retained accounts diverge
+Warrant staircase (§10)                What each increment of investment bought,        What would it take to settle this, and is that
+                                       and where spending bought nothing                worth doing?
+
+
+The third figure earns its place by replacing the least useful sentence in public explanation. Experts disagree
+tells a person nothing. There is strong agreement that housing costs delay household formation; the dispute is about
+what happens after that tells them where to place their confidence and where to withhold it.
+
+
+6. Attribution
+
+The most common unlicensed inference in public argument runs from behaviour to disposition: they do that,
+therefore they are like that. It is also among the cheapest errors for this architecture to detect, because detecting
+it requires constraint analysis rather than causal identification.
+
+         An attribution error is an unlicensed inference, not a moral failing.
+         The output is never be more charitable. It is: this evidence does not license inferring a preference from
+         this behaviour without holding the constraint constant.
+
+
+6.1 Why the framing matters
+
+Be charitable is an appeal. It cannot be refuted, which is also why it persuades nobody. An unlicensed-
+inference claim is a claim: it carries a warrant class, a scope, a provenance and a discriminating design, and
+it belongs in the ledger like any other. Three consequences follow.
+
+
+It is cheap. Exclusions need no identifying variation, only constraint analysis and a few elicitation items —
+the ×3 rung of §10, not the ×100 one. Attribution exposure is among the highest-ratio outputs the system
+can produce.
+It is auditable. Someone can show the constraint does not bind, or that the motive reading survives elimi-
+nation. That is what makes it worth publishing.
+It asks for almost nothing. A person can keep their position, their values and their vote, and still drop
+the inference that the other side is malicious. That is a far smaller ask than understanding them, which is
+probably why it has a chance of working.
+A further consequence worth noting: these claims partially escape the scope limits of §9. The framework
+cannot bind a collective actor, but you cannot infer that population’s motives from this aggregate is a claim about
+an inference, not about a collective’s decision process. So attribution exposure is available on topics the
+framework must otherwise route elsewhere.
+
+
+6.2 Nine detectable errors
+
+Each has machinery already in the parent documents.
+
+Error                                    What is actually generating the behaviour         Diagnostic
+Constraint read as preference            The option is not in their feasible set           Constraint inventory; hard against soft
+                                                                                           typing
+Belief read as preference                They act on a false belief about what is          Perceived against actual feasibility,
+                                         available                                         measured separately
+Untested exclusion read as choice        They treat an option as closed, having never      The three elicitation items (§10.1)
+                                         tried it and knowing nobody who has
+Meta-belief read as endorsement          They believe others hold the view; few            Believed against private endorsement
+                                         actually do
+Aggregate read as individual             Sorting, differential participation,              The M0 decomposition gate (§3.1)
+                                         composition — not individuals changing
+Outcome read as intention                The outcome tracks someone’s changed              Hold exit or opportunity cost constant
+                                         feasible set, not anyone’s preference
+Selection read as disposition            The visible members are the loudest fraction,     Stratify by activity level
+                                         not the median
+Strategic statement read as sincere      The statement is shaped by an anticipated         List experiment or anonymised elicitation
+belief                                   audience
+Slow variable read as current choice     Developmental or cohort calibration, not a        Cohort comparison
+                                         decision anyone is making now
+
+
+The fifth row is the one most relevant to polarization itself. The other side has become extreme is frequently
+a compositional fact — who sorted where, who turned out, who left — rather than a fact about anyone’s
+beliefs changing. It is available at the decomposition gate for almost nothing, and it dissolves a premise both
+sides hold at once.
+
+
+6.3 The status of an alternative
+
+Certainty about an attribution is not binary in the alternatives. It is a function of how many live alternatives
+exist and what rung each occupies.
+
+Rung                        What it establishes                              Effect on the attribution                       Cost
+0 — none conceived          —                                                Nothing opposes it. Also the state most         —
+                                                                             easily mistaken for no alternative exists
+
+
+Rung                   What it establishes                           Effect on the attribution                       Cost
+1 — named              A rival mechanism is specified and            Destroys uniqueness: the explanation            ~free
+                       recognisable                                  becomes an explanation
+2 — shown applicable   The mechanism could operate in this setting   The rival is live, not merely conceivable       low
+3 — generates the      A specification of the rival reproduces the   Weak possibility evidence only                  moderate
+pattern                observation
+4 — tested, survived   Confronted with discriminating evidence       Compels a share; the attribution is no longer   high
+                       and not eliminated                            the default
+5 — tested, favoured   Discriminating evidence points away from      The attribution becomes the weaker account      high
+                       the attribution
+6 — attribution        Exclusion                                     Ruled out under stated scope                    high
+eliminated
+
+
+Rung 3 is weaker than it looks, and is where overclaiming usually happens. The asymmetry of §7 applies
+directly: an alternative that cannot generate the pattern is strongly eliminated, while one that can has shown
+only that it is possible.
+
+
+6.4 Two attacks, and the instrument that separates them
+
+Naming and testing do different things, not merely different amounts of one thing.
+
+   • Naming attacks the modality. It moves the claim from this is what is happening to this is one of the things
+     that could be. It says nothing about relative strength.
+   • Surviving a test attacks the strength. It forces warrant to be shared, and it names the evidence that
+     would resolve the split.
+
+Those are exactly the two axes of §2.1. A merely-named alternative should move a person’s modality answer;
+a tested-and-surviving one should move their strength answer. A strength rating that drops on the strength
+of an alternative nobody has tested is manufactured doubt rather than calibration — and because the axes
+are scored separately, it is measurable.
+The first rung carries the largest marginal effect. Confident attributions almost always rest on an implicit
+what else could it be?, and one named alternative destroys that warrant entirely; the second and third do much
+less. The curve is steeply concave, and the first step costs a literature pass. That is the same shape as the rest
+of the cost ladder, and it is the strongest argument for this output class.
+
+
+6.5 The admission floor
+
+Cheapness cuts both ways. If naming an alternative weakens certainty, anyone can weaken any claim by
+listing conceivable ones — which is how manufactured doubt operates.
+So rung 1 has an entry test. An alternative is admitted only if it is specified enough to be testable in principle:
+it names a mechanism, and it names the observation that would distinguish it from the attribution. It could
+be something else is not an alternative and earns no rung. This is the live-alternatives rule of §11 pushed down
+to a single inference.
+
+
+6.6 When an attribution survives elimination
+
+The system must be able to publish the opposite verdict, and an earlier draft of this architecture did not say
+so.
+
+
+First, a distinction that does most of the work. No warranted argument against the attribution is ambiguous
+between two states that are reported identically:
+
+   • Tested and survived — constraint, belief, selection, composition and measurement accounts were each
+     specified and each failed. This genuinely raises the attribution’s standing.
+   • Never tested — nobody looked. This supports nothing.
+
+That is the untested-exclusion diagnostic of §6.2 turned on the analyst rather than on the person.
+Three reasons the system must be able to say an attribution survived:
+
+   • Some attributions are correct. A system constitutionally unable to say so is useless for accountability,
+     which is a core democratic function rather than an optional one.
+   • Symmetry is already demanded elsewhere: delay must justify itself on the same terms as action (§8.8),
+     and the motive reading must be eliminable in principle and sometimes not eliminated in fact.
+   • The exonerations are credible only because the opposite verdict is possible. A system that always re-
+     turns you are being unfair to them is read, correctly, as advocacy — after which neither output persuades
+     anyone.
+
+Four rendering rules apply, and they are not optional:
+
+   • Warrant ceiling. A surviving attribution tops out at structural or directional. It never reaches estab-
+     lished, because the eliminated set is never provably complete — the ontology margin applies here as
+     everywhere.
+   • Partial, not binary. The usual honest result is that constraint explains part of the variance and a motive
+     term is still needed. Constraint accounts for most of this and a residual preference term remains is both more
+     accurate and far less inflammatory than it is malice.
+   • Behaviour, not type. This position is best explained by group interest is not these people are selfish. The
+     scope travels with the claim — this behaviour, this population, this period — or the finding becomes
+     a slur with a citation.
+   • A stricter bar before publishing. This is the most weaponizable output the architecture produces, so
+     the alternative-testing standard required before publication is explicitly higher than for other claims,
+     and that asymmetry is declared as Stipulated in §15 rather than smuggled in.
+
+
+6.7 Symmetry, and the failure that will actually happen
+
+Not backfire. Asymmetric exposure.
+Constraint explanations require data about constraints, and data coverage is not politically neutral. If con-
+straint evidence is more available for one group’s behaviour, that group is systematically exonerated while
+the other is not, and the system becomes an engine of one-sided absolution while believing itself neutral.
+This follows directly from the measurement-coverage bias of §3.14.
+Three defences, all cheap:
+
+   • Run the test in both directions by construction, as a format requirement rather than a courtesy.
+   • Publish the failure to test. We could not run this for group B because no comparable data exists is an honest
+     and useful output, and it feeds the gap list, which routes to Loop D.
+   • A tripwire (§14) on findings skewing by political direction beyond what coverage asymmetry explains.
+
+Two smaller risks. Condescension: you are biased is about the person; this evidence does not license that inference
+is about the data, and only the second is publishable. Weaponization: a one-sided attribution finding is a
+gift to whoever it favours, which is a further reason the symmetric-test rule is structural.
+
+
+6.8 What exposure does not establish
+
+Showing that an uncharitable inference is unlicensed does not show the charitable one is true. It rejects a
+vocabulary without confirming another, which is the parent specification’s own asymmetry.
+So the output is always of the form this reading is not supported, never they actually have good intentions. A
+system producing the second would be doing reassurance rather than analysis, and the tripwire for it is in
+§14.
+
+
+6.9 What the ledger records
+
+The field in §4.4 reading live alternatives: 2 is the wrong object. A count cannot distinguish three
+named alternatives that nobody has tested from one that survived a discriminating test, and those are very
+different epistemic situations. The record is a census by rung:
+
+alternatives
+    named only                3
+    shown applicable          2
+    generate the pattern      1
+    survived a test           1
+    eliminated                2    (with the screen each failed)
+
+
+That gives the public rendering something honest to say at each stage:
+
+   • Named only — this reading is not the only one available. A claim about the inference, not about the world.
+   • Survived a test — this reading is one of several the evidence does not separate, with the missing discriminat-
+     ing design attached.
+   • Eliminated — these were tested and failed, by this screen, which is what makes a surviving attribution
+     credible rather than lazy.
+
+
+7. Simulators
+
+Simulators are the most valuable and most dangerous component available, and the reason is one line from
+the parent framework: failure to generate a pattern is strong exclusion knowledge, while success is weak
+possibility knowledge. Ordinary educational simulators are built backwards relative to this. They invite
+the user to produce an outcome and treat the production as the lesson, which teaches the weakest available
+inference in the most convincing available medium.
+
+     Build public simulators to eliminate, not to demonstrate.
+     The win condition is finding a configuration that cannot produce the observed pattern. Producing the
+     pattern is the beginning of the exercise, never the end of it.
+
+
+Six patterns worth building
+
+
+Pattern                 Mechanic                               What it teaches                   Warrant it rests on
+Budget simulator        User allocates a fixed quantity —      Some combinations are jointly     invariant — an accounting
+                        years between leaving school and       impossible whatever anyone        identity, not a hypothesis
+                        the close of a biological window,      wants
+                        hours in a week, acre-feet in a
+                        basin — and watches the
+                        allocations compete
+Price it or remove it   Two panels produce identical           Identical data, opposite          exclusion
+                        behaviour: one where an option         counterfactuals; why a cash
+                        is expensive, one where it does        transfer cannot repair a
+                        not exist. User then chooses an        truncation
+                        intervention and sees the panels
+                        diverge
+Three ways to get the   User tunes a model until it            Fitting the pattern does not      possibility, weak — stated as
+same curve              reproduces the real series. The        identify the mechanism. The       such
+                        simulator then reveals two other       signature mechanic of the whole
+                        specifications that fit equally well   set
+Loop polarity           User flips one arrow’s sign and        That polarity is an assumption,   assumed — labelled on screen
+sandbox                 watches a self-limiting system         and that a diagram never shows
+                        become a self-amplifying one           which loop dominates
+Detective mode          User is handed a dataset and           That data can be insuﬀicient in   meta-knowledge
+                        asked which of two mechanisms          principle, and how to recognise
+                        it can distinguish. The correct        when
+                        answer is sometimes neither
+Calibration trainer     User states confidence before          Confidence as a skill separable   scored against the ledger, not
+                        each reveal and receives a             from knowledge                    against truth
+                        running calibration score rather
+                        than a percentage correct
+
+
+Detective mode is the one that most directly serves the objective in §2. A person who can say this study cannot
+tell those apart is calibrated in a way no amount of mechanism teaching produces. It is also the cheapest
+pattern to build, because it needs no fitted parameters — only two specifications and a dataset that fails to
+separate them.
+
+
+The rules a public simulator must obey
+
+    • No headline number. A simulator that emits a figure will have that figure quoted without its condi-
+      tions. Emit a direction, a bound, or an exclusion.
+    • No unswept exclusion claim. An exclusion result from a simulated population must survive a
+      population-size sweep and a replication count suﬀicient to show the failure is not noise. Ship only
+      pre-swept configurations, and show the sweep on request.
+    • No parameter without its reliability. If a fitted quantity has poor retest reliability, a slider built on it
+      is theatre. Prefer sliders over stipulated quantities that are declared as stipulated.
+    • No simulated public. Generated agents may be used for instrument pre-testing and for recovery stud-
+      ies with known truth. They may never stand in for elicited responses, because their parameters are
+      the generator’s beliefs about a population, not the population’s.
+    • No circular grading. Where a simulator embodies a contested edge, that edge may not appear in a
+      comprehension test as a correct answer. Test the contested structure instead: which account does this
+      evidence fail to rule out?
+
+
+8. Operating under uncertainty
+
+The layers above stop one step short of the person. Someone who meets one of these topics has to form some
+kind of stance whatever the state of the evidence, and one of the available stances is to ignore it. A system
+that leaves them accurately calibrated and no better able to act has charged them attention and returned a
+feeling.
+Deep uncertainty does not always require a point forecast. Some decisions genuinely turn on one — sizing
+infrastructure, pricing insurance, planning inventory, preparing for an epidemic — and where a reliable
+distribution exists it should be used, and said to be a forecast. Where none is available, a decision can still be
+structured from what is ruled out, what holds across every retained account, which mistakes can be undone,
+and what observation would change the answer. Those are the four things the parent framework is best at
+producing, so this layer is a translation of the warrant ledger rather than a new engine on top of it.
+
+      Support the structure of the decision. Never supply the decision.
+      The warrant on most of these mechanisms is too weak to carry a recommendation about anyone’s life, and
+      a system at this reach recommending one would be doing something other than explaining.
+
+
+8.1 Couple the topic to a decision, or say there isn’t one
+
+This runs before any content, because the support differs completely by category and because the first cate-
+gory is empty for most people on most of these topics.
+
+How the topic reaches the person   What support looks like                        Typical of
+A choice they control              Option screen, correctability check, trigger   Housing and timing decisions, career track,
+                                   card                                           whether to buy the test kit, how to handle
+                                                                                  monitored work
+A position they hold and           Warrant-matched assertion, conditions          Polarization, misinformation, activism,
+express                            attached, the belief’s own change condition    schooling, labour disputes
+An attention allocation            Honest coupling verdict, including a licence   Technology races, resource conflicts, trade and
+                                   to stop                                        geopolitics
+An interpretation of what comes    What this class of headline can and cannot     Every topic, continuously
+next                               establish
+
+
+Reaching a person only through institutions is a finding worth delivering, not a gap to paper over. Telling
+someone that a topic touches no choice they control, and that nothing they could learn this year would
+change what they do, is more useful than a simulator about it.
+
+
+8.2 Screen the options before settling the belief
+
+The personal form of constraint before preference. People routinely agonise over which account is correct
+when their own option set already settles the matter, or when every live account recommends the same
+move. Running the specification curve over one person’s options rather than over a literature costs almost
+nothing and resolves a large fraction of cases.
+
+
+Screen result          What it means                                       What to do
+Model-robust           Every retained account in the ensemble points the   No further discrimination among these accounts is
+                       same way                                            needed for this decision. The option is robust to the
+                                                                           causal uncertainty the ensemble represents — not
+                                                                           thereby optimal for you, since values, risk tolerance,
+                                                                           resources, horizon and irreversible downside
+                                                                           remain, along with considerations no account
+                                                                           represents
+Model-dependent        The right move turns on which account holds         Now information has value. Hedge, stage the
+                                                                           decision, or buy the one observation that
+                                                                           discriminates
+A bet on one account   Only one account supports the move                  Defensible only if being wrong is affordable, and
+                                                                           the person should be told that is what they are
+                                                                           doing
+
+
+The status quo is always a row. Waiting, or changing nothing, appears on every screen as an explicit option
+with its own reversibility, feedback speed, worst case and cost of delay. Omitting it makes delay look costless,
+which is the opening weaponised uncertainty needs (§8.8).
+
+
+8.3 Show which mistakes can be undone
+
+The asymmetry between reweighting and support revision transfers to personal choice without modification.
+An error that ordinary experience will correct is cheap, because the correction arrives on its own. An error
+that removes your own future options is not, because nothing inside your situation can restore what has
+been closed off.
+That is a property of an option, not a recommendation, and it is displayed as one:
+
+  Option A                                 Option B
+  reversible        high                   reversible         low
+  feedback speed    fast                   feedback speed    slow
+  worst case        moderate               worst case         severe
+  known to be wrong within a               may not be legible
+  year                                     for a decade
+
+
+How much those characteristics matter is the person’s call, not the system’s. What the system owes them is
+the row, and the note that under a contested mechanism the reversible option is the one whose error will
+announce itself.
+This also rules out the obvious shortcut: where the ledger declines to give a distribution, a decision aid may
+not hand the person one either.
+Comparing the worst outcome across the retained accounts is one honest substitute for an expected value
+computed over invented probabilities, not the substitute. It embeds a conservative criterion, and the alterna-
+tives differ in what they protect: minimax regret compares how much each option could cost relative to the
+best available in hindsight; satisficing and robust satisficing ask which option meets a stated threshold across
+the widest range of accounts; option-value approaches weight the ability to revise later. Which fits depends
+on how losses are shaped, so the choice of rule is a decision-layer binding and is declared as Stipulated in
+§15.
+For a public aid, showing two rules costs almost nothing and gains something: where worst case and worst
+regret agree, the recommendation is robust to the criterion as well as to the ensemble; where they disagree,
+that disagreement is itself the thing worth teaching.
+
+
+8.4 Turn the forecast into a trigger
+
+The most useful single conversion available. Rather than deciding now on the strength of a projection, the
+person decides now what observation would change the decision, and when they will next look.
+This reuses infrastructure §5 already requires: the change condition attached to every contested edge be-
+comes the person’s own watch list. It has a second benefit that matters more than it sounds — it converts
+an unbounded worry into a bounded task with a review date, which is the difference between following a
+topic and being harried by it.
+
+
+8.5 Licence ignoring, explicitly
+
+Where a topic is coupled to no decision the person controls, and no plausible observation would change
+what they do, ignoring it is the correct allocation of scarce attention and the system should say so plainly.
+The parent framework’s own resource-rational argument supplies the warrant: a shortcut that removes a
+computation the person could not afford is well adapted, not lazy.
+Two conditions keep this from becoming an excuse. Ignoring a topic is not the same as ignoring a decision
+you face, and the coupling test is what tells them apart. And the invitation stays open, so this is a current allo-
+cation rather than a permanent exclusion — which is the §5 ontology margin applied to a person’s attention
+instead of to a model.
+This is also the cleanest place where two parts of the objective pull against each other. A system willing to
+tell some of its audience to stop reading will meet its reach floor more slowly and is more trustworthy for it.
+No system funded by engagement will build this, which is most of the argument for building it here.
+
+
+8.6 Holding a position, as a skill
+
+Most engagement with these topics is positional rather than decisional, so the positional case deserves its
+own tooling rather than being treated as a lesser version of the other.
+
+   • Hold it at the warrant it carries. I think the housing constraint is doing most of the work and it is established
+     that housing costs delay household formation are different acts. The difference is learnable and is most of
+     what calibration means in conversation.
+   • State the conditions with the claim. A position that survives being stated conditionally is stronger
+     for it, and one that does not survive has told the holder something.
+   • Name what would change your mind, and notice if nothing would. If no conceivable observation
+     would alter it, the belief is not functioning as an ordinary empirical hypothesis. It may be moral rather
+     than empirical, framed unfalsifiably, resting on evidence you cannot articulate, held to an unusually
+     high evidential bar, or doing identity work. Identity commitment is one candidate and should not be
+     inferred from the fact alone — which is the parent framework’s own rule about latent motives, applied
+     to oneself.
+
+
+8.7 Two diagnostics that run on one person
+
+Both come almost unchanged from the parent framework, both are a single question, and both are actionable
+by the person who answers them.
+
+
+Question                                                               If the answer is yes
+Do you treat an option as closed to you, having never attempted        That belief has generated no corrective evidence. It may well be
+it and knowing nobody like you who has?                                true. It is not yet knowledge. Seek the cheapest safe
+                                                                       discriminating evidence — which is sometimes an attempt, and
+                                                                       sometimes an informational conversation, an administrative
+                                                                       record, or watching someone else, because an attempt can be
+                                                                       expensive, unsafe or irreversible
+Are you sure what the people around you actually think, rather         Where sanction is doing work, the parent framework predicts
+than what they say where they can be overheard?                        the error runs one way — believed endorsement exceeding
+                                                                       actual endorsement, by roughly the amount sanction is carrying.
+                                                                       That is a conditional and directional prediction of the framework,
+                                                                       not a measured fact, and it holds only where the condition holds.
+                                                                       Testing it is usually cheap and reversible
+
+
+8.8 When uncertainty is used as a reason to delay
+
+Uncertainty gets weaponised through an argument with a hidden premise: the evidence is contested, therefore
+we should not act yet. The middle step assumes two things — that action requires certainty, and that waiting
+is the neutral default. Contesting the first line, by insisting the evidence is firmer than claimed, is a fight
+the delaying side can keep alive indefinitely. This layer does something stronger. It grants the premise and
+denies the inference.
+Four of the tools above do that work:
+
+    • The model-robust screen. If every retained account points the same way for an option, the dispute is
+      irrelevant to that decision. The uncertainty is real and simply does not bear on the choice.
+    • Reversibility and worst case, shown as option characteristics. Waiting has these too. Displaying
+      them stops delay from appearing costless.
+    • Triggers. Wait until we know more becomes act when this observation arrives, which is a commitment
+      rather than an open horizon.
+    • Worst outcome, or worst regret, across the ensemble. Delay must survive the same test as action,
+      under whichever rule was declared.
+
+Four rules make this operational.
+The status quo is always a row. Every option screen, personal or collective, carries waiting or no change as
+an explicit option, with its own reversibility, feedback speed, worst case and cost of delay.
+The screen runs for collective options too — with its analysis from the right engine. Weaponisation mostly
+targets policy rather than personal choice, so the screen has to cover collective options. What transfers is the
+display: model robustness, reversibility, cost of delay, triggers, and the rule that structure is shown and the
+choice never supplied. What does not transfer is the option model. A collective option runs through other
+actors’ responses, implementation, distribution and equilibrium selection, and this framework cannot bind
+those (§9); that analysis comes from the collective or game-theoretic engine the routing rule already sends
+such topics to. Saying the extension “breaks nothing” would contradict the scope limits this document states
+elsewhere.
+Robustness must be as quotable as doubt. Every contested entry carries the holds-regardless line required
+by §5.3, at the same prominence as the contested label. A sentence travels; a table does not.
+Name where the disagreement has moved to. Where an option is model-robust, the honest statement is
+bounded by the ensemble: within the accounts represented here, the contested mechanism no longer discriminates
+among these options. What remains may be values, costs, distributional consequences, implementation risk,
+political feasibility, interactions no account represents, a challenge to the scope binding, or an omitted family.
+Several of those are empirical, so the earlier formulation — that what remains must be values — claimed too
+
+
+much. What the layer does is move the argument off the mechanism and onto whatever is actually driving
+it, which is still the most useful thing it does.
+Two cautions. The layer must be symmetric or it becomes advocacy. Sometimes waiting is right: where
+a commitment is irreversible and the uncertainty will resolve soon, delay has real option value. The rule
+is only that delay justifies itself on the same terms as action, which also catches advocates of action who
+overstate robustness.
+And this addresses one harm, not two.
+
+   • Paralysis — uncertainty used to block action — is what the decision layer mitigates, and it mitigates
+     it well.
+   • Generalised distrust — people discounting well-established claims along with contested ones — it
+     does not touch, because it governs what to do rather than what to believe. That harm needs the ren-
+     dering rules in §5 and its own tripwire in §14.
+
+Measurement follows the objective in §2: the instrument carries items of the form does the uncertainty about X
+change what should be done about Y?, where the licensed answer is sometimes yes and sometimes no. Answer-
+ing nothing can be done until we know on a model-robust item is exactly the pattern weaponisation exploits,
+and it is measurable in representative samples.
+
+
+8.9 Guard rails
+
+Stricter here than for the explanation layer, because the output touches individual lives.
+
+   • No recommendation on a protected life choice. Whether to have children, move, leave a job, or com-
+     mit money. Support the structure; never supply the choice.
+   • No invented probabilities. False precision is worse in a decision aid than in an explainer, because it
+     gets acted on.
+   • No per-person recommendation from a mass system. That is the audience-targeting failure of §11
+     arriving through a friendlier door.
+   • No personal dossier. The coupling test runs on categories the person selects, never on data assembled
+     about them.
+
+
+8.10 How it is measured
+
+Resist adding a decision-quality term to the maximand. It is not measurable at this scale, and a system
+rewarded for it will start recommending. Make this layer a format requirement instead: every topic module
+ships a coupling test, an option screen, and a trigger card, or it does not ship.
+One proxy is measurable without being paternalistic, and it already sits under the transfer term of §2: can
+the person correctly identify which of their options are model-robust? That tests the skill the layer exists
+to build, and it can be scored against the ledger rather than against anyone’s life outcome.
+
+
+9. Making the binding affordable
+
+The throughput objection to the join is real: discovery runs weekly, and full binding runs for years. It is
+met by tiering the binding rather than by weakening it, because the parent documents already make the
+
+
+cheapest steps nearly free and the framework already permits declaring strata dormant.
+
+                                                                     Order of
+Tier               Work                                              effort     What becomes publishable
+0 — Triage         Scope, unit of analysis, posture toward the       hours      A correctly posed question, and a routing
+                   collective, which aggregation arrows the                     decision. Nothing causal
+                   account must cross, and a definitional check
+                   for measures that can move in opposite
+                   directions while both are correct
+0.5 — Accounts     The full discovery pass (§3): question set,       days       The candidate ensemble, and the manifest
+                   candidate account families across                            that makes its coverage auditable
+                   mechanisms and levels, the null account, the
+                   out-of-framework slot, saturation check
+1 — Constraints    Constraint inventory typed as hard or soft;       weeks      The strongest public content available, and
+                   the feasible set; perceived against actual; the              the cheapest
+                   resulting exclusions
+2—                 Map vocabularies; separate genuine conflicts      months     The consensus core, the contested branches,
+Reconciliation     from apparent ones; nest where nesting is                    and any conclusion that survives all
+                   possible; run the analysis under two or three                vocabularies
+                   vocabularies and report invariance; derive the
+                   core
+3 — Estimation     Elicitation fielded, instruments identified,      years      Magnitudes, conditional claims, and one or
+                   hierarchical fit with recovery and reliability               two causal edges
+                   reported
+
+
+Tier 0.5 and Tier 2 look similar and run in opposite directions. Tier 0.5 maximises coverage — do not omit
+an explanatory family — and its output is the candidate set. Tier 2 minimises it — establish which apparent
+disagreements are real, and adjudicate what can be adjudicated. Running them together is how coverage
+quietly becomes adjudication by whoever drafted the list.
+Two routing rules attach to Tier 0, and both are cheap enough to run on every discovered topic.
+Out-of-scope topics get a different engine, and the public representation says so. The framework cannot
+bind a collective actor as the person, and it is the wrong tool where mutual anticipation is fast and the ques-
+tion is which equilibrium obtains. That excludes much of the trade-war, resource-conflict and technology-
+race material, and the platform and firm sides of several other topics. Those need a population-level or
+game-theoretic account run alongside, held to the same provenance discipline. A join that pretends one
+engine covers everything will produce its most confident errors exactly there.
+Definitional splits are resolved before anything else. Where a public dispute turns on two measures that
+can move in opposite directions while both are correctly computed, the dispute is not empirical yet. Splitting
+it costs a day and converts an unanswerable argument into two answerable questions.
+
+
+10. What each increment of certainty costs
+
+The question that decides whether this architecture is affordable is not how certain can we get but which un-
+certainty is worth paying to reduce. Under the objective in §2 the answer is unusual, because the thing being
+bought is calibration rather than precision.
+
+       Buy information that can change a warranted claim or a decision-relevant distinction.
+       Moving a claim from contested to ruled out changes what a person should believe. Narrowing an estimate
+       from ±0.10 to ±0.06 usually changes nothing a public explanation says and costs an order of magnitude
+
+
+       more — unless the narrowing crosses a threshold at which a decision flips, in which case it is the most
+       valuable purchase on the ladder.
+
+The priority order is therefore conditional on how the topic reaches people (§8.1):
+
+  model-space change           >     warrant-class change       >
+                                                     threshold crossing
+                                                     > further precision
+       for a topic that reaches people positionally or attentionally
+
+  model-space change           >     threshold crossing             >
+                                                      warrant-class change
+                                                     > further precision
+       for a topic coupled to a decision with a known threshold
+
+
+An interval of 2 to 12 per cent and an interval of 7 to 9 per cent carry the same warrant class. If the decision
+turns at 5 per cent, they are not the same information.
+
+
+10.1 The ladder
+
+Costs below are order-of-magnitude bands, anchored at roughly one analyst-week, and they are stipulated
+— present to fix the ratios between rungs, not to predict a budget. The bands matter, because the portfolio
+rule rests on constraint typing being about two orders of magnitude cheaper than full estimation. Until
+project data calibrates them, read them as very low through very high and treat any decision that turns on
+×30 against ×100 as unsupported.
+
+                                                                         What the money actually
+Rung                          Cost          Warrant before → after       buys                           Wasted when
+Triage: scope, posture,       ×1            — → correctly posed          Prevents a category error      Almost never
+arrows, definitions                                                      that would invalidate
+                                                                         everything above it
+Constraint inventory,         ×3            none → exclusion             The highest ratio on the       Where the topic has no
+typed hard or soft                                                       ladder. Yields claims that     binding constraint, which
+                                                                         hold whatever anyone’s         is rare
+                                                                         preferences are
+Three elicitation items:      ×3            none → partial               Separates correct              Where nothing in the topic
+have you tried this, do you                 identification               abandonment from an            turns on beliefs about
+know anyone like you                                                     untested belief, and a         other people
+who has, what fraction of                                                genuinely held norm from
+people like you endorse it                                               a shared misreading of
+                                                                         everyone else. These imply
+                                                                         opposite interventions
+Perceived against actual      ×3            confounded → structural      Makes the gap a finding        Where the option set is
+feasibility, measured                                                    instead of measurement         fully observable
+separately                                                               error
+Belief elicitation channel    ×10           uninterpretable →            A precondition, not an         Never, if any weight is to
+                                            interpretable                improvement. Without it,       be estimated at all
+                                                                         preference estimates
+                                                                         absorb expectations and
+                                                                         every downstream
+                                                                         purchase is void
+Specification curve over      ×10           single finding → invariant   Either outcome is valuable.    Where only one
+two or three vocabularies                   or vocabulary artifact       An invariant conclusion is     vocabulary can express
+                                                                         close to the best thing this   the dispute
+                                                                         architecture can publish;
+                                                                         discovering the finding
+                                                                         was an artifact prevents
+                                                                         teaching it to a hundred
+                                                                         million people
+
+
+                                                                       What the money actually
+Rung                          Cost          Warrant before → after     buys                           Wasted when
+Nest the rival vocabularies   ×30           stipulated → estimated     Converts a theoretical         When the candidates
+and test the restriction                                               disagreement into a            answer different questions,
+                                                                       coeﬀicient. Check on           or the superset does not
+                                                                       simulated data that the        recover
+                                                                       larger model recovers
+                                                                       before fielding anything
+Quasi-experimental            ×100          directional → causal       One edge, moved                When the edge was
+identification for one edge                                            decisively. Choose the         already ruled out or
+                                                                       edge the public                already invariant
+                                                                       representation most
+                                                                       depends on
+Full hierarchical             ×300          directional → magnitudes   Numbers. Usually the           Whenever the public
+estimation with recovery                                               worst ratio in this            lesson is unchanged by the
+and reliability                                                        architecture, because          number
+                                                                       magnitudes rarely change
+                                                                       what a person should
+                                                                       believe or do
+Ensemble maintenance:         ×3            keeps the core current     Not an improvement —           Only if the ensemble has
+re-deriving cores after a     recurring                                the cost of not publishing     one member, which is
+member or mapping                                                      a stale core as a current      itself a finding to check
+changes                                                                one (§3.5). It is a standing
+                                                                       line item and competes
+                                                                       with every rung above it
+Keeping a commissioned        ×1–3          preserves observability    A series collected twice       Only where the
+series alive                  recurring                                and discontinued is nearly     phenomenon it measures
+                                                                       worthless for detecting        has genuinely ended
+                                                                       change. Creating
+                                                                       observability is an
+                                                                       ongoing obligation, not a
+                                                                       purchase, and Loop D fails
+                                                                       silently without this line
+Admitting a variable the      not           silence → representable    Requires an outside            Never wasted, and never
+model lacks                   purchasable                              standard: another              available for money alone
+                              with data                                discipline’s vocabulary,
+                                                                       another account of the
+                                                                       phenomenon. No quantity
+                                                                       of the current data will
+                                                                       restore what the
+                                                                       vocabulary left out
+
+
+ warrant
+ class
+                                                      ┌──────────────
+  causal    │                                         │ ╌╌╌╌╌╌╌╌╌╌╌╌╌ magnitudes
+            │                                         │               only —
+ invariant │                         ┌────────────────┘ ╌╌╌╌╌╌╌╌╌╌╌╌╌ bought
+            │                        │                                nothing
+ exclusion │             ┌──────────┘
+            │            │
+ direction. │     ┌──────┘
+            │     │
+ posed      │─────┘
+            └──────────────────────────────────────────────────────────►
+               ×1    ×3      ×10        ×30        ×100       ×300
+                           cumulative cost, relative units
+
+  Treads are where money bought a change in what a person should believe.
+  The ╌╌╌ segments are where it bought precision inside a class the
+  audience already had. A topic sitting on a long ╌╌╌ tread is a topic
+  where further spending should stop and a second topic should start —
+  unless the topic is coupled to a decision and the added precision
+
+
+  crosses its threshold, which is a tread the warrant axis cannot show.
+
+
+10.2 Spending that nullifies itself
+
+The parent documents make the sourcing order forced, which means a refinement programme can spend a
+great deal and end with nothing interpretable. These are not ineﬀiciencies; they void the purchase.
+
+Sequencing error                                                         Result
+Estimating preferences before measuring the option set                   The estimate is of something else. It is not a noisy preference; it
+                                                                         is a different quantity
+Estimating preferences before eliciting beliefs                          Preferences absorb expectations. The number is uninterpretable
+                                                                         at any precision
+Buying magnitudes before running the specification curve                 A precise estimate of a quantity that may be an artifact of the
+                                                                         vocabulary chosen
+Reporting a correlation with a parameter whose retest reliability        Reliability caps the attainable correlation. A null result carries no
+is low                                                                   information and cannot be published as one
+Claiming a simulated exclusion without a population-size sweep           The finding may be an artifact of population size. Not an
+                                                                         exclusion claim
+Replacing elicitation with generated respondents                         Converts elicited data into assumption while preserving the
+                                                                         appearance of data, including plausible standard errors
+
+
+10.3 Stopping rules
+
+    • Stop when the next rung buys only a magnitude, and no decision turns on it. Public calibration
+      does not improve. Where a coupled decision has a known threshold, the magnitude is not “only” a
+      magnitude.
+    • Stop when the conclusion is already invariant across vocabularies. Further identification work re-
+      fines a route to a conclusion that already holds on every route.
+    • Stop when the target claim is an exclusion and the exclusion is in hand. This is the framework’s
+      strongest category; there is nothing above it to buy.
+    • Stop when reliability caps the answer. No sample size repairs a parameter that does not retest.
+    • Do not stop on a contested edge that carries a policy dispute. That is exactly the edge worth ×100.
+
+
+10.4 The portfolio rule
+
+Across a topic set, the default follows from the ladder: complete Tier 1 everywhere before Tier 3 anywhere
+— by default, not absolutely. A topic that is consequential, immediately decision-coupled and sitting on a
+discriminating edge can justify depth first. The override must be written in the vocabulary of this section
+— a named decision, a named threshold, and the claim that this purchase could cross it — and recorded.
+An override that cannot be written that way is urgency rather than expected value. Constraint analysis is
+cheap, yields the strongest warrant, and transfers — a person who has learned to ask whether a difference
+is in wanting or in being able carries it to every remaining topic. Magnitudes are expensive, local, and
+rarely change the lesson. A programme that inverts this order produces two beautifully estimated topics
+and sixteen confident stories.
+
+
+11. Plurality is a requirement, not a virtue
+
+The framework’s own account of socially supplied bindings applies to this architecture, and it is the strongest
+available argument for constraining it. Institutions hand people finished vocabularies and priors at a con-
+fidence the holder never earned by testing; the exchange is favourable only when the supplying order is
+plural, because auditing a binding needs a standard the holder did not supply.
+A system reaching a third of a population, deciding what counts as the consensus core of contested questions,
+is such a supplier. At that reach it risks becoming the monolithic case — and then, by the parent framework’s
+own prediction, it does harm however accurate its individual models are. Four constraints follow, and they
+are load-bearing rather than decorative.
+
+   • Publish the manifest. Every topic ships its bindings, their provenance, and the named alternatives
+     that were run. A representation whose stipulations are invisible is unauditable by anyone it reaches.
+   • Alternatives in research, live alternatives in public. In research, always attempt materially distinct
+     alternative specifications; that requirement is unconditional. In public, render every alternative that
+     is still epistemically admissible — not an arbitrary minimum of two, which would grant equal visual
+     standing to accounts that have already failed. Where only one account survives, say so and show the
+     ontology margin instead of manufacturing a competitor: other explanations may exist; no credible specified
+     alternative currently survives the screening criteria. Plurality exists to prevent premature closure, not to
+     require false symmetry.
+   • Publish the screen, and what it excluded. The power to screen alternatives out is the power to become
+     the monolithic case, so the criteria are published and every excluded account is recorded with the
+     test it failed. The parent framework licenses this asymmetry and no more: its checks can condemn
+     a vocabulary and can never confirm one, so screening out is legitimate while treating the survivor as
+     confirmed is not.
+   • Structure is audience-invariant, for a given population and scope. Analogies, examples and reading
+     level may vary by audience. The warrant labels, the contested branches and the ontology margin may
+     not. The qualifier is not a loophole but a real distinction: a relationship that holds in one population
+     and not another is a different binding with a different scope, and saying so is accurate. Varying what
+     is claimed for the same population on the same evidence is persuasion targeting, whatever metric selected
+     it.
+   • Humans audit warrant; they do not vote it into being. A panel that resolves three to two that an
+     edge is causal has produced consensus dressed as evidence. The sequence instead runs: evidence and
+     declared rules yield a provisional classification; a panel plural across discipline and perspective then
+     challenges, ratifies, or demands an alternative specification; dissent is recorded in the claim’s record
+     (§3.4). The panel adjudicates whether a literature was omitted, whether evidence was classified into
+     the right class, whether an assumption is hidden, and whether an account deserves a place in the
+     ensemble — not what the world is like.
+
+
+12. Syndication
+
+The expensive layer of this architecture is audience-independent and non-rival: binding a topic costs the
+same whether one person reads the result or a hundred million do. The cheap layer is per-audience and
+must be redone for each. That split decides what can be distributed and what cannot, and it is the strongest
+economic argument for producing the expensive part once.
+
+     Bind once, maintain continuously, distribute as a live feed. Let every consumer write their own
+
+
+        explanation.
+
+
+12.1 What syndicates and what does not
+
+Layer                                     Syndicable                    Why
+Binding manifest, ensemble, warrant       Fully                         Expensive, topic-specific, audience-independent. A
+ledger                                                                  thousand consumers cost no more than one
+Notation, envelopes, consensus topology   As data                       The structure is invariant; only the rendering varies
+Simulators and their pre-swept            Mostly                        The specifications travel; the interface often does not
+configurations
+Discriminating designs, gap records       Fully                         These are the pipeline for funders and researchers,
+                                                                        and travel better than anything else here
+Explanation copy, analogies, examples     No                            Loop A is per-audience and continuous. A frozen
+                                                                        explanation is Loop A switched off for that audience
+Decision support                          Only as instruments           The coupling test and option screen run on an
+                                                                        individual’s own option set. The template syndicates;
+                                                                        the answer cannot
+Calibration measurement                   No — it flows the other way   Each channel measures its own audience and reports
+                                                                        back (§12.4)
+
+
+The short form: the ledger syndicates, the explanation does not, and the decision layer syndicates only
+as a form to fill in. That matches the cost structure exactly, since the expensive layer is the shareable one.
+
+
+12.2 Subscription, not export
+
+A ledger entry carries a validity state and a dependency graph (§4.4), so a snapshot goes stale at the con-
+sumer’s end silently. A stale claim circulating with this system’s authority is worse than no syndication at
+all, because the consumer has no way to know and the reader has no way to ask.
+So distribution is a subscription with four properties:
+
+   • Validity state travels and renders. The §5 rule that validity state never hides applies downstream as
+     well as upstream.
+   • Invalidation propagates. When a dependency fires — a measurement definition revised, a vocabulary
+     mapping changed — every consumer holding the affected claim is flagged.
+   • Silence ages a copy. A consumer that has not checked in past the freshness window renders the claim
+     as aging automatically, without the centre having to reach it.
+   • Deltas are the product. This edge moved from contested to directional, on this evidence is more useful to
+     a newsroom than the current state, and it is what makes a subscription worth keeping rather than
+     scraping once.
+
+
+12.3 Integrity conditions on a consumer
+
+This is the audience-invariance rule of §11 applied to distribution. A consumer may re-render freely —
+reading level, examples, medium, language, house style. A consumer may not alter:
+
+   • the warrant label or its scope,
+   • the contested structure, or which alternatives are shown,
+   • the holds-regardless line attached to any contested entry,
+   • the ontology margin,
+
+
+   • the link back to the ledger record.
+
+The predictable abuse is selective syndication: take the contested label, drop the holds-regardless line, pub-
+lish the doubt. That is the weaponisation vector of §8.8 arriving through a distribution channel, which is
+why robustness has to be as quotable as doubt in the source feed and not only in the full rendering.
+These conditions are mechanically checkable. A downstream rendering can be tested against the ledger
+entry for structure preservation, which makes conformance enforceable rather than aspirational, and makes
+a failure a published fact rather than a dispute.
+
+
+12.4 What has to come back
+
+Outbound-only syndication kills Loop A at the centre. If fifty consumers each optimise their own explana-
+tion and none report, the partners learn and the architecture does not.
+The return channel carries calibration distributions per channel — overclaim and underclaim rates, the two
+error distributions, subgroup variance — and nothing else. Both firewalls of §13.4 hold unchanged: what a
+consumer’s audience believes is learning-performance data for Loop A only, and volume from a consumer
+affects inspection capacity, never warrant.
+There is a by-product worth having. One ledger entry rendered a dozen different ways, each measured
+against the same instrument, is a natural experiment in explanation at a scale no single publisher could run.
+Loop A becomes better than it could be in a closed system — which is the one place where syndication
+improves the architecture rather than merely extending it.
+
+
+12.5 Syndication is also the monolith’s delivery mechanism
+
+One analysis distributed everywhere is maximum eﬀiciency and maximum concentration. It is the single-
+supplier case of §11 in its purest form, and syndication makes becoming that case cheap and gradual.
+The resolution is the plurality requirement pushed one level out: syndicate the format and the method, not
+only the content. Several independent ledgers, built to one open schema, able to cover the same topic and
+to disagree in public. A consumer then subscribes to two, and divergence between them is itself publishable
+— a specification curve across institutions rather than across vocabularies.
+That also changes the capture calculus, which is the practical point. Capturing one ledger stops being suﬀi-
+cient the moment a second one visibly disagrees.
+
+
+12.6 What it costs and who pays
+
+Syndication is where the economics of the whole architecture resolve. The cost of binding a topic is fixed;
+the marginal cost of another consumer is near zero; and the warrant does not degrade with reach the way
+an explanation does. Cost per reader falls as distribution grows while the epistemic quality stays put, which
+is true of almost nothing else in this design.
+Two consequences for §13. The feed is part of the constitutional budget, not the portfolio: it must not
+depend on who finds a topic interesting this year. And bulk or guaranteed access is the one thing that may
+legitimately be sold to institutional consumers, subject to the rule already stated there — never early access,
+which would create exactly the information asymmetry the open ledger exists to remove.
+
+
+13. Financing
+
+Money is provenance. Every funding source pulls the system somewhere, so the question is not only who
+pays, but what each kind of money is allowed to buy.
+
+       Funding may determine what is investigated. It may never determine what is found.
+       No funder chooses a warrant label, sees one before publication, or suppresses a result. Funding provenance
+       is published in every manifest, like any other provenance. This is the §0 rule in its third form: teaching
+       success cannot raise warrant, and neither can money.
+       But money is not only provenance. It is a selection operator on what can be known. Funding cannot
+       change a result; it determines which questions can have results at all, because a domain that is never
+       measured can never be warranted. That is the same failure as the measurement-coverage bias of §3.14,
+       arriving through the budget rather than through the statistical system, and it is why §13.7 does not treat
+       agenda capture as harmless.
+
+
+13.1 Match the money to the cost
+
+Two budgets, not one. The constitutional budget keeps the epistemic process functioning at all — registry,
+M0 gate, coverage harness, governance, staff — and must not depend on anyone’s continuing interest. The
+portfolio budget decides which additional uncertainties society buys down. The public participates in the
+second and cannot vote the first out of existence. Every rule below follows from that distinction.
+The five cost categories divide along it. Figures are stipulated, in the units of §10.
+
+Cost                                  Scale       Character                           Suitable source
+Construction                          one-time    Invisible to the public; required   Pooled capital grant
+                                                  before anything visible exists
+Fixed runtime — team, registry, M0    annual      Unglamorous, continuous, must not   Pooled philanthropy, public grants,
+gate, coverage harness, governance                depend on popularity                eventually endowment
+Pre-signal analysis — fast and full   marginal,   Cheap at the margin,                Core funding; never per-topic
+passes (§3.10)                        small       judgment-heavy                      sponsorship
+Measurement — gap records,            per item,   Legible and concrete                The public pool (§13.3)
+sentinel rounds                       modest
+Discriminating studies — the          per item,   Tangible but costly                 Science funders, prizes, the pool for
+expensive rungs of §10.1              large                                           smaller ones
+
+
+The table carries the argument: participatory funding fits measurement well and fits the core badly. Nobody
+will fund a series registry by public vote, and the registry must not depend on whether anyone wants to.
+
+
+13.2 The capital stack
+
+    • Pooled philanthropy, with a concentration cap of roughly a fifth to a quarter of inflow from any one
+      funder, no topic selection, and no pre-publication sight of labels.
+    • Public funding at arm’s length. Statistical agencies and science funders are natural sources, and em-
+      bedding in an existing statistics institution would cut costs through existing data access. The charter
+      matters more than the source: multi-year commitment, no veto over what is investigated, and the
+      publication guarantee.
+    • Endowment, as the long-run goal. At a 4–5% draw, covering fixed runtime implies an endowment in
+      the tens of millions. It is the strongest available independence, because it removes dependence on any
+      funder’s continuing approval.
+
+
+   • Earned revenue that never touches content. The ledger stays free and open. What may be sold is ser-
+     vice: bulk and API access with guarantees, training, and tooling support for other institutions running
+     their own ledgers. Never early access, which creates information asymmetry, and never sponsorship
+     of specific content.
+   • Commissioned bindings, which pass through the same routing as anything else and carry the publi-
+     cation guarantee in contract.
+   • Leverage — money the system never holds. Every contested entry carries a discriminating design,
+     which is a ready-made grant proposal and a natural target for prizes. The expensive rungs can largely
+     be financed this way, outside the system’s own budget.
+
+
+13.3 The public pool: contribution is not influence
+
+Donation-based crowdfunding lets money buy agenda. The pool separates the two things that conflates.
+
+      Contributing money adds to the pool. It never adds to your share of the allocation.
+
+Anyone may pay in. Every eligible participant receives one equal share to allocate, whether they contributed
+nothing or a great deal. A contributor who believes a contested question would be settled in their favour
+therefore has reason to grow the pool while being unable to direct it — a healthier incentive than funding
+the study you expect to like.
+Contributions may be directed at the level of pool, never of item:
+
+Destination           Pays for                                                             On a ballot?
+Core                  Team, registry, M0 gate, coverage harness, governance                 No — protected
+Measurement pool      Gap records, sentinel rounds, discriminating studies                  Yes
+Endowment             Long-run independence                                                 No
+
+
+Three coarse choices give contributors real agency without leverage over any question. Where a public
+funder matches contributions, it matches on the number of distinct contributors rather than the amount,
+so that breadth of support counts rather than depth of pocket, and the match measures public appetite rather
+than donor wealth.
+Guardrails: a published contribution register above a modest threshold; no large anonymous gifts; a con-
+centration cap; timing separation, so contributions fund the next cycle rather than one whose ballot is open;
+naming at pool level only, never on an item; and no refunds or conditional pledges.
+
+
+13.4 Participatory allocation
+
+Each eligible participant allocates an equal share of the measurement pool across a menu of fundable items.
+The boundary from §13 holds throughout: fund the question, never the answer. Designs are preregistered
+before the ballot opens, performers are independent, and results publish whatever their direction.
+The menu is built by rule, because it is where capture would happen. Eligible items are gap records
+with a defined series to build, and ledger entries with a preregistered discriminating design and a costed
+performer. Public nominations enter through the §3 signal channels and reach the ballot only if they pass
+the same filters; those that fail are published with the screen each failed, in the discovery graveyard.
+Counting is proportional. Standard participatory budgeting lets a narrow majority take the whole budget:
+where 51% support one set of projects and 49% another, and the money covers only one set, a majoritarian
+count funds the first and ignores the second entirely. The method of equal shares divides the budget into
+
+
+equal parts assigned to each voter and guarantees that a group of a given size has roughly that share of
+the budget spent on what it supports. It has been used in municipal budgeting, and evaluation of one
+such process reported more funded projects for the same budget and broader representation of previously
+under-represented voters. (Imported.)
+For this architecture proportional counting is not merely fairer. It is the plurality requirement of §11 applied
+to money: a winner-take-all count would let the largest bloc set the entire measurement agenda, which is
+the monolithic failure in a new form.
+It also produces something useful on contested topics. Where an entry has a discriminating design, support-
+ers of rival accounts each have reason to fund the same study, since each expects vindication. Proportional
+counting lets both contribute, and the locked design means neither can shape it — publicly financed adver-
+sarial collaboration.
+Three channels, because an open ballot alone is skewed to whoever turns up. Shares are stipulated.
+
+Channel            Share       Who                                           What it corrects
+Open allocation    ~40%        Any verified eligible participant             Breadth and legitimacy
+Citizens’ panel    ~30%        Randomly selected, stratified, paid,          Self-selection in turnout; shallow voting on
+                               deliberating over several sessions            abstract items
+Reserved neglect   ~30%        The adjudication panel, directed to domains   The measurement-coverage bias of §3.14,
+share                          the absence scan flags                        which no popular vote corrects unaided
+
+
+The panel publishes its reasoning before the open ballot closes. Divergence between the three channels is
+itself informative and is published.
+The cycle. Menu construction → information, using the §5 notation → panel deliberation → open ballot
+and reserved allocation → commissioning against locked designs → reporting back. The last step decides
+whether the mechanism survives: results publish, including nulls, with a plain account of what each funded
+item changed in the ledger. The gap between funding and result may exceed a year, so reporting must be
+deliberate.
+The ballot is also an instrument. Selecting items that fit within one’s own share forces the question the
+architecture most wants people to ask — what would this actually change? Participants’ warrant calibration
+before and after a cycle is measurable, and if allocation teaches calibration better than explanation does, the
+mechanism is justified on educational grounds alone.
+Two firewalls, stated here because this is where they would be breached. Ballot behaviour and the calibra-
+tion measured around it are learning-performance data: they reach Loop A and nothing else. Many people
+funded X can never become X is more plausible. And public nominations (§3) are candidate phenomenon
+alerts, not evidence: nomination volume affects inspection capacity, never warrant, and it should not
+move priority either until corrected for coordinated campaigns.
+Eligibility. One person, one share requires verification, which trades against access and privacy. Verified
+participation suits the open share; random invitation suits the panel, solving duplicate participation and
+representativeness together. Verification data is held separately from ballots and used for nothing else.
+
+
+13.5 The fundable-item card
+
+Generated from the ledger, never written by an advocate.
+
+what would be measured    the gap or edge, as an observation
+preregistered design      locked before the ballot opens
+cost, timeline, performer named
+what it could change      warrant class before → after, or the
+
+
+                             decision threshold it could cross (§10)
+publication guarantee        results published whatever they show
+funding provenance           published, including large contributors
+
+
+13.6 Earmarked campaigns, capped
+
+Earmarked giving keeps two advantages — it makes a specific gap vivid, and it lets people act immediately
+— but it reintroduces the skew the pool removes. So the unearmarked pool is the default channel, and
+earmarked campaigns are permitted only for items already on the screened menu, with per-donor caps and
+an aggregate cap of roughly a quarter of measurement spending.
+
+
+13.7 The residual capture risk
+
+The obvious attack is to fund the pool generously and then mobilise supporters to swing the allocation.
+Four things blunt it, and they compound: proportional counting caps any bloc near its share of participants;
+verification makes a manufactured bloc expensive; the panel and reserved shares sit outside the open ballot,
+so a bloc reaches at most its slice of ~40%; and designs are locked before the ballot, so even a captured
+allocation funds studies whose results the captor cannot shape.
+The worst case is an unrepresentative share of questions investigated, each of which publishes whatever it
+finds. That is far better than result capture — but it is not harmless, and an earlier draft of this section
+wrongly said it was. Sustained agenda capture produces a knowledge environment that is precise about
+part of social reality and structurally ignorant about the rest, without a single false claim anywhere in it.
+That is the ontology and measurement problem again, reached by a different road.
+So the harms rank rather than dissolve: result capture > agenda capture > attention capture. The reserved
+neglect share is the main defence, and the instrument is the funded portfolio’s domain coverage compared
+against the absence scan, with the tripwire in §14.
+Commission for the long run or not at all. Loop D fails silently when a series is funded once, collected
+twice and discontinued at the next change of funder, because three points cannot show a trend. A series is
+commissioned only with a committed minimum number of rounds, and its maintenance is a recurring line
+in §10, not a one-time purchase.
+
+
+13.8 Financing governance parameters
+
+The following are consequential governance choices, not implementation detail, and they are Stipulated:
+the 40/30/30 allocation split; the funder concentration cap; the earmarking cap; the contribution-reporting
+threshold; eligibility rules; and the matching formula. They are listed in §15, reviewed on a fixed cycle, and
+stress-tested — asking, for each, what an organised interest would do if the parameter were public, which
+it is.
+
+
+13.9 Contribution that is not money
+
+Paying in is one of three ways to contribute, and for a system dependent on plural inputs the others may
+matter more: reporting signals through the §3 channels, and joining a sentinel panel, which supplies evi-
+dence rather than the means to buy it. All three are tracked, because a system with many contributors and
+few allocators has a different problem from one with many allocators and no money.
+
+
+14. Tripwires
+
+Each of these is a measurable condition under which the architecture has failed in a specific way. Thresholds
+are stipulated and should be swept.
+
+Condition                                    Failure it indicates                          Response
+Overclaim rate on an edge rising in a        The explanation is overselling the claim      Freeze the module; revise the explanation,
+representative sample, or the                                                              not the ledger. Monitor distributions, not
+strength-error distribution shifting past                                                  means: an audience split between 0.2 and
+the licensed band                                                                          0.9 has an unremarkable average and
+                                                                                           nobody calibrated
+A warrant class changes without new          Leakage between Loop A and Loop B             Revert the class and audit what moved it.
+admissible evidence, a corrected binding,                                                  Note that comprehension rising while the
+or a recorded reclassification of existing                                                 ledger stands still is not this failure — it is
+evidence                                                                                   Loop A working, and an earlier draft
+                                                                                           wrongly flagged it
+A framing variant changes the inferred       Audience-specific persuasion, not             Discard the variant regardless of its score.
+structure, the warrant level, or which       explanation                                   A variant that merely teaches one group
+alternatives are shown, by audience                                                        better is not this failure and is kept
+Share of live topics with no specification   Discovery is outrunning binding               Stop onboarding topics; the engine is not
+curve run passes a set fraction                                                            the bottleneck, the ledger is
+A simulator’s exclusion result changes       A finite-size artifact was published as       Withdraw the claim; report the sweep as
+under a population-size sweep                knowledge                                     the finding
+Learners score well on taught topics and     Mechanisms were taught instead of             Rebalance toward transfer; this is the scale
+poorly on untaught ones                      moves                                         failure, not a content gap
+Engagement rising while almost no user       The system is generating concern rather       Strengthen the coupling test and the
+identifies a coupled decision                than capability                               ignoring licence; reach is being met by
+                                                                                           worry
+Any personal recommendation emitted          The decision layer has crossed into advice    Halt condition, not a tuning problem
+on a protected life choice
+An ensemble member retired without a         Premature closure, indistinguishable          Reinstate the member until a result exists;
+recorded discriminating result               from progress from the inside                 audit the retirement
+A consensus core computed across             The dispute was resolved by definition,       Withdraw the core; publish the accounts
+accounts with no declared vocabulary         not by evidence                               in parallel until a mapping is declared
+mapping                                                                                    and swept
+“Nothing can be done until we know”          Uncertainty is being converted into           Strengthen the holds-regardless line and
+responses rising on model-robust items,      paralysis, by the system or against it        the status-quo row; audit the framing
+in representative samples
+Trust in well-established claims falling     Distrust spillover: scepticism generalising   Raise the prominence of established
+among exposed populations                    past what warrants it                         claims; audit how verbal warrant
+                                                                                           categories are rendered
+Any funder’s share of annual inflow          The funding mix is steering the portfolio     Enforce the cap; divert to the
+above its cap, or earmarked giving above                                                   unearmarked pool; publish the breach
+its aggregate cap
+Funded items correlating with large          Allocation capture                            Tighten caps, widen the reserved share,
+contributors’ evident interests, or an                                                     audit the menu
+organised group’s share of funded items
+exceeding its share of participants
+Attribution findings skewing by political    Asymmetric exposure: one-sided                Run the test in both directions; publish
+direction beyond what coverage               absolution by a system that believes itself   the cases that could not be tested and
+asymmetry explains                           neutral                                       route them to the gap list
+An attribution finding published without     One-sided exoneration                         Withhold until the symmetric test or its
+the matching test on the other side, or a                                                  impossibility is on the record
+recorded reason it could not be run
+Learner strength ratings moving on           Manufactured doubt rather than                Audit the rendering; naming an
+alternatives that sit at rung 1              calibration                                   alternative may move modality, never
+                                                                                           strength
+An attribution finding cited in support of   The exclusion claim has become an             Restate it as a claim about the inference;
+a position rather than to block an           argument wearing one                          re-render with scope and ceiling
+inference
+
+
+Condition                                      Failure it indicates                          Response
+A syndicated claim rendered by a               Stale content circulating with the            Suspend the feed to that consumer until
+consumer without its validity state, or        architecture’s authority                      the subscription behaves as §12.2 requires
+held past its freshness window
+A consumer rendering that drops the            Selective syndication; the weaponisation      Fail the conformance check and publish
+holds-regardless line, or alters a warrant     vector arriving through distribution          the failure; withdraw the licence if it
+label, scope or contested structure                                                          recurs
+Outbound syndication growing while             Loop A starved: consumers learn, the          Make the return channel a condition of
+calibration returns do not                     architecture does not                         the feed rather than a courtesy
+Ensemble or ontology growing without           Complexity accumulating; explanatory          Freeze expansion and test whether the
+any increase in exclusion, invariance or       overfitting                                   added dimensions alter any warranted
+discriminability                                                                             conclusion
+Popularity explaining residual priority        Discovery captured by the explanation         Re-weight and audit the scoring. Raw
+after the five discovery dimensions are        engine                                        correlation is not the test: consequential
+accounted for                                                                                topics are often popular, and a topic many
+                                                                                             people act on genuinely matters more
+The M0 gate fails to dissolve planted          The decomposition gate is decorative          Repair the gate. A low live dissolution
+historical cases of definitional or                                                          rate alone is ambiguous and is not this
+compositional artifacts                                                                      tripwire
+Learner confidence continuing to move          Calibration to a frozen judgment, or          Audit the ledger and the framing;
+after entering the licensed band, while the    momentum past the target                      movement into the band is success and is
+ledger is unchanged                                                                          not this failure
+A commissioned series discontinued             Loop D failing silently                       Restore the maintenance line before
+before its committed rounds, or funded                                                       commissioning anything new
+gaps producing series that die
+Funded portfolio coverage diverging from       Agenda capture producing structural           Widen the reserved neglect share; publish
+the absence scan across review cycles          ignorance without any false claim             the divergence
+
+
+15. This document’s own bindings
+
+The provenance discipline applies here too. These are the load-bearing choices above that no data in this
+document settles.
+
+Binding                                                       Class            What changes if it is wrong
+Calibration is teachable to a general audience at scale       Assumed          The objective in §2 is unreachable and the join reduces
+                                                                               to publishing ledgers for a specialist readership
+Exclusion and constraint knowledge transfers across           Assumed          The portfolio rule in §10 inverts, and per-topic depth
+topics better than mechanism knowledge                                         beats breadth
+Most people’s engagement with most of these topics is         Assumed          The weight inside §8 shifts toward option screens and
+positional or attentional rather than decisional                               away from position-holding; the coupling test is what
+                                                                               would show it
+Relative costs on the ladder, and the ×1 to ×300 spread       Stipulated       The rung ordering changes; the rule of buying
+                                                                               warrant-class changes rather than precision survives it
+Tripwire thresholds                                           Stipulated       Tripwires fire too early or too late; sweep them rather
+                                                                               than defend them
+A plural human panel can maintain warrant labels at           Assumed          §11 becomes unimplementable, and with it the case that
+topic scale                                                                    this architecture is safe at reach
+The admission floor for alternatives and the rung             Stipulated       What counts as a live alternative shifts, and with it
+thresholds of §6.3                                                             every attribution finding’s apparent strength
+The stricter evidential bar required before publishing a      Stipulated       More or fewer attributions reach publication; the
+surviving attribution                                                          asymmetry is normative and is declared rather than
+                                                                               optimised
+Naming an alternative moves modality while surviving          Assumed          §6.4’s manufactured-doubt detector fails, and the
+a test moves strength, separably measurable                                    two-axis instrument loses one of its main uses
+The discovery priority dimensions, any weights applied        Stipulated       The queue orders differently; the profile in §3.8 is what
+to them, and the breadth-first portfolio rule                                  makes the change visible rather than silent
+
+
+Binding                                                       Class        What changes if it is wrong
+The financing governance parameters of §13.8 — the            Stipulated   Allocation shifts between channels; the reserved share is
+40/30/30 split, concentration and earmarking caps,                         the parameter most likely to need raising, per §13.7
+reporting thresholds, eligibility, matching formula
+The robust-decision rule used where no distribution is        Stipulated   Different options look best; showing two rules side by
+defensible                                                                 side is the cheap hedge (§8.3)
+The threshold at which model variants are grouped into        Assumed      Apparent disagreement inflates or deflates; the guard
+one family                                                                 against the deflating direction is the rule that a family
+                                                                           may not absorb the distinction in dispute
+Consumers will return calibration data rather than only       Assumed      Loop A is confined to whatever audience the centre
+consuming the feed                                                         reaches directly, and §12.4’s natural experiment never
+                                                                           happens
+A second independent ledger on the same schema will           Assumed      Syndication becomes pure concentration and §12.5’s
+exist, so that divergence is publishable                                   defence is unavailable; the reserved governance
+                                                                           constraints of §11 carry the whole load
+Structure preservation in a downstream rendering can          Assumed      Integrity conditions become unenforceable and
+be checked mechanically                                                    syndication has to be limited to consumers under
+                                                                           contract
+A public funder will sustain an allocation pool across        Assumed      Participatory allocation collapses back into earmarked
+cycles                                                                     donation with its wealth skew, and the caps in §13.6
+                                                                           become the main defence
+People will contribute to a pool they cannot direct           Assumed      Measurement funding depends on grants and
+                                                                           philanthropy alone, and §13.3’s incentive argument fails
+Allocating a budget across discriminating studies             Assumed      The educational case for §13.4 fails and the mechanism
+teaches calibration                                                        stands on legitimacy alone; a before-and-after measure
+                                                                           would settle it
+Proportional counting limits bloc capture in practice as      Imported     The residual capture risk in §13.7 is larger than stated
+it does in theory                                                          and the reserved share must grow
+Verbal warrant categories can be rendered without             Assumed      §5.3’s rendering rules are insuﬀicient and numeric
+inflating perceived uncertainty                                            expression must be reconsidered where a distribution
+                                                                           exists
+Detected phenomena are biased toward domains with             Assumed      The queue systematically under-represents care work,
+frequent oﬀicial measurement, and this is not repairable                   informal economies and household-internal
+by better detection                                                        phenomena; the remedy is commissioned measurement,
+                                                                           which is outside this architecture
+An account generator can be audited for coverage well         Assumed      Candidate generation must be human-led and slower,
+enough to trust its candidate sets                                         and the discovery throughput argument in §3.10 fails
+The publication queue can be capped independently of          Assumed      Reach pressure re-enters through topic count, and the
+discovery volume                                                           licence to ignore in §8.5 becomes decorative
+Calibration to the ledger is a useful proxy for calibration   Assumed      The measurable quantity in §2 stops being worth
+to reality                                                                 maximising, and the architecture’s value rests entirely
+                                                                           on the ledger’s own audit trail
+Competing accounts can be mapped into a comparable            Assumed      The consensus core is unavailable for those topics and
+vocabulary without deciding the dispute                                    the accounts must be published in parallel, which is the
+                                                                           fallback §3.3 already specifies
+Asymmetric scoring of overconfidence against                  Stipulated   The balance between false certainty and manufactured
+underconfidence                                                            doubt shifts; the choice is normative and should be
+                                                                           declared, not optimised
+
+
+13.1 Imported findings used to design this architecture
+
+The provenance discipline applies to the evidence behind the design, not only to the evidence inside a topic.
+Otherwise the document demands more of a binding than of itself.
+
+
+                           Source, population,
+Finding                    setting                   Effect                     Transfer assumption       Compatibility limits
+Verbal expressions of      Survey experiments        Small reductions in        That a warrant category   The stimuli were point
+uncertainty reduce         with several thousand     trust; larger for verbal   behaves like a verbal     estimates with ranges,
+trust more than            participants plus a       forms                      uncertainty expression    not causal claims
+numeric ones, and lead     news-site field test;                                about a number            carrying an evidential
+people to overestimate     general-population                                                             basis; the architecture’s
+how uncertain a            samples, single                                                                rendering rules are
+quantity is (§5.3)         numeric estimates                                                              untested
+Misperceptions of other    Survey experiment,        Substantial short-term     That a ledger entry       Single-exposure video
+groups’ views are large;   ~4,800 US participants,   gains in outgroup          with published            stimuli, US samples,
+correcting them raises     four video conditions,    warmth; near-complete      provenance behaves        short horizons.
+warmth, but the effect     plus cited work on        decay at one week; in a    like a credible           Nothing tests repeated
+decays within about a      meta-perception           separate sample about      messenger did in these    exposure or an
+week, and credibility      correction                half found                 experiments               auditable record, which
+plus perceived                                       perception-gap data not                              is what this
+representativeness                                   especially believable                                architecture proposes
+mediate most of it (§6)
+Proportional counting      Municipal participatory   More winners for the       That allocation           City projects are
+(method of equal           budgeting, Polish and     same budget; better        behaviour transfers       tangible, local and
+shares) gives groups a     Swiss cities, 2023        representation of          from local projects to    resolve quickly;
+budget share near their                              under-represented          measurement items         measurement items are
+share of voters; a                                   voters                                               abstract, national and
+municipal evaluation                                                                                      resolve in years. This is
+reported more funded                                                                                      the weakest transfer
+projects and broader                                                                                      assumption in the
+representation (§13.4)                                                                                    document
+
+
+16. Summary
+
+The join. Discovery finds topics; tiered binding decides what may be claimed; explanation optimises how
+it is conveyed. Learner confusion revises the explanation. New observation reopens the binding. The two
+never cross.
+Discovery. Phenomena stated as observations, the null decomposition before any mechanism is named,
+questions in sets, accounts generated adversarially across mechanisms and levels with an out-of-framework
+slot, families rather than a model count, saturation as the stopping rule, routing rather than selection, and a
+manifest that makes coverage auditable. Discovery diverges; warranting converges; neither may run on the
+other’s optimiser.
+The objective. Warrant calibration and transfer, maximised; reach, met as a floor; structure, invariant across
+audiences for a given population and scope. Scored ordinally against the ledger’s licensed range, never
+against invented probabilities — and what it measures is calibration to the ledger’s current judgment, which
+is why the ledger has to be auditable.
+The ensemble. Whole accounts, not rated arrows, with their scope, assumptions and provenance; a consen-
+sus core and a contested structure derived only through a declared vocabulary mapping; members retired
+only against a recorded discriminating result; maintenance funded as a standing cost.
+The notation. Provenance on the nodes, warrant on the edges, and never one mark for both. The discrim-
+inating design that could move each claim, attached to every contested one. Exclusions carried with their
+scope. A margin standing for what the model cannot express. The cone of uncertainty survives only as an
+admissibility envelope: no centerline, boundary as the claim, interior explicitly unranked, and free to widen
+when the vocabulary grows.
+
+
+The simulators. Built to eliminate rather than to demonstrate. The signature mechanic shows three specifi-
+cations fitting the same curve. The most valuable mode teaches that some evidence cannot decide.
+Attribution. The inference from behaviour to disposition is an exclusion claim when it fails, not an ap-
+peal: cheap to test, auditable, and available even where the framework cannot bind the actor. Alternatives
+are counted by rung rather than tallied, because naming one attacks the modality of a claim while testing
+one attacks its strength. The system must also be able to report that an attribution survived elimination —
+bounded by a warrant ceiling, scoped to behaviour rather than to people, and symmetric by construction,
+because the exonerations are credible only if the opposite verdict is possible.
+The person. Couple the topic to a decision or say there is none; screen options for the choices that hold
+across every live account; prefer mistakes that can be undone; convert forecasts into triggers with a review
+date; and licence ignoring where nothing the person could learn would change what they do. Support the
+structure of the decision and never supply the decision.
+Delay is an option, not a default. Where uncertainty is used to argue for waiting, the status quo appears on
+the screen with its own worst case, robustness is rendered as quotably as doubt, and a model-robust option
+makes plain that what remains in dispute is values rather than mechanism. That mitigates paralysis; it does
+not touch generalised distrust, which needs its own defences.
+Four loops, four rates. A revises the explanation from learning performance, in weeks. B revises warrant
+from evidence collected under the binding discipline, in months. C revises what is representable, yearly or
+on trigger. D revises what is observable at all — absence scan to measurement gap to commissioned series to
+newly detectable phenomena — over years. None may masquerade as another, and the two slow ones are
+rate-limited.
+Syndication. The ledger is distributed as a live subscription carrying validity state and propagating invali-
+dation, under integrity conditions a consumer may not re-render away; the explanation is written locally by
+each consumer; calibration flows back. Distribution is also the monolith’s delivery mechanism, so what is
+syndicated is the format and the method, not only the content — several ledgers on one schema, disagreeing
+in public where they disagree.
+Financing. Funding may determine what is investigated, never what is found — though it does determine
+which questions can have results, which is why agenda capture is ranked rather than dismissed. Core costs
+come from pooled, capped sources and eventually an endowment; measurement is where the public can
+steer, through an equal share of a pool allocated over a rule-built menu and counted proportionally, with
+contribution deliberately decoupled from influence.
+The money. Buy information that changes a warranted claim or a decision-relevant distinction, in the forced
+order, cheapest first, breadth before depth. Constraint analysis and a handful of elicitation items are the
+highest-ratio purchases available. Magnitudes are usually the lowest. Adding a missing variable cannot be
+bought with data at all; it is bought with plurality, which is the same reason §11 is a requirement rather than
+a courtesy.
+What this does not deliver. Settled mechanisms for most topics, coverage of topics whose unit of analysis is
+a collective actor, or public understanding of which social equilibrium will obtain. Those limits are inherited
+from the parent framework and should be published alongside the claims rather than absorbed.
+
+
+

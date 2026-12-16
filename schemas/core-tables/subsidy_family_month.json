@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/subsidy_family_month/v1",
+  "title": "subsidy_family_month",
+  "description": "Family × month subsidy record. PK: (family_key, month).",
+  "type": "object",
+  "required": ["family_key", "month", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "family_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "month":            { "type": "string", "format": "date", "description": "First day of the report month" },
+    "family_size":      { "type": ["integer", "null"], "minimum": 1 },
+    "monthly_income":   { "type": ["number", "null"], "minimum": 0 },
+    "pct_smi":          { "type": ["number", "null"], "minimum": 0 },
+    "reason_for_care":  { "type": ["string", "null"], "enum": ["employment", "training", "both", "protective", "other", null] },
+    "tanf":             { "type": ["boolean", "null"] },
+    "copay":            { "type": ["number", "null"], "minimum": 0 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

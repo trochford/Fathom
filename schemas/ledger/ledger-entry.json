@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/ledger/ledger-entry/v1",
+  "title": "LedgerEntry",
+  "description": "Append-only Evidence Status Ledger entry (FR-G, NF-5). Hash-chained; corrections are new entries.",
+  "type": "object",
+  "required": ["entryId", "chainPosition", "previousHash", "entryHash", "gateSignature", "policyVersion", "requesterId", "entryType", "payload", "recordedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "entryId":       { "type": "string", "minLength": 1 },
+    "chainPosition": { "type": "integer", "minimum": 0, "description": "Monotonically increasing; gap = missing entry" },
+    "previousHash":  { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 hex of previous entry" },
+    "entryHash":     { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 hex of this entry" },
+    "gateSignature": { "type": "string", "minLength": 1, "description": "Gate's signature (NF-5, C13)" },
+    "policyVersion": { "type": "string", "minLength": 1 },
+    "requesterId":   { "type": "string", "minLength": 1 },
+    "recordedAt":    { "type": "string", "format": "date-time" },
+    "entryType": {
+      "oneOf": [
+        { "type": "string", "enum": ["ClaimProposed", "ClaimApproved", "ClaimRetracted", "FramingSubmitted", "FramingAdopted", "DisputeOpened", "DisputeResolved", "RoutineRegistered", "RoutineSuperseded", "EventRecorded", "PublicationSnapshot"] },
+        {
+          "type": "object",
+          "required": ["type", "correctedEntryId"],
+          "additionalProperties": false,
+          "properties": {
+            "type":             { "type": "string", "const": "CorrectionOf" },
+            "correctedEntryId": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Opaque JSON payload; type determined by entryType"
+    }
+  }
+}

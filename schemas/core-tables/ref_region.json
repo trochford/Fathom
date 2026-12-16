@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/ref_region/v1",
+  "title": "ref_region",
+  "type": "object",
+  "required": ["region_key", "src_region_cd", "name", "county_fips"],
+  "additionalProperties": false,
+  "properties": {
+    "region_key":    { "type": "string", "minLength": 1 },
+    "src_region_cd": { "type": "string" },
+    "name":          { "type": "string" },
+    "county_fips":   { "type": "array", "items": { "type": "string", "pattern": "^\\d{5}$" } }
+  }
+}

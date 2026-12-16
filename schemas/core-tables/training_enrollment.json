@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/training_enrollment/v1",
+  "title": "training_enrollment",
+  "description": "One row per enrollment. PK: enrollment_key.",
+  "type": "object",
+  "required": ["enrollment_key", "program_key", "exit_status", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "enrollment_key":      { "type": "string", "minLength": 16, "maxLength": 16 },
+    "person_key":          { "type": ["string", "null"], "description": "Null until the student appears in the registry" },
+    "program_key":         { "type": "string", "minLength": 1 },
+    "enrolled_date":       { "type": ["string", "null"], "format": "date" },
+    "exit_date":           { "type": ["string", "null"], "format": "date" },
+    "exit_status":         { "type": "string", "enum": ["completed", "withdrew", "active", "transferred"] },
+    "credential_awarded":  { "type": ["string", "null"] },
+    "sponsor_provider_key": { "type": ["string", "null"] },
+    "source_record_id":    { "type": "string", "minLength": 1 },
+    "synthetic_flag":      { "type": "boolean" }
+  }
+}

@@ -1,0 +1,123 @@
+# Crosswalk: generic composite layout v1
+# State layout: generic-composite (placeholder until state is chosen; DR-8)
+# Crosswalk version: generic-composite-v1
+#
+# This crosswalk maps the generic synthetic extract to the state-neutral core tables.
+# When the state to emulate is selected, field names and code lists are replaced
+# field for field; the core target does not change.
+
+state_layout: generic-composite
+crosswalk_version: generic-composite-v1
+supported_layout_versions:
+  - "1.0"
+
+tables:
+
+  - src_table: SYN_LIC_PROVIDER
+    dst_table: provider
+    fields:
+      - src: LIC_NBR
+        dst: provider_key
+        transform: identity
+        # Note: provider_key is a pseudonymous surrogate; linker generates it.
+        # LIC_NBR is the natural key used for linking only.
+      - src: FAC_TYPE_CD
+        dst: setting_type
+        transform: code_lookup
+        code_map:
+          CCC: center
+          GCH: group_home
+          FCH: family_home
+          EXC: exempt_center
+          EXH: exempt_home
+      - src: LIC_STATUS_CD
+        dst: status
+        transform: code_lookup
+        code_map:
+          A: active
+          P: provisional
+          S: suspended
+          C: closed
+          R: revoked
+      - src: CCDF_ACCEPT_IND
+        dst: accepts_subsidy
+        transform: identity
+      - src: EVE_WKND_IND
+        dst: nonstandard_hours
+        transform: identity
+      - src: QRIS_LVL
+        dst: quality_level
+        transform: numeric
+      - src: FAC_TYPE_CD
+        dst: src_fac_type_cd
+        transform: identity
+
+  - src_table: SYN_LIC_CAPACITY
+    dst_table: capacity_licensed
+    fields:
+      - src: AGE_GRP_CD
+        dst: age_band
+        transform: code_lookup
+        definition_choice_id: choice-1
+        code_map:
+          INF: infant
+          TOD: toddler
+          PRE: preschool
+          SCH: school_age
+      - src: AGE_GRP_CD
+        dst: src_age_grp_cd
+        transform: identity
+      - src: LIC_CAP_NBR
+        dst: licensed_slots
+        transform: numeric
+      - src: CAP_EFF_DT
+        dst: valid_from
+        transform: date_reformat
+
+  - src_table: SYN_WFR_EMPLOYMENT
+    dst_table: employment_spell
+    fields:
+      - src: POSITION_CD
+        dst: role
+        transform: code_lookup
+        code_map:
+          DIR: director
+          LT: lead_teacher
+          AT: assistant_teacher
+          AIDE: aide
+          FCCP: family_provider
+          SUB: substitute
+      - src: PRIM_AGE_GRP_CD
+        dst: age_band_primary
+        transform: code_lookup
+        code_map:
+          INF: infant
+          TOD: toddler
+          PRE: preschool
+          SCH: school_age
+          "": null
+      - src: HIRE_DT
+        dst: start_date
+        transform: date_reformat
+      - src: SEP_DT
+        dst: end_date
+        transform: date_reformat
+      - src: SEP_RSN_CD
+        dst: separation_reason
+        transform: code_lookup
+        code_map:
+          VOL: voluntary
+          INV: involuntary
+          CLS: program_closed
+          UNK: unknown
+          "": null
+      - src: HRLY_WAGE
+        dst: hourly_wage
+        transform: numeric
+        definition_choice_id: choice-7
+      - src: WKLY_HRS
+        dst: weekly_hours
+        transform: numeric
+      - src: LAST_VERIFIED_DT
+        dst: last_verified_date
+        transform: date_reformat

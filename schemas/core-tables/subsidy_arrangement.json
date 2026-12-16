@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/subsidy_arrangement/v1",
+  "title": "subsidy_arrangement",
+  "description": "Derived: continuous period a child spends with one provider (definition_choice 6). PK: arrangement_key.",
+  "type": "object",
+  "required": ["arrangement_key", "child_key", "provider_key", "start_month", "duration_months", "gap_months_allowed", "rule_version", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "arrangement_key":    { "type": "string", "minLength": 16, "maxLength": 16 },
+    "child_key":          { "type": "string", "minLength": 16, "maxLength": 16 },
+    "provider_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "start_month":        { "type": "string", "format": "date" },
+    "end_month":          { "type": ["string", "null"], "format": "date" },
+    "duration_months":    { "type": "integer", "minimum": 0 },
+    "gap_months_allowed": { "type": "integer", "minimum": 0, "description": "definition_choice 6" },
+    "next_provider_key":  { "type": ["string", "null"] },
+    "rule_version":       { "type": "string", "minLength": 1 },
+    "source_record_id":   { "type": "string", "minLength": 1 },
+    "synthetic_flag":     { "type": "boolean" }
+  }
+}

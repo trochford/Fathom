@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-6-connected-sectors/v1",
+  "title": "SD-6 Connected sectors",
+  "description": "Five aggregate files: SYN_SEC_LABOR_QTR, SYN_OCC_WAGE_YR, SYN_SEC_PAY_SCHEDULE, SYN_JOB_ATTRIBUTE, SYN_POSTINGS_QTR. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_SEC_LABOR_QTR": {
+      "type": "object",
+      "required": ["YR_QTR", "AREA_CD", "NAICS6", "OWN_CD", "SYN_FLAG"],
+      "properties": {
+        "YR_QTR":       { "type": "string" },
+        "AREA_CD":      { "type": "string" },
+        "NAICS6":       { "type": "string", "maxLength": 6 },
+        "OWN_CD":       { "type": "string" },
+        "EMPL_AVG":     { "type": "string" },
+        "HIRES":        { "type": "string" },
+        "SEPS":         { "type": "string" },
+        "AVG_WKLY_WAGE": { "type": "string" },
+        "SYN_FLAG":     { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_OCC_WAGE_YR": {
+      "type": "object",
+      "required": ["SURVEY_YR", "AREA_CD", "SOC_CD", "SYN_FLAG"],
+      "properties": {
+        "SURVEY_YR": { "type": "string" },
+        "AREA_CD":   { "type": "string" },
+        "SOC_CD":    { "type": "string", "maxLength": 7 },
+        "EMPL":      { "type": "string" },
+        "MED_HRLY":  { "type": "string" },
+        "P25_HRLY":  { "type": "string" },
+        "P75_HRLY":  { "type": "string" },
+        "SYN_FLAG":  { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_SEC_PAY_SCHEDULE": {
+      "type": "object",
+      "required": ["PAY_YR", "SECTOR_CD", "ROLE_CD", "CRED_CD", "ANNUAL_SALARY", "SYN_FLAG"],
+      "properties": {
+        "PAY_YR":        { "type": "string" },
+        "SECTOR_CD":     { "type": "string" },
+        "ROLE_CD":       { "type": "string" },
+        "CRED_CD":       { "type": "string" },
+        "ANNUAL_SALARY": { "type": "string" },
+        "CONTRACT_DAYS": { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_JOB_ATTRIBUTE": {
+      "type": "object",
+      "required": ["SECTOR_CD", "ROLE_CD", "ATTR_CD", "EFF_DT", "SYN_FLAG"],
+      "properties": {
+        "SECTOR_CD":  { "type": "string" },
+        "ROLE_CD":    { "type": "string" },
+        "ATTR_CD":    { "type": "string", "enum": ["DHRS", "CALM", "AGES", "CRED", "PHYS"] },
+        "ATTR_VAL":   { "type": "string", "maxLength": 20 },
+        "EFF_DT":     { "type": "string" },
+        "END_DT":     { "type": "string" },
+        "SRC_DOC":    { "type": "string", "maxLength": 60 },
+        "SYN_FLAG":   { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_POSTINGS_QTR": {
+      "type": "object",
+      "required": ["YR_QTR", "AREA_CD", "SECTOR_CD", "SYN_FLAG"],
+      "properties": {
+        "YR_QTR":        { "type": "string" },
+        "AREA_CD":       { "type": "string" },
+        "SECTOR_CD":     { "type": "string" },
+        "POSTINGS":      { "type": "string" },
+        "MED_DAYS_OPEN": { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-2-workforce/v1",
+  "title": "SD-2 Workforce register and wage records",
+  "description": "Four files: SYN_WFR_PERSON, SYN_WFR_EMPLOYMENT, SYN_WFR_CREDENTIAL, SYN_UI_WAGE. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_WFR_PERSON": {
+      "type": "object",
+      "required": ["REG_ID", "SYN_FLAG"],
+      "properties": {
+        "REG_ID":        { "type": "string", "maxLength": 9 },
+        "LAST_NM":       { "type": "string", "maxLength": 60 },
+        "FIRST_NM":      { "type": "string", "maxLength": 60 },
+        "DOB":           { "type": "string" },
+        "SSN":           { "type": "string", "maxLength": 9, "description": "Synthetic; area 900-999" },
+        "HIGHEST_ED_CD": { "type": "string", "enum": ["HS", "SC", "AA", "BA", "MA", ""] },
+        "CAREER_LVL_CD": { "type": "string" },
+        "REG_DT":        { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_WFR_EMPLOYMENT": {
+      "type": "object",
+      "required": ["REG_ID", "LIC_NBR", "POSITION_CD", "SYN_FLAG"],
+      "properties": {
+        "REG_ID":           { "type": "string" },
+        "LIC_NBR":          { "type": "string" },
+        "POSITION_CD":      { "type": "string", "enum": ["DIR", "LT", "AT", "AIDE", "FCCP", "SUB"] },
+        "PRIM_AGE_GRP_CD":  { "type": "string", "enum": ["INF", "TOD", "PRE", "SCH", ""] },
+        "HIRE_DT":          { "type": "string" },
+        "SEP_DT":           { "type": "string" },
+        "SEP_RSN_CD":       { "type": "string", "enum": ["VOL", "INV", "CLS", "UNK", ""] },
+        "HRLY_WAGE":        { "type": "string", "description": "Some rows hold annual pay (planted fault)" },
+        "WKLY_HRS":         { "type": "string" },
+        "HLTH_BEN_IND":     { "type": "string", "enum": ["Y", "N", "U"] },
+        "LAST_VERIFIED_DT": { "type": "string" },
+        "SYN_FLAG":         { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_WFR_CREDENTIAL": {
+      "type": "object",
+      "required": ["REG_ID", "CRED_CD", "AWARD_DT", "SYN_FLAG"],
+      "properties": {
+        "REG_ID":    { "type": "string" },
+        "CRED_CD":   { "type": "string", "enum": ["CDA", "ITC", "AAECE", "BAECE", "PKCERT"] },
+        "AWARD_DT":  { "type": "string" },
+        "EXP_DT":    { "type": "string" },
+        "ISSUER_CD": { "type": "string" },
+        "SYN_FLAG":  { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_UI_WAGE": {
+      "type": "object",
+      "required": ["SSN", "YR_QTR", "EMPLOYER_UI_NBR", "SYN_FLAG"],
+      "properties": {
+        "SSN":              { "type": "string", "maxLength": 9 },
+        "YR_QTR":           { "type": "string", "pattern": "^\\d{4}Q[1-4]$" },
+        "EMPLOYER_UI_NBR":  { "type": "string", "maxLength": 10 },
+        "EMPLOYER_NAICS6":  { "type": "string", "maxLength": 6 },
+        "EMPLOYER_OWN_CD":  { "type": "string", "enum": ["1", "3"] },
+        "QTR_WAGES":        { "type": "string" },
+        "SYN_FLAG":         { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

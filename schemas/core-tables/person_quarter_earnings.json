@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/person_quarter_earnings/v1",
+  "title": "person_quarter_earnings",
+  "description": "Person × quarter × employer earnings from UI wage records. PK: (person_key, year_quarter, employer_key).",
+  "type": "object",
+  "required": ["person_key", "year_quarter", "employer_key", "sector", "earnings", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "person_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "year_quarter":     { "type": "string", "pattern": "^\\d{4}-Q[1-4]$" },
+    "employer_key":     { "type": "string", "minLength": 16, "maxLength": 16 },
+    "sector":           { "type": "string", "enum": ["child_care", "elder_care", "disability_care", "public_prek", "k12", "other", "none_in_state"] },
+    "src_naics6":       { "type": ["string", "null"] },
+    "src_ownership":    { "type": ["string", "null"] },
+    "earnings":         { "type": "number", "minimum": 0, "description": "decimal(10,2) quarterly earnings" },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

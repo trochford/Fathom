@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-8-change-events/v1",
+  "title": "SD-8 Change-event feed",
+  "description": "One file: SYN_CHG_EVENT. The ledger subscribes claims to these events (G-2). All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_CHG_EVENT": {
+      "type": "object",
+      "required": ["EVENT_ID", "EVENT_TYPE_CD", "EFF_DT", "SUMMARY", "SYN_FLAG"],
+      "properties": {
+        "EVENT_ID":       { "type": "string", "maxLength": 10 },
+        "EVENT_TYPE_CD":  { "type": "string", "enum": ["RAMD", "RATE", "WPAR", "PROG", "FEDR", "LAYO"] },
+        "ANNOUNCE_DT":    { "type": "string" },
+        "EFF_DT":         { "type": "string" },
+        "RULE_ID":        { "type": "string" },
+        "NEW_VERSION_NBR": { "type": "string" },
+        "SUMMARY":        { "type": "string", "maxLength": 200 },
+        "SRC_CITATION":   { "type": "string", "maxLength": 80 },
+        "SYN_FLAG":       { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}

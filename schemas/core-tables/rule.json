@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/rule/v1",
+  "title": "rule",
+  "description": "Rule × version — provenance measured_as_rule (B-3). PK: (rule_key, version).",
+  "type": "object",
+  "required": ["rule_key", "version", "rule_type", "effective_from", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "rule_key":       { "type": "string", "minLength": 1 },
+    "version":        { "type": "string", "minLength": 1 },
+    "citation":       { "type": ["string", "null"] },
+    "rule_type":      { "type": "string", "enum": ["ratio", "rate", "eligibility", "credential", "wage_supplement"] },
+    "issuing_body":   { "type": ["string", "null"] },
+    "effective_from": { "type": "string", "format": "date" },
+    "effective_to":   { "type": ["string", "null"], "format": "date" },
+    "text_ref":       { "type": ["string", "null"], "description": "Stored text, fingerprinted" },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag": { "type": "boolean" }
+  }
+}

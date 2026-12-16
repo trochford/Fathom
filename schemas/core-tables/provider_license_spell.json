@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/provider_license_spell/v1",
+  "title": "provider_license_spell",
+  "description": "One row per continuous license period. PK: (provider_key, spell_start).",
+  "type": "object",
+  "required": ["provider_key", "spell_start", "status", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "provider_key":     { "type": "string", "minLength": 16, "maxLength": 16 },
+    "spell_start":      { "type": "string", "format": "date" },
+    "spell_end":        { "type": ["string", "null"], "format": "date" },
+    "status":           { "type": "string", "enum": ["active", "provisional", "suspended", "closed", "revoked"] },
+    "close_reason":     { "type": ["string", "null"], "enum": ["voluntary", "enforcement", "ownership_change", "unknown", null] },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":   { "type": "boolean" }
+  }
+}

@@ -1,0 +1,1222 @@
+TEXT SNAPSHOT: Binding a Topic to the Framework (Binding Specification, BS), revision 3
+Extracted from BS-rev3.pdf with pdftotext -layout. The PDF is authoritative.
+Tables, diagrams and code indentation may be flattened or broken at page breaks;
+check the PDF before relying on layout. Project file name: binding-specification_2.pdf
+==============================================================================
+
+
+
+
+     A companion to the stratified decision framework. What must be bound before the framework can be applied to
+     a subject, where the values come from, how competing theories are selected at each tier, what can be delegated to
+                            agentic systems, and how a simulation’s population size is chosen.
+                                                Revision 3 — converged text
+
+
+    Revision record
+    CORRECTED TEXT — revision 3
+    Text extracted from the published PDF with layout preserved, except where noted. Revision 2 applied the
+    Collective Binding Specification (CBS). Revision 3 applies three change sets: Cross-System Scope (XS),
+    Core and Rings (CR) and Regime Maps (RM). Those documents remain the detailed companion specifications;
+    the text below carries their normative amendments and refers to them for procedure.
+    Revision 2 — Collective Binding Specification:
+      1. §1.1 Scope bindings: group-as-agent commitments now route to the collective engine
+      2. §3.3 Binding manifest example: parallel account named as the collective engine
+      3. §4.2 Postures table, ’Group as agent’ row: ’Nowhere’ replaced by the collective engine
+      4. §4.2 Postures text: ’run alongside’ now specified
+      5. §4.10 Procedure, step 2: group-as-agent theories routed rather than only noted
+      6. §5.5 Role separation: delegation for collective questions cross-referenced
+      7. §7 Summary: group-as-agent theories bound in the collective engine
+    Revision 3 — change sets:
+      1. §1.1 Scope bindings: horizons, objective set, regime typology, plural-state aggregation [XS BS-1, BS-8; RM]
+      2. §1.2 Ontological bindings: Environment split into tracked and exogenous [XS BS-2]
+      3. §1.3 Structural bindings: cross-system channels, channel class, loop polarity for regimes [XS BS-3; RM]
+      4. §1.6 Objective binding (new subsection) [XS BS-8]
+      5. §2 Provenance mapping: new bindings mapped [XS BS-4; RM]
+      6. §3.2 Sourcing order: exogenous environment added [XS BS-5]
+      7. §3.2 Sourcing order: new failure [XS BS-5]
+      8. §3.3 Binding manifest: objective-set and exogenous-environment entries [XS BS-6]
+      9. §3.4 Screening the exogenous environment (new subsection) [XS §5–§7; RM §6]
+      10. §5.5 Role separation: rows for cross-system, ring and regime tasks [XS BS-7; CR BS-a; RM]
+
+
+Contents
+
+0. What “binding” means, and the one idea that organizes it                                                                  2
+
+1. (A) The variable categories                                                                                               3
+   1.1 Scope bindings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    3
+   1.2 Ontological bindings — what exists . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        4
+   1.3 Structural bindings — how things connect . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          5
+   1.4 Parametric bindings — the numbers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           5
+   1.5 Evidential and epistemic bindings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         6
+   1.6 Objective bindings — what an adaptation is for . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          6
+
+2. The provenance taxonomy                                                                                                   6
+   2.1 Why Stipulated bindings need an outside standard . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            7
+
+
+3. (B) How the values are sourced                                                                                             8
+   3.1 Discipline by provenance class . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       8
+   3.2 The sourcing order is forced . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       9
+   3.3 The binding manifest . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       10
+   3.4 Screening the exogenous environment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            13
+
+4. Selecting among competing theories                                                                                         13
+   4.1 Where the choice happens . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         14
+   4.2 First locate the candidates: question type and social posture . . . . . . . . . . . . . . . . . . . . . . .            14
+   4.3 The selection rule . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     15
+   4.4 The candidates are not competitors in the way the lists imply . . . . . . . . . . . . . . . . . . . . . . .            16
+   4.5 Adjudicability varies sharply by tier . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        16
+   4.6 Nest and test — converting a stipulation into an estimate . . . . . . . . . . . . . . . . . . . . . . . . .            17
+   4.7 What data can say about a vocabulary without selecting one . . . . . . . . . . . . . . . . . . . . . . .               17
+   4.8 The failure mode . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       18
+   4.9 The residual: specification curves over vocabularies . . . . . . . . . . . . . . . . . . . . . . . . . . . .           18
+   4.10 Procedure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     18
+
+5. (C) Can agentic LLM systems do the binding?                                                                                19
+   5.1 By class . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   19
+   5.2 The elicitation trap . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     19
+   5.3 The stipulation trap . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     20
+   5.4 Types are the audit mechanism . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          20
+   5.5 Role separation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      20
+
+6. (D) How many agents does a simulation need?                                                                                22
+   6.1 The lower bound comes from the mechanism, not from statistics . . . . . . . . . . . . . . . . . . . . .                22
+   6.2 N-robustness is mandatory, and it is where the answer comes from . . . . . . . . . . . . . . . . . . .                 22
+   6.3 Scaling down . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     22
+   6.4 The warrant decides the budget . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         23
+   6.5 Reporting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    23
+
+7. Summary                                                                                                                    23
+
+
+0. What “binding” means, and the one idea that organizes it
+
+The framework is a set of variables with declared dependencies. Applying it to a topic means supplying
+values — a domain vocabulary, an option space, a choice-set operator, weights, priors, instruments.
+That is binding.
+The organizing observation is this: the bindings are not all the same kind of thing, and the differences
+matter more than the list. Some are analyst decisions that no data can settle. Some are measured. Some
+
+
+are elicited from subjects. Some are estimated from a model fit. Some are assumed and never tested.
+Some are imported from another study.
+Treating these as interchangeable is the dominant failure mode in applied work — not because any
+one of them is illegitimate, but because a stipulation dressed as a measurement is unfalsifiable while
+looking rigorous. So the answer to “what are the variable categories” has two axes: what the variable
+is (§1) and how it came to have a value (§2). The second axis governs everything downstream: what
+sourcing discipline applies (§3), what can be delegated (§5), and what may be claimed.
+
+
+1. (A) The variable categories
+
+Five families, in the order they must be bound. The order is forced: each family presupposes the one
+before it.
+
+1.1 Scope bindings
+
+Decided first, before any substantive content.
+
+  Variable                             What it fixes
+  Unit of analysis                     Who or what “the person” is. An individual or a household; a
+                                       collective actor only under the caveat below
+  Social posture                       Which of the three postures (§4.2) the topic’s collective content
+                                       occupies, and — where a live hypothesis is group-as-agent — the
+                                       name of the parallel account and what would distinguish it
+  Population and frame                 Who is in scope, and what defines membership
+  Outcome                              The behavior being explained, at a stated measurement resolution
+  Time window                          Over what period, at what sampling frequency
+
+
+  Variable                                 What it fixes
+  Strata engaged                           Which of S0–S4 carry the analysis and which are declared
+                                           dormant
+  Aggregation level                        Where the social closure operates — region, cohort, market,
+                                           network
+  Aggregation arrows traversed             Which of the macro→micro, micro→micro, micro→macro links
+                                           the account must cross (§4.2)
+
+
+The strata-engagement binding is the one most often skipped and the one that most changes the work.
+Declaring S4 dormant, for example, removes accumulation parameters from the model entirely and
+forbids importing their vocabulary.
+The unit of analysis cannot be a collective actor without a declaration. S0 is phylogenetic and S1 is
+developmental at decade scale; a firm has neither in the sense those strata require. Binding a firm as
+“the person” is therefore one of two things, and the manifest must say which. Either it is a metaphor, in
+which case the strata vocabulary is being imported without the mechanism — the characteristic error
+the framework warns against for accumulation models, committed one level up — or it is a group-as-
+agent commitment, which §4.2 routes out of this framework to the collective engine, where it is bound
+under the Collective Binding Specification. Household is the safe case, because a household plausibly
+has both a developmental history and members whose calibration is what S1 describes.
+
+
+The arrow binding is its cheap companion, and it is worth doing before anything else because it costs
+nothing. If the outcome to be explained is an aggregate movement, the design must cross micro→macro,
+which means the aggregation operator and the loop inventory are not optional extras — they are load-
+bearing, and a design that stops at individual decisions cannot deliver the outcome it promised. Con-
+versely, if the question is genuinely about individual variation, the closure can be dropped and the
+effort spent on identification instead. §4.2 gives the diagnostic.
+Additional scope bindings.
+
+  Variable                        What it fixes
+  Decision horizon                The period over which any decision-support claim is meant to hold.
+                                  Stipulated. Required whenever the design feeds the decision layer (JWC §7)
+  Consequence horizon             The period over which the decision’s effects land. Declared separately
+                                  whenever a held-fixed component enters through a slow channel (§3.4).
+                                  Stipulated
+  Objective set                   What an adaptation is judged against, with weightings swept (§1.6).
+                                  Stipulated
+  Regime typology                 Where the outcome space is in question, the outcome classes used in a regime
+                                  map (Regime Map specification §2). Stipulated and swept
+  Plural-state partition          Where plural states are in question, an aggregation level fine enough for
+                                  subpopulations to differ, with the partition declared
+
+
+The time window says what was observed; the decision horizon says how long the conclusion is being
+asked to last; the consequence horizon says how long its effects take to arrive. For a curriculum decision
+the last two can differ by two decades.
+
+1.2 Ontological bindings — what exists
+
+   Variable                Type                              What it fixes
+   Motive domains          Set[MotiveDomain]                 Which dimensions can carry weight at all
+   Option universe         Set[OptionId]                     What actions are in scope
+   Attribute map           Attributes[A, U]                  Each option’s outcome profile across domains
+   Constraint              Set[Constraint]                   Every constraint, typed Hard or Soft, each with
+   inventory                                                 its own rate
+   Feasible set            derived, not bound                Aactual follows from the inventory above —
+                                                             eligibility moves over years, vacancies over days,
+                                                             health variably. Binding it a single rate asserts a
+                                                             uniformity the inventory denies
+   Resource list           Set[Resource]                     What is scarce and therefore priced
+   Goal and identity       Set[Goal], Set[Identity]          What may be committed to at S2
+   sets
+   Environment state       Environment                       Which macro variables the closure tracks
+   Reflexive depth         0 \| 1 \| 2                       Whether the agent models minds at all, and how
+                                                             deep (framework §7.6)
+   Reflexive triggers      Set[ReflexiveTrigger]             What invokes a reflexive operation, since they are
+                                                             episodic rather than continuous (framework §7.8)
+
+
+The motive-domain vocabulary is the most theory-laden binding in the entire exercise. It determines
+what the model can express, and no amount of data recovers a dimension that was never included.
+
+
+Reflexive depth is Stipulated, not Estimated, and must be declared as such. Recursive depth es-
+timated as a free continuous parameter is confounded with response noise and is among the worst-
+identified quantities in the whole architecture. Bind it at level 1 by default; level 2 only where the topic
+genuinely requires it — preference falsification, reputation, strategic signalling — and record the rea-
+son. Depth 0 is a legitimate and often correct binding: most topics do not need the agent to model
+anyone’s mind.
+The Environment state row above is split in two. Environment state, tracked (type Environment) fixes
+which macro variables the closure G updates, as before. Exogenous environment (type Set[HeldFixed])
+fixes every other Environment component that reaches the population through a constraint, payoff,
+calibration or norm channel, each with its declared band over the relevant horizon, its channel class,
+provenance and rationale. The current regime, where a regime map exists, is declared here too (Regime
+Map specification §9.2).
+An adjacent system not listed here is still in the model, as a constant. Leaving it off the list does not
+remove the assumption; it only hides it.
+
+1.3 Structural bindings — how things connect
+
+
+   Variable                 Type                                  What it fixes
+   Choice-set operator      K: (Environment, PersonState) =>      What determines availability
+                            Vector[A]
+   Reward form              r = Σ wₖxₖ − Σ λⱼrⱼ                   Additive, or something else
+   Hierarchical structure   grouping levels                       Individual → cohort → region, or
+                                                                  whatever nesting applies
+   Loop inventory           signed arcs                           Which feedbacks exist and their
+                                                                  polarity
+   Aggregation operator     G: (Behaviour*, E) => E               How individual behavior becomes
+                                                                  macro state
+   Calibration channels     Lagged[T, A]                          Which environmental influences reach
+   and lags                                                       which stratum, and how slowly
+
+
+Calibration channels and lags are extended to every exogenous-environment component: the channel
+it enters by, its channel class — fast (constraint, payoff) or slow (cue-based calibration, norm and ob-
+servational learning) — and its lag, typed Lagged[T, A]. Channel class decides which screening tools
+are valid (§3.4). It also enforces framework §9.1’s rule that a claim that an adjacent system changed
+motives must first rule out that it changed payoffs or constraints.
+Loop polarity is the main determinant of whether a mixed plural state can be stable. Wherever a regime
+claim depends on it, polarity is swept in both signs rather than fixed.
+
+1.4 Parametric bindings — the numbers
+
+
+  Variable                                                Constraint on binding
+  Motive weights w                                        Only up to scale; requires a normalization
+                                                          anchor chosen in advance
+  Shadow prices λ                                         In the same units as the reward, after
+                                                          normalization
+
+
+  Variable                                                 Constraint on binding
+  Discount rate, risk tolerance                            S1; effectively fixed within an observation
+                                                           window
+  Prior precision                                          S1/S3
+  Learning rate or precision ratio                         S3
+  Drift scaling, non-decision time, current bound a_t      S4 only, and only if S4 is engaged
+  Threshold policy — the rule setting a from stakes and    S3; distinct from the bound it produces, and
+  time cost                                                bound even where S4 is dormant
+  Hyperpriors                                              Population-level distributions over all of the
+                                                           above
+
+
+1.5 Evidential and epistemic bindings
+
+
+  Variable                           What it fixes
+  Data sources                       Which dataset supplies which measured quantity
+  Elicitation instruments            Which survey or experiment supplies beliefs, consideration sets,
+                                     attribute tradeoffs
+  Instrument set                     Which exogenous variation identifies which parameter
+  Recovery criteria                  What counts as passing a parameter-recovery check
+  Reliability thresholds             Below what retest reliability a parameter is not interpreted
+  Warrant ledger                     Which epistemic categories the completed design can license
+
+
+1.6 Objective bindings — what an adaptation is for
+
+A robustness verdict is undefined without a statement of what the adaptation is for. The Outcome bind-
+ing of §1.1 fixes the behaviour being explained; it does not fix what counts as an adaptation working,
+and the two diverge. A fertility analysis explains timing and completed fertility, while the adaptation
+might be judged on the intention–achievement gap, on maternal employment, or on how care burdens
+fall between men and women. The binding requires:
+
+• An enumerated objective set, recorded before outcome data is seen.
+• Swept weightings, at least two, where objectives can conflict — the specification curve of §4.9 applied
+  to values.
+• Excluded objectives with reasons, where an objective is measurement-distorted (period fertility over
+  a short horizon, framework §12.8) or out of scope.
+• Separation from the decision rule. JWC §7.3 stipulates how losses are compared across accounts;
+  the objective set says what is being protected. Both are declared; neither substitutes for the other.
+
+Verdicts are reported per weighting. An option robust under every declared weighting is value-robust;
+one robust under some is reported with the weightings under which it fails, which shows that the
+remaining disagreement is about values.
+
+
+2. The provenance taxonomy
+
+Every binding above carries a provenance class, and this is the more useful classification.
+
+
+                                                           Falsifiable within the
+Class         Definition                                   study?                      Characteristic failure
+Stipulated    The analyst chooses; no data in this study   No                          An arbitrary choice acquires the authority
+              can settle it                                                            of a result
+Measured      Directly observed from records or            Yes                         Circularity — the measure contains the
+              instruments                                                              outcome
+
+
+                                                           Falsifiable within the
+Class        Definition                                    study?                   Characteristic failure
+Elicited     Asked of subjects                             Yes                      Framing effects; non-response; endogenous
+                                                                                    to constraint history
+Estimated    Inferred from a model fit                     Yes                      Non-identification; unreported unreliability
+Assumed      Asserted, testable in principle, not tested   No                       Load-bearing assumptions never
+             here                                                                   enumerated
+Imported     Borrowed from another study’s estimate        Partly                   Unit incompatibility; double-counting
+                                                                                    evidence
+
+
+Two classes — Stipulated and Assumed — are unfalsifiable within the study that uses them. They are
+where all the unaudited content hides, and the discipline that follows from this is simple: they must
+be enumerated explicitly, pre-registered, and subjected to sensitivity analysis over alternatives, because
+that is the only test available to them.
+Mapping the §1 families onto provenance:
+
+ • Scope → almost entirely Stipulated
+ • Ontological → Stipulated (domains, options) and Measured (constraint inventory, environment)
+ • Structural → Assumed (loop polarities, reward form) and Measured (K, aggregation)
+ • Parametric → Estimated, with the normalization Stipulated
+ • Evidential → Measured and Elicited
+ • Decision and consequence horizons, objective set and weightings, coarse states, combination parti-
+   tions, regime typology and candidate regimes → Stipulated
+ • Held-fixed declarations and regime stability conditions → Assumed
+ • Band indicators and regime state descriptors → Measured, with the upstream-producer rule of §3.3
+   applied
+ • Cohort and endorsement-gap indicators → Elicited
+ • Early-warning signatures for regime shifts → Imported, directional use only
+
+The uncomfortable observation: the framework’s most distinctive commitments — the motive vocabu-
+lary, the loop polarities, the reward form, the normalization anchor — are all Stipulated or Assumed.
+That is not a defect peculiar to this framework; it is true of every generative model. But it does mean a
+binding manifest that does not mark provenance is concealing exactly the parts a reader most needs to
+audit.
+
+2.1 Why Stipulated bindings need an outside standard
+
+There is a reason these two classes behave differently, and framework §10.2 now states it precisely.
+Reweighting is endogenous; support revision is not. Data flowing into a study corrects a miscali-
+brated estimate automatically, because the correction happens within the model’s support. Nothing in
+the study can correct a support that was drawn too narrowly, because updating operates within a sup-
+port and cannot expand it. That is exactly what a Stipulated binding is. An option universe that omits
+an option, or a motive vocabulary that omits a dimension, has drawn the support — and no quantity
+
+
+of the study’s own data will restore what was left out. The omission does not show up as a poor fit;
+it shows up as nothing at all.
+So the sensitivity requirement of §3.1 is not a counsel of caution. It is the only repair mechanism avail-
+able for this class, and it works by importing a standard the study did not derive — an alternative
+vocabulary, an alternative option set. The parallel to the actor’s case is exact: framework §6.6 argues
+that a person can audit an inherited binding only against a standard they did not supply themselves,
+and that normative plurality is what makes that possible. The analyst’s position is the same one, and
+the alternative specification is the analyst’s plurality.
+This also says when the requirement bites hardest: a study run under a single vocabulary, by a single
+discipline, with no alternative fielded, is in the monolithic case, and its stipulations are unauditable in
+principle rather than merely unaudited.
+
+
+3. (B) How the values are sourced
+
+3.1 Discipline by provenance class
+
+Stipulated. Source: theory plus the research question. Discipline: write them down before looking
+at outcome data, and run the analysis under at least one alternative. If the conclusion flips when the
+motive vocabulary changes, the conclusion is about the vocabulary. Report the sensitivity, not just the
+preferred specification. Where competing candidates nest in a common superset, the stipulation can
+often be converted into an estimate instead — §4 gives the procedure, and it should be attempted before
+falling back on sensitivity analysis.
+Measured. Source: administrative records, oﬀicial statistics, vacancy and price series, geographic and
+network data. Discipline: the measure must be independent of the behavior it explains. An ecological
+measure partly constructed from the outcome makes the loop circular, and this is easy to do accidentally
+when a composite index is involved. Prefer exogenous primitives — geography, historical shocks, policy
+discontinuities — over constructed indices.
+Elicited. Source: surveys, conjoint experiments, expectation elicitation, consideration-set questions.
+Discipline: score probabilistic beliefs with a proper scoring rule; keep perceived and actual quantities in
+separate fields with no conversion; and remember that elicited preferences are endogenous to constraint
+history, so an attitude measured under constraint is not an estimate of the unconstrained preference.
+One correction that reclassifies a great deal of existing data. A stated preference is not a noisy mea-
+surement of w; it measures Model[Self, w], which is a different object (framework §7.3). A conjoint
+choice measures w; an importance rating measures the self-model. The gap between them is a quan-
+tity, not error, and it is routinely collected and discarded. Record the two in separate fields with sepa-
+rate provenance, and note that a stated item may additionally be a strategic output shaped by B_i(B_j(·))
+— distinguishable from self-model error because social desirability shrinks under anonymity and self-
+model error does not. Three further items belong in any elicitation instrument once the reflexive layer
+is engaged, each cheap and each partially identifying something otherwise inaccessible:
+
+Item                                        What it identifies                    Caution
+“What fraction of people like you endorse   B_i(w_others); the gap against        The level is only moderately identified.
+X?”                                         measured private endorsement is the   The gap is better only if the dominant
+                                            pluralistic-ignorance quantity        reporting errors correlate positively
+                                            (framework §9.2)                      across the two channels — plausible for
+                                                                                  anchoring and numeracy, unsafe for social
+                                                                                  desirability, which can bias a self-report
+                                                                                  and an other-report differently or
+                                                                                  oppositely. This is a measurement-model
+                                                                                  assumption to declare and check, not a
+                                                                                  property of the difference
+“What options do you believe people like    Model[Other,   ]; makes               Moderate: a report about another’s
+
+
+j have?”                                   correspondence bias measurable       constraints, not a recovery of them
+Any item phrased about a category rather   A CategoryModel — hyperparameters    Score it as a distribution. Treating a
+than a person                              over members, not a representative   category answer as a point estimate for a
+                                           member (framework §7.3)              typical member is the respondent’s
+                                                                                over-shrinkage becoming the analyst’s
+“Would you predict j’s choice here?”       Model[Other, w]                      Identifies weights only if what the
+                                                                                respondent believes about j’s feasible set
+                                                                                and beliefs is elicited separately —
+                                                                                otherwise it inherits the
+                                                                                weights-versus-constraints degeneracy
+                                                                                one level up
+“Have you attempted this, and do you       B2 versus R3, per framework §6.5     —
+
+
+know anyone of your kind who has?”
+Rate elicitability and identifiability separately. A quantity that is trivial to ask about may still be
+weakly identified as a latent representation, and the reflexive items are the clearest instance: all four
+are cheap to field and none of the person-model items is strongly identified on its own. Record both
+ratings in the manifest, because a design justified by “we can just ask” has confused the two.
+Estimated. Source: a hierarchical fit. Discipline, in order: impose the normalization in the parameter-
+ization rather than post hoc; run parameter recovery on simulated data before interpreting anything;
+run model recovery; report retest reliability alongside each estimate; put covariates in the prior rather
+than regressing point estimates.
+Assumed. Source: mechanism reasoning and prior literature. Discipline: enumerate them in a num-
+bered list. For each, state what would change if it were wrong. Anything load-bearing must be pro-
+moted to Estimated or reported as a limit on the claim.
+Imported. Source: published effect sizes used as informative priors. Three checks, all of which fail
+silently if skipped: unit compatibility (an inverse temperature or a weight estimated in another reward
+currency is not transferable — this is the scale problem at study level); population comparability; and
+no double-counting, meaning a study used to form a prior cannot also serve as validation.
+
+3.2 The sourcing order is forced
+
+This is not a workflow preference. Sourcing in the wrong order produces uninterpretable values:
+
+       scope (incl. horizons, objectives) → domains → options & attributes → constraints → ex-
+       ogenous environment → beliefs → weights
+
+• Weights sourced before constraints absorb feasibility and are not weights.
+• Weights sourced before beliefs absorb expectations and are not weights.
+• Attributes sourced before domains produce a design that cannot express the motive you care about.
+• Anything sourced before scope is being sourced for an unspecified population.
+• Weights estimated under an undeclared environment are weights conditional on that environment’s
+  assumed state.
+• Objectives chosen after sweep results are seen can be chosen to make an option look robust; they
+  bind with scope.
+
+The framework’s constraint-before-preference rule is the middle link of this chain, and the chain is the
+general statement of it.
+
+
+3.3 The binding manifest
+
+The practical artifact is a single file recording every variable, its provenance, its source, and its status.
+It makes completeness checkable and provenance drift visible.
+topic: male-labour-force-exit scope:
+
+unit: individual man, 25-54
+outcome: labour force participation (CPS definition), monthly
+strata_engaged: [S1, S2, S3]
+strata_dormant: [S4]            # no RT data; accumulation vocabulary forbidden
+aggregation: commuting zone x birth cohort
+arrows_traversed: [macro→micro, micro→micro, micro→macro]
+social_posture: [group-as-input, group-as-outcome]
+group_as_agent_hypotheses:
+  - claim: labour-market institutions have dynamics irreducible to member behaviour
+     parallel_account: collective engine (Collective Binding Specification), interfaced here
+     distinguishing_test: none identified   # declare rather than force into G
+
+
+bindings:
+
+- name: motive_domains
+  family: ontological
+
+provenance: stipulated
+value: [income, status, autonomy, security, provider_identity]
+alternatives_tested: [without status, with health as a domain]
+note: no data in this study can settle this choice
+
+
+- name: choice_set_operator_K
+
+family: structural
+provenance: measured
+source: local vacancy composition by skill x CZ; record-screening audit rates
+independence_check: constructed from vacancy data, not from participation
+upstream: employer screening practice + licensing + criminal-records regime
+# "measured" is true of the observation and false of the object: what is
+# measured is an institution's output, not a primitive. Name the producer,
+# and check whether that production responds to the behaviour being
+# explained — if it does, the independence condition fails and the loop is
+# circular in exactly the way the ecological-measure rule forbids.
+upstream_responds_to_outcome: partially   # hiring standards loosen in tight labour markets
+
+
+- name: perceived_feasible_set
+
+family: evidential
+provenance: elicited
+source: SCE Job Search Supplement + bespoke consideration-set module
+status: NOT YET FIELDED                      # blocks weight estimation
+
+
+- name: motive_weights_w
+
+family: parametric
+provenance: estimated
+normalization: anchor = income                # stipulated
+identification: orthogonalised job-attribute conjoint
+recovery: pending
+reliability: pending
+blocked_by: [perceived_feasible_set]
+
+
+- name: reflexive_depth
+
+family: ontological
+provenance: stipulated
+value: 1
+reason: >
+  hesitancy may be a read of others' preferences (level 1); level 2 only
+  needed if social-desirability filtering of stated items is in scope
+note: never estimated as a free parameter — confounded with response noise
+
+
+- name: stated_attitude
+
+family: evidential
+provenance: elicited
+measures: Model[Self, w]        # NOT w — see §3.1
+# A posterior the respondent holds ABOUT their own weights, and fallible:
+# it may be wrong, and it may additionally be filtered by beliefs about
+# what the asker expects. The comparison below is between two
+# distributions, not between a point estimate and a truth.
+fallible: true
+confounded_by: [social_desirability, limited_introspective_access]
+paired_with: posterior_w                # NOT a "revealed" preference
+gap_is_a_quantity: true
+gap_caveat: >
+  a comparison between two posteriors, not two point estimates; the
+  posterior_w side is typically much wider, so a large gap may indicate
+  weak identification of w rather than a mistaken self-model — report
+  both widths alongside it
+disambiguated_by: anonymised_or_list_variant
+
+
+- name: posterior_w
+
+family: parametric
+provenance: estimated
+# Behaviour does not reveal a preference (§3.2). Recovering w requires
+# all three channels together; a conjoint alone identifies nothing.
+requires: [orthogonalised_attributes, belief_channel, measured_choice_set]
+normalization: anchor = income
+
+
+- name: level_0_policy
+  family: ontological
+  provenance: stipulated
+  value: salience_following
+  reason: bounded-depth reasoning has no base without it; alternatives are
+          uniform-random and naive best-response, which imply different
+          level-1 behaviour
+
+- name: severance_threshold
+  family: parametric
+  provenance: stipulated
+  value: 0.05
+  note: the sampling ratio below which an evidence channel counts as severed
+        (R3) rather than merely sparse — a binding, not architecture
+
+- name: exposure_denominator
+  family: parametric
+  provenance: stipulated          # never measured — it is counterfactual
+  # "Occasions on which evidence COULD have been sought" is not observable:
+  # how many jobs could this man reasonably have applied to? The R3
+  # diagnostic is only as good as this number, so its basis is declared and
+  # swept like any other stipulation.
+
+
+  basis: local vacancy count at his skill level within commuting radius
+  alternatives_tested: [vacancies x 0.5, vacancies + informal referrals]
+  consequence: >
+    severance is representable but not directly computable from data; a
+    severance finding that flips across the alternatives is a finding about
+    the denominator
+
+- name: commitment_2b_mediators
+  family: evidential
+  provenance: stipulated          # must be fixed BEFORE the manipulation
+  # Framework commitment 2b is a truism unless the candidate first-order
+  # mediators are named in advance and measured independently. A mediator
+  # proposed after the result cannot rescue the claim.
+  enumerated_before_manipulation: true
+  candidates:
+    - perceived_feasible_set
+    - belief_about_others_endorsement
+    - goal_commitment
+    - motive_weights
+  measured_independently: [perceived_feasible_set, belief_about_others_endorsement]
+  unmeasured: [goal_commitment, motive_weights]
+  consequence: >
+    2b is only partially testable in this design; a null in the two measured
+    mediators does not falsify it, and this limit is reported rather than
+    resolved post hoc
+  note: >
+    goal_commitment being unmeasured is more costly than it looks. Framework
+    channel C routes self-model revision to w THROUGH an S2 commitment or
+    identity investment, so the one mediator that would distinguish "I
+    describe myself differently" from "I choose differently" is exactly the
+    one this design does not observe.
+
+- name: loop_polarity_R3
+  family: structural
+  provenance: assumed
+  basis: mechanism reasoning; persistence evidence in NLSY97
+  sensitivity: required — conclusion depends on sign
+
+
+For decision-support designs, two further entries (abbreviated; full example in the Cross-System Scope
+specification):
+
+- name: objective_set
+  family: scope
+  provenance: stipulated
+  value: [intended_achieved_fertility_gap, maternal_employment_continuity,
+          care_burden_distribution_by_gender]
+  weightings_swept: [primary_only, equal, equity_weighted]
+  excluded_objectives: [period_TFR_level]   # tempo-distorted; framework §12.8
+
+- name: exogenous_environment
+  family: ontological
+  provenance: assumed
+  decision_horizon: 2026-2036
+  held_fixed:
+    - system: childcare_labour_supply
+      channel: constraint
+      channel_class: fast
+      band: vacancy rate within 2015-2025 range
+      materiality: not_excluded
+      coarse_states: [slack, tight]
+    - system: working_age_population
+      materiality: excluded_accounting      # 25+ cohorts through ~2050 already born
+    - system: gender_care_norms
+
+
+      channel_class: slow
+      endogenous_to_adaptation: true         # moved into the model
+  unlisted_note: systems absent from this list are held fixed by omission
+
+
+Three properties make this worth maintaining. It shows what is unbound and therefore what is block-
+ing. It shows provenance drift — a variable that was to be Measured quietly becoming Assumed be-
+cause the data did not arrive. And it makes the Stipulated and Assumed rows visible in one place,
+which is exactly the audit a reader needs.
+
+3.4 Screening the exogenous environment
+
+Every held-fixed component is screened for materiality: can it move, or has it already moved, enough
+to change a decision-relevant output within the relevant horizon? The valid tools depend on channel
+class.
+Fast channels are screened against the decision horizon by accounting exclusion, capacity exclusion and
+lag exclusion, in that order; whatever is not excluded is swept.
+Slow channels are screened differently, because the effect may already be in the pipeline, environ-
+mental indicators do not register changes in cohort parameters, and norm change has a fast, possibly
+discontinuous path alongside its slow one (framework §9.1, §9.2):
+
+• Lags are tested against the consequence horizon, not the decision horizon.
+• A pipeline check uses cohort accounting: which cohorts are being calibrated now, and which enter
+  the decision population within the consequence horizon.
+• Lag exclusion is never valid for a norm channel; the elicited gap between private and believed en-
+  dorsement serves as the materiality signal.
+• An endogeneity check asks whether the adaptation itself acts on the component; if so, it is modelled
+  rather than held fixed.
+• Band indicators come from panels and repeated elicitation, not only environmental series.
+
+A slow channel that can be neither excluded nor credibly swept is recorded as an unscreened slow
+channel, and the verdict says so.
+Non-excluded components are swept in stages. Stage 0 removes incoherent joint states using the deriva-
+tions declared at the engine interface. Stage 1 sweeps one system at a time. Stage 2 sweeps pairs of
+systems that each flipped something, and every coupled pair even if neither flipped alone. Stage 3
+sweeps higher orders only within a declared budget. Verdicts name the flipping state or combination;
+no proportion of combinations is reported, and unswept combinations are listed as a declared residual.
+At least two alternative coarse-state partitions are run for any system that flips a verdict.
+A coupled cross-system model is purchased only when a sweep shows a flip for a named decision, the
+decision is costly to reverse, and the coupling cannot be decomposed by lag. Where plural states are
+claimed, the state descriptors first pass the decomposition gate, so that a mixture of subpopulations is
+not read as an intermediate state (Regime Map specification §6).
+
+
+4. Selecting among competing theories
+
+The framework instructs the analyst to take one entry from each of four columns — content, regula-
+tion, framing, social augmentation — and offers candidates in each: evolutionary/HBE domains or
+
+
+self-determination theory or McClelland for content; expectancy–value or control theory or temporal
+motivation theory for regulation. It does not say how to choose. This section supplies the missing rule,
+because the choice is a Stipulated binding and therefore one of the two classes that no data in the study
+will correct.
+
+4.1 Where the choice happens
+
+At the ontological binding step (§1.2), after scope and before options — because the content theory is
+the MotiveDomain set. Selecting self-determination theory gives a weight vector with three entries;
+selecting an HBE domain list gives eight or twelve. Everything downstream depends on it: the attribute
+map, the conjoint design, the identification requirements, and above all what the weights are capable
+of expressing. It cannot be deferred, and it cannot be revised after the instrument is fielded without
+refielding. The other three columns bind later and more cheaply. Regulation enters at S2, framing at
+valuation, social augmentation as additional arguments in the reward function — all of which can be
+respecified against already-collected data if the underlying measures were taken.
+
+4.2 First locate the candidates: question type and social posture
+
+Before comparing candidate theories, establish what kind of thing each one is. Two classifications do
+most of the work, and both come from outside this framework — Tinbergen’s four questions and a
+taxonomy of how a theory treats the collective. Running them first dissolves a substantial fraction of
+apparent disagreement without any data.
+The four questions
+Tinbergen’s scheme is a 2×2: proximate versus ultimate crossed with current form versus how it came
+to be.
+
+            Current form                                               How it came to be
+Proximate   Mechanism — what causes this behavior right now?           Ontogeny — how does it develop over a lifetime?
+            (SDT, McClelland, prospect theory, social identity)        (attachment, socialization, cultural learning)
+Ultimate    Function — what is this behavior for? (HBE, life history   Phylogeny — how did it arise in this lineage? (dual
+            theory, costly signaling)                                  inheritance, comparative work)
+
+
+The immediate consequence for this framework’s motivation columns: HBE domains are a function-
+column answer, while SDT needs and McClelland’s motives are mechanism-column answers. They
+are not rival accounts of the same thing. Behavioral ecology says what a motive is for; self-determination
+theory says what it does in the person now. Both can be entirely correct simultaneously, and treating
+them as competitors — which the §4.4 table’s framing invites — is a category error, not a hard empirical
+choice.
+A conversion happens here, and it must be declared. Reward weights are a mechanism-level con-
+struct: they describe what moves a person now. Using HBE domains as the vocabulary for w therefore
+imports a functional taxonomy into a mechanistic slot. This is legitimate and often the right move —
+a functional taxonomy is frequently the best available guide to which dimensions matter — but it is a
+substantive step, not a notational one. Record it in the manifest as such, because the resulting weights
+are claims about present motivation, not about fitness consequences, and they should not be interpreted
+as the latter.
+Three postures toward the collective
+The second classification concerns what a theory takes to be doing the optimizing:
+
+
+   Posture       Claim                             Examples                       Where it lands here
+   Group as      The mechanism is individual,      Social identity, moral         The social-augmentation
+   input         but has no content without a      foundations, need for          column; also the
+                 group to belong to                aﬀiliation                     calibration channels
+   Group as      No optimizer above the            Collective action, threshold   The aggregation operator
+   outcome       individual; collective patterns   cascades, security dilemma     G and the micro→macro
+                 are what individually rational                                   closure
+                 choices aggregate into
+   Group as      The unit of analysis is the       Institutional isomorphism,     The collective engine. This
+   agent         organization or population,       normal accident theory,        framework assumes it
+                 and the dynamics resist           structural-demographic         away (framework §9.5);
+                 reduction to any individual’s     cycles                         bound in the collective
+                 reasoning                                                        engine, interfaced here
+
+
+The third posture is the contested one, and its absence here is a load-bearing assumption rather than
+an oversight. A theory in that category cannot be bound to this framework at all; it can only be run
+alongside it. Running alongside is now specified: such theories are bound in the collective engine
+under the Collective Binding Specification, and a reducibility check tests, case by case, whether a con-
+clusion changes when a disputed macro variable is derived here rather than supplied as primitive there
+(framework §9.5).
+The aggregation diagnostic
+A third locator, useful mainly as a cheap check on a story rather than on a theory. Coleman’s macro–
+micro– macro scheme has four arrows:
+
+MACRO      conditions ─────────── 4 ──────────► outcome
+              │ 1                                  ▲
+              ▼                                    │ 3
+MICRO      individual ──────────► action ──────────┘
+             condition      2
+
+
+Ask which arrow an account turns on. An explanation that never leaves arrow 2 — the person deciding
+— cannot explain why an aggregate moved, however well it describes individuals. An explanation that
+never leaves arrow 4 cannot say why anyone did anything.
+This complements the strata-engagement binding of §1.1 rather than duplicating it. Strata engagement
+is a decision about the model you are building; the arrow diagnostic is a test applied to an account
+someone is offering. It costs nothing and is available immediately, which is the argument for running
+it before committing to any binding at all.
+
+4.3 The selection rule
+
+        Choose the coarsest vocabulary that can express the hypotheses under dispute in the topic.
+
+This is a design criterion, not a truth criterion, and the distinction matters. The question is not which
+theory of motivation is correct. It is which vocabulary spans the contested space.
+Worked instance. In the male labor-force case, one live dispute is whether men exited because status-
+bearing work disappeared or because income fell — these imply different policies and different coun-
+terfactuals. A vocabulary that collapses both into self-determination theory’s competence cannot ad-
+judicate it: the distinction is inexpressible, no data recovers it, and the analysis will silently return an
+
+
+answer about the union of the two. Conversely, if nothing in the dispute turns on separating kin invest-
+ment from coalition membership, carrying both as distinct domains spends identification for nothing
+and worsens recovery.
+Expressiveness first, then parsimony. In that order, because failures of expressiveness are invisible in
+the output while failures of parsimony show up as wide posteriors.
+
+4.4 The candidates are not competitors in the way the lists imply
+
+Presenting HBE domains, SDT needs, and McClelland’s motives as alternatives suggests they answer
+the same question at the same grain. They do not. They were constructed for different purposes:
+
+   Vocabulary            Built to explain                     Grain             Claims exhaustiveness?
+   Evolutionary / HBE    Fitness-relevant allocation          8–12 domains      Approximately, over
+   domains               tradeoffs                                              fitness-relevant behavior
+   Self-determination    Internalization, persistence,        3 needs           Yes, for the needs it posits
+   theory                wellbeing
+   McClelland            Organizational and leadership        3 acquired        No
+                         behavior                             motives
+
+
+Adding the Tinbergen column (§4.2) sharpens this into a stronger statement: HBE sits in the function
+cell, SDT and McClelland in mechanism. Only the latter two are rivals in the ordinary sense. The
+apparent three-way contest is a two-way contest plus a category difference.
+“Which is true” is therefore close to malformed. “Which spans my contested space at the coarsest
+workable grain, within the column my question actually occupies” is answerable.
+
+4.5 Adjudicability varies sharply by tier
+
+The theory choices asked about here sit at the tier where data helps least, and this is the same gradient
+that governs the framework’s epistemic profile rather than a separate fact.
+
+   Tier            The choice                                       Adjudicable within a study?
+   S4 mechanism    Standard vs. attentional vs.                     Yes — model comparison on full RT
+                   asymmetric-bound vs. collapsing-bound            distributions
+                   accumulator
+   S3 mechanism    Fixed-gain delta rule vs. explicit-uncertainty   Yes — a volatility manipulation
+                   updating                                         separates them cleanly
+   Framing         Reference-dependent vs. not; regulatory          Largely — reference-dependence is
+                   focus                                            testable inside a conjoint by varying the
+                                                                    reference
+   Regulation      Expectancy–value vs. control theory vs.          Weakly — they predict different effort
+   (S2)            temporal motivation theory                       trajectories, so panel data can
+                                                                    discriminate, but slowly
+   Content (S1)    HBE vs. SDT vs. McClelland                       Barely — see §4.6 and §4.7
+   S0              Which domains exist at all                       No
+
+
+A practical corollary for the non-content columns: choose the theory whose primitives you can ac-
+tually measure. Expectancy–value needs attainability beliefs; control theory needs a goal-state dis-
+crepancy; temporal motivation theory needs delay and impulsiveness measures. If the study elicits
+
+
+attainability but not discrepancy, expectancy–value is not merely preferable, it is the only one of the
+three that is bound.
+
+4.6 Nest and test — converting a stipulation into an estimate
+
+This is the most valuable move available against any Stipulated binding, and it generalizes well past
+motivation theory.
+Where candidate vocabularies embed in a common superset, do not choose between them. Estimate
+the superset and test the restriction. The competition then becomes a nested model comparison — an
+Estimated binding — rather than an unfalsifiable stipulation.
+The move is valid only within a Tinbergen column (§4.2). A superset containing both a function-
+column and a mechanism-column vocabulary is not well-formed: the candidates are not alternative
+answers to one question, so there is no restriction to test and a “winner” would be an artifact of which
+question the data happened to bear on. Nest SDT against McClelland — both mechanism-column, gen-
+uinely rival. Do not nest SDT against HBE domains and read the comparison as adjudicating between
+them. Where HBE domains are used as the reward vocabulary they have already been converted into
+mechanism-level claims (§4.2), and it is that converted version, not the functional original, that enters
+any comparison.
+Some of the mapping between SDT and an HBE domain list is reasonably clean:
+
+   SDT need        Plausible HBE-side counterpart    Mapping quality
+   Relatedness     Aﬀiliation / coalition            Good
+                   membership
+   Competence      Status / eﬀicacy                  Arguable — status is partly positional, competence
+                                                     is not
+   Autonomy        No standard counterpart           Poor
+
+
+The non-nesting residual is the testable part, and it is the interesting part. If autonomy does not
+reduce to any HBE domain, then the substantive dispute between the two vocabularies is precisely the
+question of whether autonomy carries weight independent of the HBE domains. That is estimable: in-
+clude it as an additional dimension in the superset, vary it orthogonally in the design, and test whether
+its weight is distinguishable from zero. A theoretical disagreement becomes a coeﬀicient.
+Two costs, both real. More dimensions means worse identification, so the superset may be unaffordable
+given the attribute variation the design can support — this must be checked by recovery on simulated
+data before fielding, not discovered afterward. And orthogonal variation of a dimension one theory
+does not recognize can be awkward to construct in a realistic option space.
+
+4.7 What data can say about a vocabulary without selecting one
+
+Even where selection is not adjudicable, a vocabulary can be rejected without any alternative being
+endorsed. Two checks, both belonging at pilot stage:
+Residual structure. Fit the attribute model and examine whether systematic tradeoff patterns remain
+after the posited k dimensions. Structure the vocabulary cannot absorb is evidence it is too coarse —
+though it does not say which dimension is missing.
+Discriminant separability. Check whether two putatively distinct domains actually separate in esti-
+mation or collapse into one. Domains that cannot be told apart in the data are not doing work, whatever
+
+
+the theory says, and carrying them costs precision.
+These are asymmetric tests: they can condemn a vocabulary, never confirm one. That is the ordinary
+shape of evidence about a stipulation.
+
+4.8 The failure mode
+
+Selection by disciplinary aﬀiliation. An economist reaches for a utility specification, a psychologist for
+SDT, an evolutionary researcher for HBE domains — and the choice is settled before the question has
+been examined. Because the vocabulary determines what is expressible and is unfalsifiable within the
+study, this routes a discipline’s priors into the one slot the analysis can never audit, and the resulting
+paper will read as an empirical finding about the world.
+The framework’s contribution here is modest but not nothing: force the choice to be explicit, justify it
+by expressiveness against the named contested hypotheses, record it in the manifest as Stipulated, and
+run at least one alternative.
+
+4.9 The residual: specification curves over vocabularies
+
+Where the choice remains genuinely undetermined after §4.6 and §4.7, the honest instrument is to run
+the analysis under two or three vocabularies and report whether the conclusion is invariant.
+
+• Invariant — report the curve, and the conclusion is strengthened by having survived it.
+• Not invariant — the finding is about the vocabulary. That is itself a reportable result, and sup-
+  pressing it in favor of the preferred specification is the specific misconduct this procedure exists to
+  prevent.
+
+4.10 Procedure
+
+1. State the contested hypotheses in the topic, explicitly, before considering any vocabulary.
+2. Locate the candidates (§4.2) — which Tinbergen cell does each occupy, and which posture toward
+   the collective? Candidates in different cells are not rivals; separate them before comparing anything.
+   If the topic’s live dispute involves a group-as-agent theory, note that it cannot be bound here and
+   route it to the collective engine.
+3. Screen candidates for expressiveness — can each represent the distinctions under dispute? Discard
+   those that cannot, regardless of their standing in the literature.
+4. Attempt a superset within a column (§4.6). If the same-column candidates nest, estimate the su-
+   perset and test restrictions; the choice is then Estimated rather than Stipulated.
+5. Check affordability by parameter recovery on simulated data at realistic attribute variation. If the
+   superset does not recover, fall back to the coarsest expressive vocabulary.
+6. Check measurability — can attributes be constructed that load on each domain orthogonally in a
+   realistic option space?
+7. Pilot the discriminant and residual checks (§4.7) before fielding at scale.
+8. Record as Stipulated in the manifest, with alternatives named — including the Tinbergen cell and
+   any function-to-mechanism conversion performed.
+9. Run at least one alternative and report the specification curve.
+
+
+Steps 2, 4 and 5 are the ones usually skipped. Step 2 is nearly free and dissolves apparent disputes;
+steps 4 and 5 are where a stipulation most often turns out to have been avoidable.
+
+
+5. (C) Can agentic LLM systems do the binding?
+
+The honest answer differentiates by provenance class, and it is not uniform. Two classes are a strong
+fit, two are partial, and two are where delegation quietly destroys the work.
+
+5.1 By class
+
+
+   Class       Delegable?             What an agent does well            Where it fails
+   Measured Yes                       Locate sources, write ETL,         Silent unit errors without typed
+                                      harmonize units, check the         enforcement
+                                      independence condition,
+                                      maintain provenance
+   Estimated Yes                      Write model code, run recovery     Will report a converged fit on a
+                                      and model-recovery studies, run    non-identified model unless
+                                      samplers, produce diagnostics      recovery is mandatory
+   Assumed     Partly                 Enumerate assumptions              Cannot adjudicate which
+                                      exhaustively; run sensitivity      assumption is right
+                                      sweeps
+   Imported    Partly                 Find effect sizes fast             Unit and population
+                                                                         compatibility — fails silently,
+                                                                         exactly as the β scale problem
+                                                                         predicts
+   Elicited    Instrument drafting    Draft conjoints, expectation       Cannot supply responses — see
+               only                   modules, consideration-set items   §5.2
+   Stipu-      Generation only,       Propose multiple candidate         Choosing among them — see
+   lated       never decision         vocabularies and option spaces     §5.3
+
+
+The two strong cases share a property: their output is verifiable. An ETL pipeline’s numbers can be
+checked against the source; a parameter-recovery study either recovers the truth or does not. Delegation
+is safe where a mechanical check exists.
+
+5.2 The elicitation trap
+
+The tempting move is to simulate respondents — have a model role-play members of the population
+and read off their answers. This is not an alternative to elicitation, and the objection is structural rather
+than empirical.
+A simulated respondent’s parameters are the model’s priors about that group, not the group’s pa-
+rameters. Whatever the fidelity of the simulation on any given benchmark, a weight estimated from
+generated responses is an estimate of what the model believes about the group. Using it converts an
+Elicited binding into an Assumed one while preserving the appearance of data — and the manifest
+will say “elicited,” and the standard errors will look like sampling error, and nothing in the output will
+indicate that no member of the population was consulted.
+This is worst precisely where the framework needs elicitation most. The entire point of the belief chan-
+nel is to break the trade-off between weights and expectations; simulated beliefs cannot break it, because
+
+
+they are generated from the same source as the simulated weights. The correlation between them is an
+artifact by construction.
+Two legitimate uses survive: pre-testing instruments for comprehension and floor/ceiling problems
+before fielding, and generating synthetic data with known parameters for recovery studies — where
+the point is precisely that the truth is stipulated.
+A refinement that sharpens the trap rather than softening it. Once the actor’s own bindings are seen as
+partly institutional (framework §6.6), the objection stops being uniform. A language model is trained
+on the same transmission stream that supplies a population’s shared vocabulary, its identity scripts
+and its normative content — so it does hold a version of that layer, and simulated responses about it
+are not worthless. What it cannot hold is the individual’s position in the constraint structure, and the
+adaptivepreference history that position produced.
+This makes the trap worse, not better. The plausible half is precisely what makes the implausible half
+hard to notice: outputs that get the normative vocabulary right will read as competent throughout. And
+the implausible half is feasible sets, constraint history, and weights — the three things this framework
+most needs elicited, and the three on which a simulated respondent’s answer is a statement about the
+model’s priors concerning that group.
+
+5.3 The stipulation trap
+
+Agents are genuinely good at proposing domain vocabularies, option spaces, and constraint inventories
+— this is broad literature synthesis, which is a strength. But stipulations are unfalsifiable within the
+study, so an agent-supplied stipulation writes the model’s priors into the one slot the analysis can never
+test. The usable pattern is divergent generation with human adjudication: have the agent produce
+several materially different candidate vocabularies, have a human choose, and run sensitivity over the
+alternatives regardless. The agent’s value is in not missing a dimension; the decision is not delegable.
+
+5.4 Types are the audit mechanism
+
+The framework’s type-level specification is the right substrate for agentic implementation, for a specific
+reason: it converts methodological discipline into compile errors.
+An agent asked to produce code satisfying those types cannot value an unscreened option set, cannot
+construct weights without a normalization, cannot mix reward units, cannot read individual estimates
+without a passing recovery report, and cannot exclude a state without an explicit irreversibility witness.
+None of that depends on the agent having good judgment; it depends on the compiler.
+This generalizes: the way to delegate safely is to make the discipline mechanically checkable before
+delegating. Where a check exists, agents are excellent. Where none exists, agent output is confident
+and unauditable — the worst combination.
+
+5.5 Role separation
+
+The failure to avoid is one agent generating the ontology, the assumptions, the implementation, and
+the interpretation. The result is internally consistent, plausible, and unmoored from the subject. A
+defensible division:
+
+  Step                                          Who
+  Scope and strata engagement                   Human
+  Candidate ontologies                          Agent proposes ≥3, human selects
+
+
+  Step                                               Who
+  Constraint inventory and Hard/Soft typing          Agent drafts, human ratifies (the typing is a substantive
+                                                     claim)
+  Data location, ETL, harmonization                  Agent, with typed units
+  Instrument drafting                                Agent drafts, methodologist revises, humans field
+  Model code, recovery, model recovery               Agent, gated on recovery passing
+  Sensitivity sweeps over Stipulated and             Agent
+  Assumed
+  Warrant assignment — what may be claimed           Human
+  Manifest maintenance and drift detection           Agent
+
+
+The two human-only rows are the two unfalsifiable classes plus the epistemic readout. That is not a
+coincidence.
+Delegation for questions routed to the collective engine follows the Collective Binding Specification §15,
+which keeps the same principle: unit declarations, binding-mechanism typing, game-family selection
+and claim categories stay with humans.
+Additional rows:
+
+  Step                                                     Who
+  Objective set                                            Agent drafts candidates; human selects. Never
+                                                           agent-decided
+  Adjacent-system inventory and channel                    Agent proposes, divergent; human ratifies
+  classification
+  Materiality screen: accounting, lag and pipeline         Agent, gated on declared primitives
+  checks
+
+
+Coarse-state, combination and regime-typology partitions Agent proposes ≥2 alternatives; human se-
+lects
+
+  Candidate regimes                                                Agent proposes divergently; human
+                                                                   ratifies
+  Sweeps                                                           Agent
+
+
+Band monitoring, validity flags, shared-dependency report Agent
+
+  Fidelity checking of partner outputs                            Agent, mechanical, against ledger
+                                                                  references
+  Partner register and dependency disclosure                      Agent
+  Scrutiny-glyph cell computation                                 Agent, from record fields
+  Adjudicating partner challenges                                 Human panel, as for any reclassification
+  Withdrawal of partner access                                    Human, under published criteria
+  Placement of a new capability in core or rings                  Human
+
+
+6. (D) How many agents does a simulation need?
+
+First, a distinction the question usually conflates: N, agents per run, and R, replications. They do dif-
+ferent jobs. R controls Monte Carlo error on the estimate of the model’s expected behavior, shrinking
+as 1/√R. N controls whether the mechanism can operate at all, and how much intrinsic variability each
+run carries. Adding runs cannot fix an N too small for the mechanism, and adding agents cannot fix a
+noisy estimate of the mean.
+There is no formula. There is a defensible procedure.
+
+6.1 The lower bound comes from the mechanism, not from statistics
+
+Four separate floors, and N must clear all of them:
+Smallest substantively relevant subgroup. If a conclusion concerns a subgroup, that subgroup needs
+enough members that a single agent is not a visible fraction of it. Around 100 per subgroup is a practical
+minimum for smooth subgroup dynamics; tail behavior within a subgroup needs considerably more.
+Interaction structure. If agents interact locally or over a network, N must support the intended topology
+at the intended degree. A network mechanism studied at an N where average degree is a large fraction
+of the population is not the mechanism.
+Parameter heterogeneity. If agents draw parameters from a fitted hierarchical posterior, N must be
+large enough to represent that posterior’s spread including its tails. This floor is routinely underesti-
+mated. Where Σ_w is wide, small N undersamples the extremes — and extreme agents are frequently
+what initiate cascades, so an undersized population can suppress the very dynamics under study.
+Aggregation realism. If the aggregation operator is genuinely non-additive — prices, matching, con-
+gestion — N must be large enough for the aggregate to behave as it does empirically. Matching markets
+are the sharp case: thin-market effects are real, so an undersized marriage-market simulation produces
+artifacts that look like findings.
+
+6.2 N-robustness is mandatory, and it is where the answer comes from
+
+Run the model at N, 2N, 4N, 8N and track the outcome moments you care about — not just the mean,
+but the variance and any qualitative feature such as whether tipping occurs.
+
+• If the moments stabilize, fix N at the smallest value past stabilization and report the sweep.
+• If the qualitative result changes with N, then N is a parameter of your conclusion. That is either
+  a genuine finite-size finding — worth reporting as one — or a bug. It is never something to resolve
+  by picking the N that gave the nicer answer.
+
+This matters especially in models with reinforcing loops. A norm cascade can tip from noise at small
+N and average away at large N, so a tipping result that has not been N-swept is uninterpretable.
+
+6.3 Scaling down
+
+Simulating a scaled sample rather than the true population is usually fine if the aggregation operator
+is scale-invariant — per-capita rates, ratios, shares. It is not fine when the model contains absolute
+thresholds, integer effects (a factory either opens or does not), or network degree that does not scale
+with population. Check scale-invariance explicitly rather than assuming it; the N-sweep will usually
+reveal a violation.
+
+
+6.4 The warrant decides the budget
+
+This is the framework-specific answer, and it is the one that actually settles the tradeoff. Simulation’s
+epistemic role is asymmetric: failure to generate the macro-pattern is strong exclusion knowledge;
+success is weak possibility knowledge. So the target warrant determines the sizing:
+
+  Target claim                                          What it requires
+  Exclusion — “this specification cannot produce the    High R, to establish the failure is not sampling noise,
+  pattern”                                              and a demonstrated N-sweep, to establish it is not a
+                                                        finite-size artifact. This is the expensive case, and it
+                                                        is the one worth paying for
+  Possibility — “this specification can produce the     A single existence run suﬀices — and the claim is
+  pattern”                                              weak regardless, since many specifications produce
+                                                        the same pattern
+
+
+Given a fixed compute budget, that ordering resolves the R-versus-N tradeoff: clear the mechanism
+floors on N, demonstrate N-robustness, then spend everything remaining on R. An exclusion claim
+built on one run at one N is not an exclusion claim.
+
+6.5 Reporting
+
+Report N, R, the N-sweep results, the Monte Carlo standard error on each headline statistic, and the
+scaleinvariance check. A simulation result stated without these is not checkable, and the framework’s
+own rule applies: if a bound on coverage was imposed, say what was dropped.
+
+
+7. Summary
+
+A. Five families of bindings — scope, ontological, structural, parametric, evidential/epistemic — bound
+in that order, because each presupposes the last.
+Theory selection. Locate the candidates before comparing them: which Tinbergen cell each occupies,
+and which posture toward the collective. HBE domains are function-column answers, SDT and McClel-
+land mechanism-column ones, so the apparent three-way contest is a two-way contest plus a category
+difference — and using HBE domains as reward weights converts a functional taxonomy into a mech-
+anistic one, which must be declared. Group-as-agent theories cannot be bound to this framework; they
+are bound in the collective engine and interfaced here. Then choose the coarsest vocabulary that can
+express the contested hypotheses — a design criterion, not a truth criterion. Adjudicability falls sharply
+as you move up the strata: accumulator variants are settled by model comparison, content vocabularies
+barely at all. Where candidates nest, estimate the superset and test the restriction, which converts the
+stipulation into an estimate; the non-nesting residual is the part actually in dispute and it is usually a
+coeﬀicient.
+B. Six provenance classes, each with its own sourcing discipline. Two of them, Stipulated and Assumed,
+are unfalsifiable within the study and therefore must be enumerated and swept. Sourcing order is
+forced: weights sourced before constraints or beliefs are not weights. A binding manifest recording
+provenance is what makes the whole thing auditable.
+C. Yes for Measured and Estimated, where output is mechanically verifiable; instrument drafting but
+not response generation for Elicited; candidate generation but not decision for Stipulated. Simulated
+respondents convert elicitation into assumption while preserving the appearance of data, which is the
+
+
+single most damaging available shortcut. Types are the audit mechanism: make the discipline compile-
+checkable before delegating.
+D. No formula. Clear four mechanism floors — subgroup size, interaction structure, parameterhetero-
+geneity tails, aggregation realism — then run an N-sweep and fix N past stabilization. If the qualitative
+result moves with N, that is a finding or a bug, never a choice. The target warrant sets the budget:
+exclusion claims need high R plus a demonstrated sweep; possibility claims need almost nothing and
+are worth almost nothing.
+The thread running through all four: the framework’s value depends entirely on which bindings are
+auditable. Categorize by provenance, source in the forced order, delegate only what can be checked,
+and size the simulation to the claim you intend to make.
+
+
+

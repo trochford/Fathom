@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/manifest/binding-manifest/v1",
+  "title": "BindingManifest",
+  "description": "Fathom binding manifest (FR-A-1). Every binding must have a provenance class and a named scope.",
+  "type": "object",
+  "required": ["manifestId", "manifestVersion", "question", "questioner", "objectives", "horizon", "targetUnit", "actors", "heldFixed", "interfaceVariables", "assumptionsListVersion", "evidenceCutoff"],
+  "additionalProperties": false,
+  "properties": {
+    "manifestId":              { "type": "string", "minLength": 1 },
+    "manifestVersion":         { "type": "string", "minLength": 1 },
+    "question":                { "type": "string", "minLength": 1 },
+    "questioner":              { "type": "string", "minLength": 1, "description": "Named party (A-1)" },
+    "assumptionsListVersion":  { "type": "string", "minLength": 1 },
+    "evidenceCutoff":          { "type": "string", "format": "date" },
+    "objectives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Objective" }
+    },
+    "horizon":           { "$ref": "#/$defs/Horizon" },
+    "targetUnit":        { "$ref": "#/$defs/TargetUnit" },
+    "actors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ActorEntry" }
+    },
+    "heldFixed": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/HeldFixed" }
+    },
+    "interfaceVariables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/InterfaceVariable" }
+    }
+  },
+  "$defs": {
+    "Provenance": {
+      "type": "string",
+      "enum": ["Stipulated", "Measured", "Elicited", "Estimated", "Assumed", "Imported"],
+      "description": "BS §2 provenance classes"
+    },
+    "Objective": {
+      "type": "object",
+      "required": ["id", "description", "provenance", "party"],
+      "additionalProperties": false,
+      "properties": {
+        "id":          { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "provenance":  { "$ref": "#/$defs/Provenance" },
+        "party":       { "type": "string", "minLength": 1, "description": "Named party; every objective is stipulated" }
+      }
+    },
+    "Horizon": {
+      "type": "object",
+      "required": ["years", "description", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "years":       { "type": "number", "minimum": 0 },
+        "description": { "type": "string" },
+        "provenance":  { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "TargetUnit": {
+      "type": "object",
+      "required": ["primaryDefinition", "alternativeDefinitions", "provenance", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "primaryDefinition":      { "type": "string", "minLength": 1 },
+        "alternativeDefinitions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "A-2: alternative definitions must be listed"
+        },
+        "provenance": { "$ref": "#/$defs/Provenance" },
+        "scope":      { "type": "string", "minLength": 1, "description": "ADR-0007: every binding names scope" }
+      }
+    },
+    "ActorEntry": {
+      "type": "object",
+      "required": ["actorId", "unit", "role", "scope", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "actorId":    { "type": "string", "minLength": 1 },
+        "unit":       { "type": "string", "minLength": 1, "description": "CBS §12.1 unit declaration" },
+        "role":       { "type": "string", "minLength": 1 },
+        "scope":      { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "HeldFixed": {
+      "type": "object",
+      "required": ["systemId", "description", "provenance", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "systemId":    { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "provenance":  { "$ref": "#/$defs/Provenance" },
+        "scope":       { "type": "string", "minLength": 1 }
+      }
+    },
+    "InterfaceVariable": {
+      "type": "object",
+      "required": ["variableId", "description", "owner", "provenance", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "variableId":  { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "owner":       { "type": "string", "minLength": 1, "description": "CBS §12.1 owning engine" },
+        "provenance":  { "$ref": "#/$defs/Provenance" },
+        "scope":       { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

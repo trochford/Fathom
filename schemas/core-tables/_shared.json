@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/shared/v1",
+  "title": "Shared definitions for core table schemas",
+  "$defs": {
+    "synthetic_row": {
+      "type": "object",
+      "required": ["source_record_id", "synthetic_flag"],
+      "properties": {
+        "source_record_id": { "type": "string", "minLength": 1 },
+        "synthetic_flag":   { "type": "boolean" }
+      }
+    },
+    "setting_type": {
+      "type": "string",
+      "enum": ["center", "group_home", "family_home", "exempt_center", "exempt_home", "in_child_home"]
+    },
+    "regulatory_status": {
+      "type": "string",
+      "enum": ["licensed", "exempt_registered", "unregulated"]
+    },
+    "age_band": {
+      "type": "string",
+      "enum": ["infant", "toddler", "preschool", "school_age"]
+    },
+    "role": {
+      "type": "string",
+      "enum": ["director", "lead_teacher", "assistant_teacher", "aide", "family_provider", "substitute"]
+    },
+    "sector": {
+      "type": "string",
+      "enum": ["child_care", "elder_care", "disability_care", "public_prek", "k12", "other", "none_in_state"]
+    },
+    "provenance_class": {
+      "type": "string",
+      "enum": ["stipulated", "measured", "measured_as_rule", "elicited", "estimated", "assumed", "imported"]
+    },
+    "surrogate_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 16,
+      "description": "16-character pseudonymous hash key; no direct identifiers"
+    },
+    "decimal": {
+      "type": "number",
+      "description": "decimal(10,2) — nominal US dollars or dimensioned numeric"
+    },
+    "year_quarter": {
+      "type": "string",
+      "pattern": "^\\d{4}-Q[1-4]$",
+      "description": "YYYY-Qn format"
+    }
+  }
+}

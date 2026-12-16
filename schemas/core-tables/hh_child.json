@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/hh_child/v1",
+  "title": "hh_child",
+  "description": "Child in responding household — all columns elicited. PK: (hh_key, child_seq).",
+  "type": "object",
+  "required": ["hh_key", "child_seq", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "hh_key":             { "type": "string", "minLength": 16, "maxLength": 16 },
+    "child_seq":          { "type": "integer", "minimum": 1 },
+    "age_months":         { "type": ["integer", "null"], "minimum": 0 },
+    "age_band":           { "type": ["string", "null"], "enum": ["infant", "toddler", "preschool", "school_age", null] },
+    "current_care":       { "type": ["string", "null"], "enum": ["parent", "relative_unpaid", "relative_paid", "home_nonrelative", "center", "public_prek", "head_start", "none", null] },
+    "current_care_hours": { "type": ["integer", "null"], "minimum": 0 },
+    "subsidized":         { "type": ["boolean", "null"] },
+    "preferred_care":     { "type": ["string", "null"], "enum": ["parent", "relative_unpaid", "relative_paid", "home_nonrelative", "center", "public_prek", "head_start", "none", null] },
+    "would_use_free_center": { "type": ["string", "null"], "enum": ["yes", "no", "dont_know", null] },
+    "care_ended_12m":     { "type": ["boolean", "null"] },
+    "care_end_reason":    { "type": ["string", "null"], "enum": ["hours", "cost", "location", "quality_trust", "provider_closed", "other", null] },
+    "offer_refused_12m":  { "type": ["boolean", "null"] },
+    "refusal_reason":     { "type": ["string", "null"], "enum": ["hours", "cost", "location", "quality_trust", "provider_closed", "other", null] },
+    "source_record_id":   { "type": "string", "minLength": 1 },
+    "synthetic_flag":     { "type": "boolean" }
+  }
+}

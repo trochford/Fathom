@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/column_register/v1",
+  "title": "column_register",
+  "description": "Core column × schema version — provenance class and definition per column. PK: (table_name, column_name, core_schema_version).",
+  "type": "object",
+  "required": ["table_name", "column_name", "core_schema_version", "type", "provenance_class"],
+  "additionalProperties": false,
+  "properties": {
+    "table_name":          { "type": "string", "minLength": 1 },
+    "column_name":         { "type": "string", "minLength": 1 },
+    "core_schema_version": { "type": "string", "minLength": 1 },
+    "type":                { "type": "string", "minLength": 1 },
+    "unit":                { "type": ["string", "null"] },
+    "code_list":           { "type": ["string", "null"] },
+    "provenance_class":    { "type": "string", "enum": ["stipulated", "measured", "measured_as_rule", "elicited", "estimated", "assumed", "imported"] },
+    "definition_id":       { "type": ["string", "null"] },
+    "src_fields":          { "type": "array", "items": { "type": "string" } }
+  }
+}

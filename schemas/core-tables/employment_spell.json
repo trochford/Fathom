@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/employment_spell/v1",
+  "title": "employment_spell",
+  "description": "One row per job held at a licensed provider. PK: spell_key.",
+  "type": "object",
+  "required": ["spell_key", "person_key", "provider_key", "role", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "spell_key":          { "type": "string", "minLength": 16, "maxLength": 16 },
+    "person_key":         { "type": "string", "minLength": 16, "maxLength": 16 },
+    "provider_key":       { "type": "string", "minLength": 16, "maxLength": 16 },
+    "role":               { "type": "string", "enum": ["director", "lead_teacher", "assistant_teacher", "aide", "family_provider", "substitute"] },
+    "age_band_primary":   { "type": ["string", "null"], "enum": ["infant", "toddler", "preschool", "school_age", null] },
+    "start_date":         { "type": ["string", "null"], "format": "date" },
+    "end_date":           { "type": ["string", "null"], "format": "date" },
+    "separation_reason":  { "type": ["string", "null"], "enum": ["voluntary", "involuntary", "program_closed", "unknown", null] },
+    "hourly_wage":        { "type": ["number", "null"], "minimum": 0 },
+    "wage_converted":     { "type": "boolean", "description": "true if annual pay was divided by weekly hours × 52" },
+    "weekly_hours":       { "type": ["integer", "null"], "minimum": 0 },
+    "health_benefit":     { "type": ["boolean", "null"] },
+    "last_verified_date": { "type": ["string", "null"], "format": "date" },
+    "source_record_id":   { "type": "string", "minLength": 1 },
+    "synthetic_flag":     { "type": "boolean" }
+  }
+}

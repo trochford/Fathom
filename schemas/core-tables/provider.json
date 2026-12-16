@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/provider/v1",
+  "title": "provider",
+  "description": "One row per provider, after ownership-change duplicates are merged. PK: provider_key.",
+  "type": "object",
+  "required": ["provider_key", "setting_type", "regulatory_status", "region_key", "county_fips", "accepts_subsidy", "nonstandard_hours", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "provider_key":      { "type": "string", "minLength": 16, "maxLength": 16 },
+    "setting_type":      { "type": "string", "enum": ["center", "group_home", "family_home", "exempt_center", "exempt_home", "in_child_home"] },
+    "regulatory_status": { "type": "string", "enum": ["licensed", "exempt_registered", "unregulated"] },
+    "region_key":        { "type": "string", "minLength": 1 },
+    "county_fips":       { "type": "string", "pattern": "^\\d{5}$" },
+    "accepts_subsidy":   { "type": "boolean" },
+    "nonstandard_hours": { "type": "boolean", "description": "Evening or weekend care offered" },
+    "quality_level":     { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+    "src_fac_type_cd":   { "type": ["string", "null"], "description": "State code, kept for alternative definitions" },
+    "source_record_id":  { "type": "string", "minLength": 1 },
+    "synthetic_flag":    { "type": "boolean" }
+  }
+}

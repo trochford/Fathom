@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Scan core/ for Scala constructs banned by core/CLAUDE.md and ADR-0001.
+# Run after every edit to core/: tools/banlist
+# CI: invoked by core.yml workflow; non-zero exit blocks merge.
+set -euo pipefail
+
+CORE_DIR="$(cd "$(dirname "$0")/.." && pwd)/core"
+
+if [ ! -d "$CORE_DIR" ]; then
+  echo "banlist: core/ not found at $CORE_DIR" >&2
+  exit 1
+fi
+
+FAIL=0
+
+check() {
+  local pattern="$1"
+  local desc="$2"
+  # grep -P requires Perl-compatible regex; exclude comment-only lines
+  local hits
+  hits=$(grep -rn --include="*.scala" -P "$pattern" "$CORE_DIR" 2>/dev/null \
+    | grep -vP '^\s*//') || true
+  if [ -n "$hits" ]; then
+    echo "FAIL: Banned construct — $desc"
+    echo "$hits"
+    FAIL=1
+  fi
+}
+
+check 'extends\s+AnyVal'          'extends AnyVal (use opaque type instead)'
+check '\bimplicit\b'               'implicit (use given/using)'
+check 'package\s+object'          'package object (use top-level definitions)'
+check '\bshapeless\b'             'shapeless'
+check '_2\.13'                    'Scala 2.13 artifact (_2.13 suffix)'
+check 'scala\.reflect'            'scala.reflect'
+check '\binline\b.*\bmacro\b'     'inline macro'
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "" >&2
+  echo "banlist: FAILED — fix the above before committing." >&2
+  exit 1
+fi
+
+echo "banlist: OK"

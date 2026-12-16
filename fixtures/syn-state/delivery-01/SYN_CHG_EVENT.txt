@@ -1,0 +1,6 @@
+EVENT_ID|EVENT_TYPE_CD|ANNOUNCE_DT|EFF_DT|RULE_ID|NEW_VERSION_NBR|SUMMARY|SRC_CITATION|SYN_FLAG
+EV00000001|RAMD|11012019|01012020|R000001|2|Credential eligibility for child care positions amended to add ITC as qualifying credential for lead teacher role|SYN Admin Code §44-10-110 (2019 amendment)|Y
+EV00000002|RATE|06012023|07012023|R000007|1|FY2024 subsidy rate schedule adopted; average rate increase 4.2 percent|SYN CCDF State Plan Amendment 2023-01|Y
+EV00000003|WPAR|03012024|07012024|||Wage parity supplement for licensed child care workers proposed by the Governor; pending legislative approval|SYN HB 2024-442|Y
+EV00000004|FEDR|08012023|10012023|||Federal CCDBG reauthorization expands income eligibility ceiling to 85 percent SMI; state rule update pending|P.L. 118-50|Y
+EV00000005|PROG|01012024|09012024|||New apprenticeship pathway for child care workers launched under SYN Dept of Labor agreement with CCLA|SYN DOL MOU 2024-01|Y

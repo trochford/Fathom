@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/core-tables/capacity_licensed/v1",
+  "title": "capacity_licensed",
+  "description": "One row per provider, age band and validity period. PK: (provider_key, age_band, valid_from).",
+  "type": "object",
+  "required": ["provider_key", "age_band", "valid_from", "licensed_slots", "src_age_grp_cd", "source_record_id", "synthetic_flag"],
+  "additionalProperties": false,
+  "properties": {
+    "provider_key":    { "type": "string", "minLength": 16, "maxLength": 16 },
+    "age_band":        { "type": "string", "enum": ["infant", "toddler", "preschool", "school_age"] },
+    "valid_from":      { "type": "string", "format": "date" },
+    "valid_to":        { "type": ["string", "null"], "format": "date" },
+    "licensed_slots":  { "type": "number", "minimum": 0, "description": "decimal; apportioned slots may be fractional" },
+    "src_age_grp_cd":  { "type": "string", "description": "State age-group code the slots came from" },
+    "apportion_rule":  { "type": ["string", "null"], "description": "definition_choice applied; null if one-to-one" },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "synthetic_flag":  { "type": "boolean" }
+  }
+}

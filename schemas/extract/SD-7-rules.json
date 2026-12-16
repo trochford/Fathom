@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fathom.internal/schemas/extract/SD-7-rules/v1",
+  "title": "SD-7 Rules and instruments",
+  "description": "Four files: SYN_RULE_DOC, SYN_RULE_RATIO, SYN_RULE_RATE, SYN_RULE_ELIG. All rows SYN_FLAG=Y.",
+  "$defs": {
+    "SYN_RULE_DOC": {
+      "type": "object",
+      "required": ["RULE_ID", "VERSION_NBR", "RULE_TYPE_CD", "EFF_DT", "SYN_FLAG"],
+      "properties": {
+        "RULE_ID":        { "type": "string" },
+        "VERSION_NBR":    { "type": "string" },
+        "CITATION":       { "type": "string", "maxLength": 40 },
+        "RULE_TYPE_CD":   { "type": "string", "enum": ["RATO", "RATE", "ELIG", "CRED", "WSUP"] },
+        "ISSUING_BODY_CD": { "type": "string", "maxLength": 4 },
+        "EFF_DT":         { "type": "string" },
+        "END_DT":         { "type": "string" },
+        "TEXT_FILE":      { "type": "string", "maxLength": 80 },
+        "SYN_FLAG":       { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_RULE_RATIO": {
+      "type": "object",
+      "required": ["RULE_ID", "VERSION_NBR", "FAC_TYPE_CD", "AGE_GRP_CD", "STAFF_CNT", "CHILD_CNT", "SYN_FLAG"],
+      "properties": {
+        "RULE_ID":     { "type": "string" },
+        "VERSION_NBR": { "type": "string" },
+        "FAC_TYPE_CD": { "type": "string" },
+        "AGE_GRP_CD":  { "type": "string" },
+        "STAFF_CNT":   { "type": "string" },
+        "CHILD_CNT":   { "type": "string" },
+        "MAX_GROUP":   { "type": "string" },
+        "SYN_FLAG":    { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_RULE_RATE": {
+      "type": "object",
+      "required": ["RULE_ID", "VERSION_NBR", "FAC_TYPE_CD", "AGE_GRP_CD", "SVC_REGION_CD", "RATE_AMT", "SYN_FLAG"],
+      "properties": {
+        "RULE_ID":       { "type": "string" },
+        "VERSION_NBR":   { "type": "string" },
+        "FAC_TYPE_CD":   { "type": "string" },
+        "AGE_GRP_CD":    { "type": "string" },
+        "SVC_REGION_CD": { "type": "string" },
+        "QRIS_LVL":      { "type": "string" },
+        "RATE_UNIT_CD":  { "type": "string", "enum": ["WK", "DAY", "HR"] },
+        "RATE_AMT":      { "type": "string" },
+        "SYN_FLAG":      { "type": "string", "const": "Y" }
+      }
+    },
+    "SYN_RULE_ELIG": {
+      "type": "object",
+      "required": ["RULE_ID", "VERSION_NBR", "FAM_SIZE", "INCOME_LIMIT_MO", "SYN_FLAG"],
+      "properties": {
+        "RULE_ID":         { "type": "string" },
+        "VERSION_NBR":     { "type": "string" },
+        "FAM_SIZE":        { "type": "string" },
+        "INCOME_LIMIT_MO": { "type": "string" },
+        "PCT_SMI":         { "type": "string" },
+        "SYN_FLAG":        { "type": "string", "const": "Y" }
+      }
+    }
+  }
+}
