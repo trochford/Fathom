@@ -1,0 +1,133 @@
+# Crosswalk: Minnesota DHS layout v1
+# State layout: mn-dhs (Minnesota Department of Human Services)
+# Crosswalk version: mn-dhs-v1
+#
+# Minnesota-specific conventions (MN Rules Chapter 9502; MN Statutes Chapter 119B):
+#   QRIS: Parent Aware, 1–4 stars (not 1–5)
+#   Age groups: state codes INF/TOD/PRE/SCH as in generic layout
+#     but infant band spans 6 weeks–16 months (not 0–17 months) — see choice-1
+#   Facility types: MN licensing uses the same CCC/FCH/GCH/EXC/EXH code set
+#   Service regions: M (Metro), NE, SE, SW, NW, C, E (Central/East)
+#   Subsidy program: CCAP; payments via PRV_ID matching license or exempt status
+#
+# Field names are identical to the generic-composite layout; this crosswalk
+# records the Minnesota-specific code maps and definition choices that differ.
+
+state_layout: mn-dhs
+crosswalk_version: mn-dhs-v1
+supported_layout_versions:
+  - "1.0"
+
+tables:
+
+  - src_table: SYN_LIC_PROVIDER
+    dst_table: provider
+    fields:
+      - src: LIC_NBR
+        dst: provider_key
+        transform: identity
+      - src: FAC_TYPE_CD
+        dst: setting_type
+        transform: code_lookup
+        # MN 9502.0335 (center), 9502.0375 (family child care), 9502.0355 (group family)
+        code_map:
+          CCC: center
+          GCH: group_home
+          FCH: family_home
+          EXC: exempt_center
+          EXH: exempt_home
+      - src: LIC_STATUS_CD
+        dst: status
+        transform: code_lookup
+        code_map:
+          A: active
+          P: provisional
+          S: suspended
+          C: closed
+          R: revoked
+      - src: CCDF_ACCEPT_IND
+        dst: accepts_subsidy
+        transform: identity
+      - src: EVE_WKND_IND
+        dst: nonstandard_hours
+        transform: identity
+      - src: QRIS_LVL
+        dst: quality_level
+        transform: numeric
+        # Parent Aware uses 1–4 stars; a value of 0 means not rated.
+        # Values 1–4 map directly; 5 is not valid for MN — quality checker flags it.
+      - src: FAC_TYPE_CD
+        dst: src_fac_type_cd
+        transform: identity
+
+  - src_table: SYN_LIC_CAPACITY
+    dst_table: capacity_licensed
+    fields:
+      - src: AGE_GRP_CD
+        dst: age_band
+        transform: code_lookup
+        definition_choice_id: choice-1
+        # MN infant band: 6 weeks to 16 months (state code INF)
+        # Core infant band: 0–11 months → apportioned; see choice-1
+        code_map:
+          INF: infant
+          TOD: toddler
+          PRE: preschool
+          SCH: school_age
+      - src: AGE_GRP_CD
+        dst: src_age_grp_cd
+        transform: identity
+      - src: LIC_CAP_NBR
+        dst: licensed_slots
+        transform: numeric
+      - src: CAP_EFF_DT
+        dst: valid_from
+        transform: date_reformat
+
+  - src_table: SYN_WFR_EMPLOYMENT
+    dst_table: employment_spell
+    fields:
+      - src: POSITION_CD
+        dst: role
+        transform: code_lookup
+        code_map:
+          DIR: director
+          LT: lead_teacher
+          AT: assistant_teacher
+          AIDE: aide
+          FCCP: family_provider
+          SUB: substitute
+      - src: PRIM_AGE_GRP_CD
+        dst: age_band_primary
+        transform: code_lookup
+        code_map:
+          INF: infant
+          TOD: toddler
+          PRE: preschool
+          SCH: school_age
+          "": null
+      - src: HIRE_DT
+        dst: start_date
+        transform: date_reformat
+      - src: SEP_DT
+        dst: end_date
+        transform: date_reformat
+      - src: SEP_RSN_CD
+        dst: separation_reason
+        transform: code_lookup
+        code_map:
+          VOL: voluntary
+          INV: involuntary
+          CLS: program_closed
+          UNK: unknown
+          "": null
+      - src: HRLY_WAGE
+        dst: hourly_wage
+        transform: numeric
+        definition_choice_id: choice-7
+      - src: WKLY_HRS
+        dst: weekly_hours
+        transform: numeric
+      - src: LAST_VERIFIED_DT
+        dst: last_verified_date
+        transform: date_reformat

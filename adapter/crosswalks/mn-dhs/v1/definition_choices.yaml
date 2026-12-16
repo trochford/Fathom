@@ -1,0 +1,141 @@
+# Definition choices for the Minnesota DHS layout (mn-dhs-v1)
+# State: Minnesota | Agency: MN Department of Human Services
+# Crosswalk: mn-dhs-v1 | Based on: data-schemas-v1.md §"Definition choices"
+#
+# Minnesota-specific notes are prefixed [MN].
+# Each choice must be ratified by a named data analyst before a run.
+
+choices:
+
+  - choice_id: choice-1
+    description: >
+      [MN] MN Rules 9502 defines the infant age group as 6 weeks through 16 months
+      (state code INF). The core infant band ends at 11 months. Slots licensed in
+      MN's infant group span two core age bands and must be apportioned.
+    adopted_option: >
+      Apportion licensed slots across infant (0–11 months) and toddler (12–35 months)
+      using the age mix of enrolled CCAP children in the reference period.
+    alternatives:
+      - Count MN's entire infant band as core infant, raising the staff floor
+        (more conservative; overstates N_min).
+      - Count MN's entire infant band as core toddler (not supported — rejects the
+        tighter infant ratio, undercounts N_min).
+    provenance_class: stipulated
+    affects:
+      - capacity_licensed.licensed_slots
+      - capacity_licensed.age_band
+      - capacity_licensed.apportion_rule
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-2
+    description: >
+      [MN] MN licenses "license-exempt" family child care separately; it appears in
+      CCAP subsidy records but not in the licensing register. Whether to give it its
+      own setting type or fold it into family home care.
+    adopted_option: >
+      Exempt home care gets its own setting type `exempt_home`.
+    alternatives:
+      - Count exempt home care as family home care (setting_type=family_home).
+    provenance_class: stipulated
+    affects:
+      - provider.setting_type
+      - subsidy_child_month.setting_type
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-3
+    description: >
+      NAICS 624120 covers both elder care and disability services. MN DHS program
+      flags (Elderly Waiver vs. CADI/DD/BI waiver) allow splitting where present.
+    adopted_option: >
+      Split by MN DHS program flags where present; count as elder_care otherwise.
+    alternatives:
+      - Count all NAICS 624120 as disability_care.
+    provenance_class: stipulated
+    affects:
+      - person_quarter_earnings.sector
+      - sector_labor_quarter.sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-4
+    description: >
+      [MN] Public pre-K and K-12 share NAICS 611110 in UI wage records. MN has
+      both a school-year Pre-K program (MN Statutes 124D.165) and Head Start, but
+      UI records do not distinguish them from K-12 jobs.
+    adopted_option: >
+      Count all NAICS 611110 as k12 and record a measurement_gap for public_prek.
+      This understates leavers to public_prek; the gap is documented in K-6 trigger.
+    alternatives:
+      - Use CRED_ELIGIBILITY to assign NAICS 611110 jobs held by PKCERT holders
+        to public_prek sector.
+    provenance_class: stipulated
+    affects:
+      - person_quarter_earnings.sector
+      - worker_transition.next_sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-5
+    description: >
+      Window to find a leaver's next employer sector in MN UI wage records.
+    adopted_option: 2 quarters
+    alternatives:
+      - 1 quarter (misses delayed re-entry)
+      - 4 quarters (includes long spells out; inflates sector-switching counts)
+    provenance_class: stipulated
+    affects:
+      - worker_transition.window_quarters
+      - worker_transition.next_sector
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-6
+    description: >
+      [MN] When a CCAP arrangement is considered to have ended: MN CCAP allows up to
+      a one-month gap in payment for administrative reasons before closing a case.
+    adopted_option: After 1 month with no payment
+    alternatives:
+      - After 2 months with no payment (more permissive; MN DHS practice allows this
+        in some hardship cases)
+    provenance_class: stipulated
+    affects:
+      - subsidy_arrangement.end_month
+      - subsidy_arrangement.gap_months_allowed
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-7
+    description: >
+      Wage entries in HRLY_WAGE far above a plausible hourly rate were entered as
+      annual pay by mistake (planted fault; MN CCWR records have this pattern).
+    adopted_option: >
+      Divide by usual weekly hours × 52 and set wage_converted=true.
+    alternatives:
+      - Exclude the row and record a quality_issue (loses the wage observation).
+    provenance_class: stipulated
+    affects:
+      - employment_spell.hourly_wage
+      - employment_spell.wage_converted
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
+
+  - choice_id: choice-8
+    description: >
+      [MN] How to compute staffed capacity under MN licensing: 9502 requires a
+      room to be closed if the required ratio cannot be met; the monitoring record
+      captures this via RMS_CLOSED_CNT / RMS_CLOSED_RSN_CD.
+    adopted_option: >
+      Licensed slots minus slots in classrooms closed for staffing reasons
+      (RMS_CLOSED_RSN_CD = STF).
+    alternatives:
+      - Provider-reported operating capacity (OPER_CAP_RPT).
+      - Staff on site at most recent visit × MN 9502 staff-child ratio.
+    provenance_class: stipulated
+    affects:
+      - capacity_licensed.licensed_slots
+      - capacity_observed.operating_capacity_reported
+      - capacity_observed.rooms_closed_reason
+    ratified_by: <UNRATIFIED>
+    ratified_date: null
