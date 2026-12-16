@@ -33,6 +33,10 @@ enum EntryType:
   case CorrectionOf(correctedEntryId: LedgerEntryId)  // corrections are new entries
 
 sealed trait LedgerPayload
+final case class ClaimPayload(record: ClaimRecord)              extends LedgerPayload
+final case class EventPayload(event: ChangeEvent)               extends LedgerPayload
+final case class FramingPayload(party: String, framingId: String) extends LedgerPayload
+case object EmptyPayload                                        extends LedgerPayload
 
 // ─── Dependency graph ─────────────────────────────────────────────────────────
 // FR-G-1: every claim traces to its measurements, rules, assumptions, accounts.
