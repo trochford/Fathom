@@ -1,0 +1,119 @@
+# Research opportunities — Minnesota DHS demonstrator
+# Research Menu (FR-H, S9); requirement H-1
+#
+# Three costed study designs, ranked by which verdicts they could move.
+# S9 requires: ≥2 costed designs, awareness and fit studies distinguished,
+# ≥1 measurement gap listed.
+#
+# Ratified by Tim Rochford 2026-12-16.
+
+register_version: "1.0"
+state_layout: mn-dhs
+scenario: S9
+ratified_by: Tim Rochford
+ratified_date: "2026-12-16"
+
+opportunities:
+
+  - id: RO-1
+    rank: 1
+    label: take_up_vs_compensation
+    kind: quasi_experiment
+    awareness_or_fit: awareness
+    dispute_resolved: D-1
+    question: >
+      Does a wage supplement that closes the gap between child care worker pay
+      and comparable healthcare aide pay increase staffed capacity more than an
+      equivalent investment in eligibility simplification and outreach?
+    discriminating_design: >
+      Matched quasi-experiment comparing CCAP take-up and staffed capacity in
+      MN counties with wage-supplement program uptake (EV00000003 counties)
+      versus counties with simplified eligibility rules (processing time below
+      the ST-2 threshold of 30 days). Data: administrative records
+      (SYN_SUB_FAMILY_MONTH, SYN_WFR_EMPLOYMENT) and household surveys
+      (SYN_HH_SURVEY). Matching variables: county size, provider density,
+      baseline take-up rate, baseline wage gap (ST-1). Outcomes: change in
+      staffed-capacity ratio and take-up rate at 12 and 18 months.
+    indicative_cost_low_usd: 1_200_000
+    indicative_cost_high_usd: 1_800_000
+    duration_months: 18
+    verdicts_could_move:
+      - scenario: S11
+        from: DependsOn
+        to: HoldsUp
+        condition: >
+          If the compensation account is confirmed: plan 2 (wage supplement)
+          HoldsUp under MN Provider Association objectives (obj-pa-1, obj-pa-2).
+      - scenario: S11
+        from: DependsOn
+        to: HoldsUp
+        condition: >
+          If the take-up account is confirmed: plan 3 (eligibility simplification)
+          HoldsUp under MN DHS objectives (obj-dhs-1, obj-dhs-2).
+    protected_share_eligible: false
+
+  - id: RO-2
+    rank: 2
+    label: fit_and_durability
+    kind: linked_admin_survey
+    awareness_or_fit: fit
+    dispute_resolved: D-2
+    question: >
+      Does schedule mismatch between families' work hours and provider operating
+      hours independently predict arrangement churn, beyond the effect of
+      affordability and administrative barriers?
+    discriminating_design: >
+      Arrangement durability study linking SYN_HH_SURVEY schedule variables
+      (P1_SCHED_CD, P2_SCHED_CD) to SYN_SUB_CHILD_MONTH duration records
+      (AUTH_START_DT, AUTH_END_DT), with a follow-up survey wave capturing
+      schedule-fit satisfaction and care-end reason. Analysis: survival model
+      on arrangement duration with schedule-fit indicator (ST-3) and
+      affordability controls. This is the two-world discrimination target
+      (DR-9): aggregate records alone cannot distinguish fit from take-up
+      as the primary driver.
+    indicative_cost_low_usd: 600_000
+    indicative_cost_high_usd: 900_000
+    duration_months: 12
+    verdicts_could_move:
+      - scenario: S11
+        from: CannotTellYet
+        to: DependsOn
+        condition: >
+          If fit confirmed as independent driver: CannotTellYet →
+          DependsOn(schedule_fit) for plan 4 under MN Families United
+          objectives (obj-fmu-1, obj-fmu-2).
+    protected_share_eligible: false
+
+  - id: RO-3
+    rank: 3
+    label: cultural_linguistic_match_gap
+    kind: survey_module
+    awareness_or_fit: fit
+    dispute_resolved: null
+    measurement_gap_filled: cultural_linguistic_match
+    question: >
+      Does cultural and linguistic match between families and providers
+      independently predict arrangement stability, beyond schedule fit
+      and affordability?
+    discriminating_design: >
+      Standalone module added to the next SD-4 household survey wave.
+      New fields: preferred language of care, cultural match importance
+      rating (5-point), whether current provider matches language preference.
+      Analysis: OLS on arrangement stability (AUTH duration ≥ 6 months per
+      ST-3) with cultural-match indicator alongside schedule-fit and
+      affordability controls. Fills the measurement gap identified in
+      MN Families United framing (framing-register.yaml: cultural_linguistic_match
+      → measurement_gap).
+    indicative_cost_low_usd: 180_000
+    indicative_cost_high_usd: 280_000
+    duration_months: 9
+    verdicts_could_move:
+      - scenario: S11
+        from: null
+        to: null
+        condition: >
+          Effect size unknown until study completes. If confirmed as
+          independent driver, could move equity measurement under
+          obj-fmu-1 and obj-fmu-2 in NE and C regions. No plan verdict
+          changes without first closing this gap.
+    protected_share_eligible: false

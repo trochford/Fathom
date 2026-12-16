@@ -374,8 +374,8 @@ disputes:
       Matched quasi-experiment comparing MN CCAP take-up in counties with
       wage-supplement program uptake versus counties with simplified eligibility
       rules, drawing on administrative records and HH surveys.
-      Estimated duration: 18 months. Indicative cost: $1.2M–$1.8M
-      (study costs open decision — not yet ratified).
+      Duration: 18 months. Indicative cost: $1.2M–$1.8M.
+      Full design: research-opportunities.yaml RO-1.
     current_state: live
     research_opportunity: RO-1
 
@@ -391,8 +391,8 @@ disputes:
       Arrangement durability study linking SYN_HH_SURVEY schedule variables
       to SYN_SUB_CHILD_MONTH duration records, requiring a follow-up survey
       wave that captures schedule-type and outcome variables jointly.
-      Estimated duration: 12 months. Indicative cost: $600K–$900K
-      (study costs open decision — not yet ratified).
+      Duration: 12 months. Indicative cost: $600K–$900K.
+      Full design: research-opportunities.yaml RO-2.
     current_state: live
     research_opportunity: RO-2
 
