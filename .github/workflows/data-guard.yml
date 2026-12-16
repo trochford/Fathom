@@ -1,0 +1,72 @@
+name: data-guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gitleaks:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  ssn-canary:
+    name: SSN canary check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for real-area SSNs
+        run: |
+          # Synthetic SSNs use area codes 900-999 (never issued by SSA).
+          # Any file containing an SSN with area code 000-899 is a canary — fail.
+          hits=$(find . -not -path './.git/*' -type f \
+            \( -name "*.py" -o -name "*.scala" -o -name "*.ts" \
+               -o -name "*.json" -o -name "*.yaml" -o -name "*.yml" \
+               -o -name "*.txt" -o -name "*.csv" \) \
+            -print0 \
+            | xargs -0 grep -lP '\b[0-8][0-9]{2}-[0-9]{2}-[0-9]{4}\b' 2>/dev/null) || true
+          if [ -n "$hits" ]; then
+            echo "data-guard: real-area SSN pattern found in:" >&2
+            echo "$hits" >&2
+            exit 1
+          fi
+          echo "data-guard: SSN canary OK"
+
+  file-size:
+    name: File size limit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject files larger than 1 MB
+        run: |
+          large=$(find . -not -path './.git/*' -type f -size +1M 2>/dev/null) || true
+          if [ -n "$large" ]; then
+            echo "data-guard: files larger than 1 MB found:" >&2
+            echo "$large" >&2
+            exit 1
+          fi
+          echo "data-guard: file size OK"
+
+  file-types:
+    name: Forbidden data files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject .csv/.parquet/.db outside fixtures/
+        run: |
+          bad=$(find . -not -path './.git/*' -not -path './fixtures/*' \
+            -type f \( -name "*.csv" -o -name "*.parquet" -o -name "*.db" \) \
+            2>/dev/null) || true
+          if [ -n "$bad" ]; then
+            echo "data-guard: data files outside fixtures/:" >&2
+            echo "$bad" >&2
+            exit 1
+          fi
+          echo "data-guard: file types OK"

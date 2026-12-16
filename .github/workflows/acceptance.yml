@@ -1,0 +1,33 @@
+name: acceptance
+
+# This workflow runs the S1–S12 acceptance suite.
+# It is intentionally NOT triggered in this repository.
+# The full acceptance run executes in fathom-sealed (the sealed delivery
+# environment that holds planted weights and faults — DR-10, DR-12).
+# A stub is kept here so the workflow name appears in the CODEOWNERS
+# review list; the actual run is triggered from fathom-sealed after each
+# release tag is pushed.
+#
+# To run acceptance tests locally against the practice fixture:
+#   cd adapter && uv run pytest tests/test_fixture_delivery.py -v
+#   cd core && sbt test
+#   cd views && pnpm test
+
+on:
+  workflow_dispatch:
+    inputs:
+      delivery_tag:
+        description: 'Delivery tag from fathom-sealed (e.g. v1.0.0-sealed)'
+        required: true
+        type: string
+
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Not run here
+        run: |
+          echo "acceptance: full S1–S12 suite runs in fathom-sealed only"
+          echo "delivery_tag=${{ inputs.delivery_tag }}"
+          echo "Trigger from fathom-sealed after a release tag is confirmed."
+          exit 0

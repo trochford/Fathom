@@ -1,0 +1,14 @@
+name: traceability
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Must requirement coverage
+        run: bash tools/traceability

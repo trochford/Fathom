@@ -1,0 +1,8 @@
+# CODEOWNERS — governed paths require architect approval before merging.
+# See docs/adr/ for the decision record on each governed path.
+
+core/types/           @trochford
+core/types-negative/  @trochford
+schemas/              @trochford
+.github/              @trochford
+deploy/               @trochford

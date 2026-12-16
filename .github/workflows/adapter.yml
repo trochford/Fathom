@@ -1,0 +1,34 @@
+name: adapter
+
+on:
+  pull_request:
+    paths:
+      - 'adapter/**'
+      - 'fixtures/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: 'adapter/uv.lock'
+
+      - name: Install dependencies
+        working-directory: adapter
+        run: uv sync
+
+      - name: Lint (ruff)
+        working-directory: adapter
+        run: uv run ruff check
+
+      - name: Type check (pyright)
+        working-directory: adapter
+        run: uv run pyright
+
+      - name: Test
+        working-directory: adapter
+        run: uv run pytest

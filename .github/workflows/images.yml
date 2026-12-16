@@ -1,0 +1,91 @@
+name: images
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Dockerfiles exist (Phase 9)
+        run: |
+          missing=""
+          for f in deploy/images/fathom-core.Dockerfile \
+                   deploy/images/fathom-adapter.Dockerfile \
+                   deploy/images/fathom-views.Dockerfile; do
+            [ -f "$f" ] || missing="$missing $f"
+          done
+          if [ -n "$missing" ]; then
+            echo "images: Dockerfiles not yet created (complete Phase 9):$missing" >&2
+            exit 1
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Set image tag
+        id: tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build fathom-core
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/images/fathom-core.Dockerfile
+          push: false
+          tags: fathom-core:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha,scope=fathom-core
+          cache-to: type=gha,mode=max,scope=fathom-core
+
+      - name: Build fathom-adapter
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/images/fathom-adapter.Dockerfile
+          push: false
+          tags: fathom-adapter:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha,scope=fathom-adapter
+          cache-to: type=gha,mode=max,scope=fathom-adapter
+
+      - name: Build fathom-views
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/images/fathom-views.Dockerfile
+          push: false
+          tags: fathom-views:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha,scope=fathom-views
+          cache-to: type=gha,mode=max,scope=fathom-views
+
+      - name: Scan fathom-core (trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: fathom-core:${{ steps.tag.outputs.tag }}
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+
+      - name: Scan fathom-adapter (trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: fathom-adapter:${{ steps.tag.outputs.tag }}
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+
+      - name: Scan fathom-views (trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: fathom-views:${{ steps.tag.outputs.tag }}
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
