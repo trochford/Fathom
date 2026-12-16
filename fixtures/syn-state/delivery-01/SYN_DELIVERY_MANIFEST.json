@@ -4,89 +4,15 @@
   "extract_date": "2024-12-01",
   "period_start": "2014-01-01",
   "period_end": "2024-11-30",
-  "generator_version": "0.1.0-SNAPSHOT",
-  "profile_version": "syn-generic-v1",
+  "generator_version": "0.2.0",
+  "generator_seed": 42,
+  "profile_version": "syn-mn-v1",
   "synthetic_flag": "Y",
   "files": [
     {
-      "file_name": "SYN_LIC_PROVIDER.txt",
-      "record_count": 7,
-      "sha256": "4438900e3627056d3f776669519d468af3c1ee9b1e5496edbfafb7078ffea921"
-    },
-    {
-      "file_name": "SYN_LIC_CAPACITY.txt",
-      "record_count": 23,
-      "sha256": "34e8a4c9d495d446125024c4608d142e02de8e877af189509fe2500246d1dfe6"
-    },
-    {
-      "file_name": "SYN_LIC_MONITOR.txt",
-      "record_count": 13,
-      "sha256": "08f7234a81f44f6b7b6a7c936b68af167f41d8503567876f981bf580eb21cb97"
-    },
-    {
-      "file_name": "SYN_LIC_APPLICATION.txt",
-      "record_count": 8,
-      "sha256": "666a51c802506d01240cdffc5708e200e828b7290b79b98fe0e30697e4fabb91"
-    },
-    {
-      "file_name": "SYN_WFR_PERSON.txt",
-      "record_count": 12,
-      "sha256": "624dd2a0e5d7290536817c924eec09586417dbee923fae11aefb49756986d50e"
-    },
-    {
-      "file_name": "SYN_WFR_EMPLOYMENT.txt",
-      "record_count": 15,
-      "sha256": "be9a3ccd8168f55f629993e3dc534c86f50149c7be6fed6970cf22880abe3bf8"
-    },
-    {
-      "file_name": "SYN_WFR_CREDENTIAL.txt",
-      "record_count": 13,
-      "sha256": "abbf95fd0256844bda6bdbbe31e70c6030f66a040c731798dca6db6a1fdf4b93"
-    },
-    {
-      "file_name": "SYN_UI_WAGE.txt",
-      "record_count": 42,
-      "sha256": "4ded70fddeeb6a491daf3b2d5bf8b313e68728f5b19a3ac564cea742d9ef6ce1"
-    },
-    {
-      "file_name": "SYN_SUB_FAMILY_MONTH.txt",
-      "record_count": 21,
-      "sha256": "5ffd0154e255bbea52703754b618f450626ae8494765b0a08f4078e5532f1896"
-    },
-    {
-      "file_name": "SYN_SUB_CHILD_MONTH.txt",
-      "record_count": 22,
-      "sha256": "938d860e60023530c168f02a0fa708b023e7485678043eec3e5276dba1e4656c"
-    },
-    {
-      "file_name": "SYN_SUB_PROVIDER.txt",
-      "record_count": 7,
-      "sha256": "0f6dff8ff53cdc6831c30a8c85e6634c34d23072d83dc03d50e1f516fcad576f"
-    },
-    {
-      "file_name": "SYN_SUB_APPLICATION.txt",
-      "record_count": 12,
-      "sha256": "41689d241a631e1b2a1b120a7b31cbf5f0964b3b4e56c79ea1e75deb7464c4ce"
-    },
-    {
-      "file_name": "SYN_HH_SURVEY.txt",
-      "record_count": 15,
-      "sha256": "bb16bc1d3d0f944d8f9faa27c9df5dc64868f350788292d873893d400fe308f6"
-    },
-    {
-      "file_name": "SYN_HH_CHILD.txt",
-      "record_count": 22,
-      "sha256": "f87de94a608af9daed75e2d86405730cd790139f3ce185a976490ef446ef01dc"
-    },
-    {
-      "file_name": "SYN_TRN_PROGRAM.txt",
-      "record_count": 11,
-      "sha256": "16ff55fe7bb0a927a5f87413b9f79b0dd47e5341bcee52a82f841ecd44764918"
-    },
-    {
-      "file_name": "SYN_TRN_ENROLLMENT.txt",
-      "record_count": 15,
-      "sha256": "ce30069719e1453a8238f8637d90d3c22b44372af0d4057fb9d03dfec88b80c5"
+      "file_name": "SYN_CHG_EVENT.txt",
+      "record_count": 6,
+      "sha256": "1f4160097658f5a6181cd374855c957b0cda706583f9ed6304408d629376171c"
     },
     {
       "file_name": "SYN_CRED_ELIGIBILITY.txt",
@@ -94,29 +20,49 @@
       "sha256": "decca06ea8faf3d167d91a4e205a8c7d5aef06573d90df3cb3fe985746f80ccd"
     },
     {
-      "file_name": "SYN_SEC_LABOR_QTR.txt",
-      "record_count": 40,
-      "sha256": "347d46f0ac98fafba18bc9941d504a1e0983d483a337daa4eb2acac51570a4c3"
+      "file_name": "SYN_HH_CHILD.txt",
+      "record_count": 653,
+      "sha256": "787b39af7f08c013469ba3fa0c80f59e0a6fc3bb17c3e3bfc151e8a1de228955"
     },
     {
-      "file_name": "SYN_OCC_WAGE_YR.txt",
-      "record_count": 15,
-      "sha256": "6606810634d582b4657dda85aef0519757aa5471a216930a4f484ee33f676d1f"
-    },
-    {
-      "file_name": "SYN_SEC_PAY_SCHEDULE.txt",
-      "record_count": 15,
-      "sha256": "8a5ae869edeee2d128b6cf7e424a1a262c71d04e0833c84b45e0cf59cffa533c"
+      "file_name": "SYN_HH_SURVEY.txt",
+      "record_count": 500,
+      "sha256": "564f162033d50f60fc6a8bc1eac357122190668b970a648312a89ccb2a53dba6"
     },
     {
       "file_name": "SYN_JOB_ATTRIBUTE.txt",
       "record_count": 20,
-      "sha256": "dda5aae9a6d1461042dc921b4b2bd3ca9a62c38e09193a30a4c9136c48bb09db"
+      "sha256": "d3fbd45fa7a8bd921a3cc0c06eaa0e3b93f0c940fcb07765ead20eec51a3a6d0"
+    },
+    {
+      "file_name": "SYN_LIC_APPLICATION.txt",
+      "record_count": 472,
+      "sha256": "a7ef8e2267d189858563b106c1b6fa2f4b43bd2e7a8f3e47a31b271bca8a6cfb"
+    },
+    {
+      "file_name": "SYN_LIC_CAPACITY.txt",
+      "record_count": 1063,
+      "sha256": "59bd5c2e71c7aaf0f202cdc7a59b31663858003fc650423b5fa119a5f3888a1d"
+    },
+    {
+      "file_name": "SYN_LIC_MONITOR.txt",
+      "record_count": 897,
+      "sha256": "ad0c8a6d229081c2d61333fc387a79519b252a97b5a0051d29397f6bf1d957d8"
+    },
+    {
+      "file_name": "SYN_LIC_PROVIDER.txt",
+      "record_count": 300,
+      "sha256": "5c406476f1a06f8b7096be34de0f39ac0b2c8c6821e17c5f06a3ab8933430411"
+    },
+    {
+      "file_name": "SYN_OCC_WAGE_YR.txt",
+      "record_count": 100,
+      "sha256": "d13fc1a8f3e001c64a32f5bc8a36c9fbf0b1164d4e9da981f8f00b445b5287a8"
     },
     {
       "file_name": "SYN_POSTINGS_QTR.txt",
-      "record_count": 20,
-      "sha256": "7c01c8baae939f2cf7a5b0bf4469da4acbc36a952a775e6c5a5a8b375e1bf839"
+      "record_count": 100,
+      "sha256": "58ff54a9431de1047e444d4a40c31e5e74bd27ce8168f0e7adbc7276116df61f"
     },
     {
       "file_name": "SYN_RULE_DOC.txt",
@@ -124,9 +70,9 @@
       "sha256": "4af5704f9db8afeae8801789a8c8cb84b2498796e98e1adfc49986400d28bbbb"
     },
     {
-      "file_name": "SYN_RULE_RATIO.txt",
-      "record_count": 14,
-      "sha256": "b3e29f573232f81912e6a928105a98894b16a3ccac94e985fd396652b2309cfe"
+      "file_name": "SYN_RULE_ELIG.txt",
+      "record_count": 8,
+      "sha256": "ed0b434ecf204782aaa4c250b8fa04d26fa411874d2306d5554f306f52bbdc78"
     },
     {
       "file_name": "SYN_RULE_RATE.txt",
@@ -134,14 +80,69 @@
       "sha256": "41708929e8658f8723a19946134c8d02255102a00f1777370cca668702d1603d"
     },
     {
-      "file_name": "SYN_RULE_ELIG.txt",
-      "record_count": 8,
-      "sha256": "ed0b434ecf204782aaa4c250b8fa04d26fa411874d2306d5554f306f52bbdc78"
+      "file_name": "SYN_RULE_RATIO.txt",
+      "record_count": 14,
+      "sha256": "b3e29f573232f81912e6a928105a98894b16a3ccac94e985fd396652b2309cfe"
     },
     {
-      "file_name": "SYN_CHG_EVENT.txt",
-      "record_count": 5,
-      "sha256": "72d6d8a7aa996c694701111f1aa9f63ed8f22a41cd28924f9ca2aed893348e7b"
+      "file_name": "SYN_SEC_LABOR_QTR.txt",
+      "record_count": 400,
+      "sha256": "5c3a2d47a6979020790c348ad3e1aa18600461b0c360d335dfcc0028668e0c74"
+    },
+    {
+      "file_name": "SYN_SEC_PAY_SCHEDULE.txt",
+      "record_count": 15,
+      "sha256": "8a5ae869edeee2d128b6cf7e424a1a262c71d04e0833c84b45e0cf59cffa533c"
+    },
+    {
+      "file_name": "SYN_SUB_APPLICATION.txt",
+      "record_count": 600,
+      "sha256": "8726606b4141892243c4c4cd77f7d41a8275a94b5bac0d1c6c9a25e18d01a418"
+    },
+    {
+      "file_name": "SYN_SUB_CHILD_MONTH.txt",
+      "record_count": 4508,
+      "sha256": "af7ad8c398d5bb11a71e0c748e5f589d053bad5281d0439535cade05cff3fec6"
+    },
+    {
+      "file_name": "SYN_SUB_FAMILY_MONTH.txt",
+      "record_count": 3308,
+      "sha256": "2dd7526fd7432ce95f94b28ecc6f3a6b488addea836eb5b2f45410896ce2ac05"
+    },
+    {
+      "file_name": "SYN_SUB_PROVIDER.txt",
+      "record_count": 217,
+      "sha256": "d3b927f8cdd9ec57c4596b1c72d7827440b2387d4a89af666125797f0b7d0bb5"
+    },
+    {
+      "file_name": "SYN_TRN_ENROLLMENT.txt",
+      "record_count": 200,
+      "sha256": "2face81f94bbc01ff6f43239ef483dd229e14e0a687a7d5f9ad37558b20a1b59"
+    },
+    {
+      "file_name": "SYN_TRN_PROGRAM.txt",
+      "record_count": 11,
+      "sha256": "16ff55fe7bb0a927a5f87413b9f79b0dd47e5341bcee52a82f841ecd44764918"
+    },
+    {
+      "file_name": "SYN_UI_WAGE.txt",
+      "record_count": 16764,
+      "sha256": "24dc8495d36a5045417772be30869eaacd9773ecc55765c01b6bb3bfe3366ada"
+    },
+    {
+      "file_name": "SYN_WFR_CREDENTIAL.txt",
+      "record_count": 1223,
+      "sha256": "91b763f40082e631cab16dd4efab2556b5be61a883c1626e30d7ab1c14464c99"
+    },
+    {
+      "file_name": "SYN_WFR_EMPLOYMENT.txt",
+      "record_count": 1500,
+      "sha256": "8f69f247236fe99ba4e59277e658aaa3468ee39ab241e742f7b08179e869fc38"
+    },
+    {
+      "file_name": "SYN_WFR_PERSON.txt",
+      "record_count": 1500,
+      "sha256": "a06180c4eee72789e9aa498e1dde3dba6300d074afd788fc1a89850047976f84"
     }
   ]
 }
