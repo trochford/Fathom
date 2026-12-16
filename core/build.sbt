@@ -74,6 +74,10 @@ lazy val framing = project
 lazy val api = project
   .in(file("api"))
   .settings(commonSettings)
+  .settings(
+    // ADR-0009: PostgreSQL JDBC driver; approved with storage-backend decision.
+    libraryDependencies += "org.postgresql" % "postgresql" % "42.7.3",
+  )
   .dependsOn(
     types,
     manifest,

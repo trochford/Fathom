@@ -2,11 +2,11 @@ package fathom.api
 
 import fathom.types.*
 import fathom.framing.{checkRender, RenderViolation}
+import java.sql.Connection
 
-// ─── Core API — HTTP layer (C0a) ──────────────────────────────────────────────
-// Pure routing and validation logic; the actual HTTP server is deferred pending
-// a dependency approved by the architect (e.g. http4s or Tapir).
-// This module provides the dispatch and refusal logic only.
+// ─── Core API — dispatch and validation logic (C0a) ──────────────────────────
+// HTTP transport: Server.scala (Java built-in HttpServer, ADR-0009).
+// JSON utilities: Json.scala (hand-rolled, no external library).
 
 val CORE_VERSION = "0.1.0-SNAPSHOT"
 
@@ -21,17 +21,18 @@ def currentFingerprint(manifestVersion: String, dataVersion: String): Fingerprin
 // ─── /validate (C7: core checks every table on reading) ───────────────────────
 
 def handleValidate(
-    req: ValidateRequest): ValidationResult =
+    req: ValidateRequest,
+    conn: Option[Connection] = None): ValidationResult =
   if req.tableId.isBlank then
     ValidationFailed(
       tableId    = req.tableId,
       violations = Vector("tableId must not be blank"),
       refusal    = refusal(
-        code     = "MISSING_TABLE_ID",
-        contract = "C7",
-        rule     = "schema-version-required",
-        detail   = "tableId was blank",
-        where    = "request.tableId",
+        code      = "MISSING_TABLE_ID",
+        contract  = "C7",
+        rule      = "schema-version-required",
+        detail    = "tableId was blank",
+        where     = "request.tableId",
         retryable = true,
         requestId = ""))
   else if req.schemaVersion.isBlank then
@@ -39,17 +40,31 @@ def handleValidate(
       tableId    = req.tableId,
       violations = Vector("schemaVersion must not be blank"),
       refusal    = refusal(
-        code     = "MISSING_SCHEMA_VERSION",
-        contract = "C7",
-        rule     = "schema-version-required",
-        detail   = "schemaVersion was blank",
-        where    = "request.schemaVersion",
+        code      = "MISSING_SCHEMA_VERSION",
+        contract  = "C7",
+        rule      = "schema-version-required",
+        detail    = "schemaVersion was blank",
+        where     = "request.schemaVersion",
         retryable = true,
         requestId = ""))
   else
-    // JSON schema validation is deferred pending a library approval.
-    // For now, record acceptance without structural validation.
-    ValidationOk(rowCount = 0, tableId = req.tableId)
+    Json.checkSynFlag(req.records) match
+      case Some(msg) =>
+        ValidationFailed(
+          tableId    = req.tableId,
+          violations = Vector(msg),
+          refusal    = refusal(
+            code      = "DR7_VIOLATION",
+            contract  = "C7",
+            rule      = "syn-flag-required",
+            detail    = msg,
+            where     = "request.records",
+            retryable = false,
+            requestId = ""))
+      case None =>
+        val rowCount = Json.countRecords(req.records)
+        conn.foreach(c => Db.writeValidated(c, req.tableId, req.records, rowCount))
+        ValidationOk(rowCount = rowCount, tableId = req.tableId)
 
 // ─── /call ────────────────────────────────────────────────────────────────────
 
