@@ -60,7 +60,7 @@ private def weakestProvenance(ps: Vector[Provenance]): Provenance =
     case Provenance.Estimated  => 3
     case Provenance.Assumed    => 4
     case Provenance.Stipulated => 5
-  ps.minByOption(rank).getOrElse(Provenance.Assumed)
+  ps.maxByOption(rank).getOrElse(Provenance.Assumed)
 
 // ─── Shared pool flag (K-5, F-2) ─────────────────────────────────────────────
 
