@@ -22,7 +22,7 @@ class SweepTest extends FunSuite:
 
   // ─── assignVerdict ────────────────────────────────────────────────────────
 
-  // FR-E-2: HoldsUp
+  // FR-E-2: HoldsUp, E-7
   test("HoldsUp when all cells meet target with no open limits") {
     val cells = Vector(cell(100.0, 80.0, 120.0), cell(90.0, 85.0, 110.0))
     assignVerdict(cells) match
@@ -77,7 +77,7 @@ class SweepTest extends FunSuite:
 
   // ─── sweep function ───────────────────────────────────────────────────────
 
-  // FR-E sweep integrates all dimensions
+  // A-2, E-1, L-4: sweep integrates all dimensions
   test("sweep function produces cells for all dimension combinations") {
     val plans        = Vector(Plan("P1", "plan 1", Vector.empty, 3))
     val accounts     = Vector(Account("A1", "a1", "slots", "MN", Provenance.Stipulated))

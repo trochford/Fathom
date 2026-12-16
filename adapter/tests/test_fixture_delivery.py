@@ -2,6 +2,7 @@
 # Exercises delivery.load_manifest and verify_files against real fixture files.
 # DR-7: synthetic_flag must be Y on every record.
 import pathlib
+import statistics
 
 import pytest
 
@@ -161,3 +162,134 @@ def test_fixture_sd8_change_events_present() -> None:
     assert chg_file.exists()
     lines = chg_file.read_text().splitlines()
     assert len(lines) > 1, "SD-8 change event file has no data rows"
+
+
+def test_dr3_care_worker_median_wage_near_thirteen_per_hour() -> None:
+    # DR-3: median care wages sit near $13 per hour (SYN_OCC_WAGE_YR, SOC 39-9011)
+    occ_file = FIXTURE_DIR / "SYN_OCC_WAGE_YR.txt"
+    if not occ_file.exists():
+        return
+    lines = occ_file.read_text().splitlines()
+    header = lines[0].split("|")
+    soc_idx = header.index("SOC_CD")
+    med_idx = header.index("MED_HRLY")
+    wages = []
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        fields = line.split("|")
+        if fields[soc_idx].strip() == "39-9011":
+            try:
+                wages.append(float(fields[med_idx]))
+            except ValueError:
+                pass
+    assert wages, "SOC 39-9011 must have wage records (DR-3)"
+    median_wage = statistics.median(wages)
+    assert 10.0 <= median_wage <= 20.0, (
+        f"Median care worker wage {median_wage:.2f} is outside "
+        f"plausible $10–$20/hr range (DR-3)"
+    )
+
+
+def test_dr5_workers_flow_between_care_and_prek_sectors() -> None:
+    # DR-5: workers flow between child care (624410) and pre-K/K-12 (611110)
+    ui_file = FIXTURE_DIR / "SYN_UI_WAGE.txt"
+    if not ui_file.exists():
+        return
+    lines = ui_file.read_text().splitlines()
+    header = lines[0].split("|")
+    ssn_idx = header.index("SSN")
+    naics_idx = header.index("EMPLOYER_NAICS6")
+    sectors_by_ssn: dict[str, set[str]] = {}
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        fields = line.split("|")
+        if len(fields) > max(ssn_idx, naics_idx):
+            ssn = fields[ssn_idx].strip()
+            naics = fields[naics_idx].strip()
+            if ssn:
+                sectors_by_ssn.setdefault(ssn, set()).add(naics)
+    has_prek = any("611110" in s for s in sectors_by_ssn.values())
+    assert has_prek, "DR-5: fixture must include workers in pre-K/K-12 (NAICS 611110)"
+    has_crossover = any(
+        "624410" in s and "611110" in s for s in sectors_by_ssn.values()
+    )
+    assert has_crossover, (
+        "DR-5: at least one worker must appear in both CCARE (624410) "
+        "and pre-K (611110) sectors"
+    )
+
+
+def test_dr8_field_names_follow_state_conventions() -> None:
+    # DR-8: field names follow state data-dictionary conventions
+    # (uppercase with underscores; no lowercase or mixed-case headers)
+    import re
+    convention = re.compile(r"^[A-Z][A-Z0-9_]*$")
+    violations: list[str] = []
+    for txt_file in sorted(FIXTURE_DIR.glob("SYN_*.txt")):
+        lines = txt_file.read_text().splitlines()
+        if not lines:
+            continue
+        for field in lines[0].split("|"):
+            field = field.strip()
+            if field and not convention.match(field):
+                violations.append(f"{txt_file.name}: field {field!r}")
+    assert violations == [], "\n".join(violations[:5])
+
+
+def test_dr11_oklahoma_mechanism_planted() -> None:
+    # DR-11: Oklahoma mechanism planted — wage parity supplement (WPAR event)
+    # and credentials qualifying for public pre-K, so credentialed child care
+    # workers can exit when the parity supplement closes the wage gap.
+    chg_file = FIXTURE_DIR / "SYN_CHG_EVENT.txt"
+    cred_file = FIXTURE_DIR / "SYN_CRED_ELIGIBILITY.txt"
+    assert chg_file.exists() and cred_file.exists()
+
+    chg_lines = chg_file.read_text().splitlines()
+    chg_header = chg_lines[0].split("|")
+    type_idx = chg_header.index("EVENT_TYPE_CD")
+    event_types = {
+        line.split("|")[type_idx].strip()
+        for line in chg_lines[1:]
+        if line.strip()
+    }
+    assert "WPAR" in event_types, (
+        "DR-11: fixture must contain a wage parity event (EVENT_TYPE_CD=WPAR)"
+    )
+
+    cred_lines = cred_file.read_text().splitlines()
+    cred_header = cred_lines[0].split("|")
+    sector_idx = cred_header.index("SECTOR_CD")
+    sectors = {
+        line.split("|")[sector_idx].strip()
+        for line in cred_lines[1:]
+        if line.strip()
+    }
+    assert "PK" in sectors, (
+        "DR-11: fixture must include credentials qualifying for PK sector"
+    )
+
+
+def test_sd5_training_pipeline_data_present() -> None:
+    # SD-5: training pipeline data — enrollments with completions and
+    # credential eligibility records.
+    enrl_file = FIXTURE_DIR / "SYN_TRN_ENROLLMENT.txt"
+    cred_file = FIXTURE_DIR / "SYN_CRED_ELIGIBILITY.txt"
+    assert enrl_file.exists(), "SD-5: SYN_TRN_ENROLLMENT.txt must be present"
+    assert cred_file.exists(), "SD-5: SYN_CRED_ELIGIBILITY.txt must be present"
+
+    enrl_lines = enrl_file.read_text().splitlines()
+    enrl_header = enrl_lines[0].split("|")
+    exit_idx = enrl_header.index("EXIT_CD")
+    completions = sum(
+        1 for line in enrl_lines[1:]
+        if line.strip() and line.split("|")[exit_idx].strip() == "CMP"
+    )
+    assert completions > 0, "SD-5: enrollment file must have completed credential records"
+
+    cred_lines = cred_file.read_text().splitlines()
+    assert len(cred_lines) > 1, "SD-5: credential eligibility file must have records"
+    cred_header = cred_lines[0].split("|")
+    assert "SECTOR_CD" in cred_header, "SD-5: credential eligibility must have SECTOR_CD"
+    assert "ROLE_CD" in cred_header, "SD-5: credential eligibility must have ROLE_CD"

@@ -1,5 +1,5 @@
 // Tests for render.ts — verdict rendering, watermark, check_render gate.
-// Requirement coverage: DR-7, E-2, I-5, A-4, NF-1, L-10
+// Requirement coverage: B-2, DR-7, E-2, E-7, I-3, I-5, A-4, NF-1, NF-3, L-10
 import { describe, it, expect } from "vitest";
 import {
   renderVerdict,

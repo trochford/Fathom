@@ -32,7 +32,7 @@ class LedgerTest extends FunSuite:
 
   // ─── appendEntry / chain ───────────────────────────────────────────────────
 
-  // NF-5; C13
+  // NF-3, NF-5; C13
   test("empty ledger accepts first entry with genesis previous-hash") {
     val e = makeEntry(Ledger.empty)
     appendEntry(Ledger.empty, e) match
@@ -94,7 +94,7 @@ class LedgerTest extends FunSuite:
 
   // ─── registerClaim / claimState ───────────────────────────────────────────
 
-  // C14; FR-G-1
+  // B-2, C14; FR-G-1
   test("registerClaim stores claim; claimState retrieves it") {
     val cr = makeClaimRecord("CLM-001")
     val l  = registerClaim(Ledger.empty, cr).getOrElse(fail("register failed"))

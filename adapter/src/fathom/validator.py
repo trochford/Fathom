@@ -49,7 +49,7 @@ def validate_table(
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
-            result = json.loads(resp.read())
+            result: dict[str, Any] = json.loads(resp.read())
     except Exception as exc:  # noqa: BLE001
         return ValidationFailed(
             table_name=table_name,
@@ -58,14 +58,20 @@ def validate_table(
             violations=[],
         )
 
-    if result.get("type") == "ValidationOk":
+    if result.get("ok") is True:
         return ValidationOk(
             table_name=table_name,
             row_count=result.get("rowCount", len(rows)),
         )
+    # Failures carry a nested "refusal" object (encodeValidationFailed); fall
+    # back to flat fields to handle any future response shape changes.
+    raw_refusal: Any = result.get("refusal")
+    refusal: dict[str, Any] = raw_refusal if isinstance(raw_refusal, dict) else {}  # type: ignore[assignment]
     return ValidationFailed(
         table_name=table_name,
-        code=result.get("code", "VALIDATION_FAILED"),
-        detail=result.get("detail", "API refused the table"),
+        code=str(refusal.get("code") or result.get("code") or "VALIDATION_FAILED"),
+        detail=str(
+            refusal.get("detail") or result.get("detail") or "API refused the table"
+        ),
         violations=result.get("violations", []),
     )

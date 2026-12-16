@@ -77,6 +77,13 @@ lazy val api = project
   .settings(
     // ADR-0009: PostgreSQL JDBC driver; approved with storage-backend decision.
     libraryDependencies += "org.postgresql" % "postgresql" % "42.7.3",
+    // sbt-assembly: single fat JAR for Docker deployment.
+    assembly / mainClass       := Some("fathom.api.Server"),
+    assembly / assemblyJarName := "fathom-core.jar",
+    assembly / assemblyMergeStrategy := {
+      case PathList("META-INF", _*) => MergeStrategy.discard
+      case x                         => MergeStrategy.defaultMergeStrategy(x)
+    },
   )
   .dependsOn(
     types,

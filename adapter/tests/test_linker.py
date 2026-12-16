@@ -17,6 +17,7 @@ SECRET = b"test-secret-key"
 
 
 def test_surrogate_key_stable() -> None:
+    # NF-4: pseudonymous keys are stable across deliveries for the same entity
     k1 = make_surrogate_key("person", "REG001", SECRET)
     k2 = make_surrogate_key("person", "REG001", SECRET)
     assert k1 == k2

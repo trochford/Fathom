@@ -94,7 +94,7 @@ class WarningsTest extends FunSuite:
 
   // ─── K-5: SharedPool ─────────────────────────────────────────────────────
 
-  // K-5
+  // K-5, K-6
   test("sharedPoolWarningFromFlag wraps SharedPoolWarning correctly") {
     val flag = SharedPoolWarning(
       affectedSectors = Vector(CareSubsector.ChildCare, CareSubsector.ElderCare),
@@ -107,7 +107,7 @@ class WarningsTest extends FunSuite:
 
   // ─── generateWarnings ─────────────────────────────────────────────────────
 
-  // FR-K
+  // FR-K, E-4, K-6
   test("generateWarnings collects all applicable warnings") {
     val sharedFlag = Some(SharedPoolWarning(
       Vector(CareSubsector.ChildCare, CareSubsector.PreK),

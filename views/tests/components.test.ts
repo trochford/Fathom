@@ -1,5 +1,5 @@
 // Tests for view component renderers — watermark, standing line, check_render enforcement.
-// Requirement coverage: DR-7, I-5, I-4, NF-1, E-2, K-1, K-5, L-10, A-4
+// Requirement coverage: DR-7, E-4, H-1, H-2, I-1, I-2, I-3, I-4, I-5, NF-1, E-2, K-1, K-5, L-10, A-4
 import { describe, it, expect } from "vitest";
 import { renderPossibilityMap } from "../src/components/PossibilityMap.js";
 import { renderOptionScreen } from "../src/components/OptionScreen.js";

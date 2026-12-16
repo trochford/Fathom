@@ -18,7 +18,7 @@ class CollectiveEngineTest extends FunSuite:
 
   // ─── staffFloor ───────────────────────────────────────────────────────────
 
-  // S1; staff_floor
+  // D-3, S1; staff_floor
   test("staffFloor computes N_min from MN 9502 ratios") {
     val slots = SlotDelta(
       slotsByAgeBand = Map("INF" -> 100, "TOD" -> 140, "PRE" -> 200, "SCH" -> 300),
@@ -51,7 +51,7 @@ class CollectiveEngineTest extends FunSuite:
 
   // ─── staffCeiling ─────────────────────────────────────────────────────────
 
-  // S1; staff_ceiling
+  // D-3, S1; staff_ceiling
   test("staffCeiling computes S_max from historical headcounts") {
     val pools = Map("CCARE" -> WorkerPool(
       sector          = "CCARE",
@@ -100,6 +100,8 @@ class CollectiveEngineTest extends FunSuite:
 
   // ─── claimCeiling / mechanism typing (CBS §18) ───────────────────────────
 
+  // B-3, D-1: de jure rule (AccountingIdentity) and de facto capacity
+  // (EmpiricalCapacity) produce separate warrant states
   test("AccountingIdentity mechanism maps to AccountingExcluded warrant") {
     assertEquals(claimCeiling(MechanismType.AccountingIdentity), AccountingExcluded)
   }
@@ -118,6 +120,7 @@ class CollectiveEngineTest extends FunSuite:
 
   // ─── typeMechanism pass-through ───────────────────────────────────────────
 
+  // D-1: typeMechanism classifies every constraint record
   test("typeMechanism returns mechanism from constraint record") {
     val cr = ConstraintRecord(
       constraintId        = "CR-01",
@@ -132,4 +135,33 @@ class CollectiveEngineTest extends FunSuite:
       ratifiedBy          = "Tim Rochford",
       ratifiedAt          = LocalDate.of(2026, 12, 16))
     assertEquals(typeMechanism(cr), MechanismType.AccountingIdentity)
+  }
+
+  // ─── relaxation options (D-6) ─────────────────────────────────────────────
+
+  // D-6: relaxation options attach to each constrained slot
+  test("ConstraintRecord carries relaxation options for constrained slots") {
+    val relaxations = Vector(
+      RelaxationOption(
+        description   = "Relax infant staff:child ratio from 1:4 to 1:6",
+        estimatedCost = None,
+        provenance    = fathom.types.Provenance.Stipulated),
+      RelaxationOption(
+        description   = "Allow multi-site combined staffing",
+        estimatedCost = None,
+        provenance    = fathom.types.Provenance.Stipulated))
+    val cr = ConstraintRecord(
+      constraintId        = "CR-INF-RATIO",
+      actor               = "PROV",
+      boundQuantity       = "infant staffed slots",
+      mechanism           = MechanismType.AccountingIdentity,
+      historicalRange     = (400.0, 600.0),
+      transferAssumption  = None,
+      relaxationOptions   = relaxations,
+      scope               = "Minnesota",
+      provenance          = fathom.types.Provenance.Measured,
+      ratifiedBy          = "Tim Rochford",
+      ratifiedAt          = LocalDate.of(2026, 12, 16))
+    assertEquals(cr.relaxationOptions.size, 2)
+    assert(cr.relaxationOptions.head.description.nonEmpty)
   }

@@ -32,7 +32,7 @@ class SharedWorkerPoolTest extends FunSuite:
     assertEquals(pool.provenance, Provenance.Assumed)
   }
 
-  // K-5; F-2
+  // F-3, K-5; F-2
   test("sharedPoolFlag returns Some when plan draws from multiple sectors") {
     val pool = buildSharedPool(sectors, LocalDate.of(2024, 12, 1))
     val demand = PlanWorkerDemand(
