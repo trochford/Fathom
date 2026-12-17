@@ -42,6 +42,7 @@ jobs:
           context: .
           file: deploy/images/fathom-core.Dockerfile
           push: false
+          load: true
           tags: fathom-core:${{ steps.tag.outputs.tag }}
           cache-from: type=gha,scope=fathom-core
           cache-to: type=gha,mode=max,scope=fathom-core
@@ -52,6 +53,7 @@ jobs:
           context: .
           file: deploy/images/fathom-adapter.Dockerfile
           push: false
+          load: true
           tags: fathom-adapter:${{ steps.tag.outputs.tag }}
           cache-from: type=gha,scope=fathom-adapter
           cache-to: type=gha,mode=max,scope=fathom-adapter
@@ -62,6 +64,7 @@ jobs:
           context: .
           file: deploy/images/fathom-views.Dockerfile
           push: false
+          load: true
           tags: fathom-views:${{ steps.tag.outputs.tag }}
           cache-from: type=gha,scope=fathom-views
           cache-to: type=gha,mode=max,scope=fathom-views
