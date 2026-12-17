@@ -13,7 +13,7 @@ RUN npm install -g pnpm@12.29.0 --no-fund --no-audit
 WORKDIR /build
 
 # Layer 1: install dependencies (cached across source changes)
-COPY views/package.json views/pnpm-lock.yaml ./
+COPY views/package.json views/pnpm-lock.yaml views/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # Layer 2: source
