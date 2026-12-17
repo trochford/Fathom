@@ -119,3 +119,184 @@ object Json:
 
   def encodeCallFailed(f: CallFailed): String =
     s"""{"ok": false, "refusal": ${encodeRefusal(f.refusal)}}"""
+
+  // ── /snapshot — S2 scenario fixture (subsidy-only → Misses) ─────────────────
+  // Pre-computed fixture data for pedagogical demonstration.
+  // syntheticFlag is set unconditionally; no real data is ever used (DR-7).
+
+  def encodeSnapshot(coreVersion: String, manifestVersion: String, dataVersion: String): String =
+    val cv = escape(coreVersion)
+    val mv = escape(manifestVersion)
+    val dv = escape(dataVersion)
+    s"""{
+       |  "watermark": {
+       |    "syntheticFlag": true,
+       |    "assumptionsVersion": "$mv",
+       |    "dataVersion": "$dv",
+       |    "evidenceCutoff": "2024-06-30",
+       |    "coreVersion": "$cv"
+       |  },
+       |  "sweepResult": {
+       |    "verdict": {
+       |      "type": "Misses",
+       |      "reason": "Staffing ceiling falls below floor across all tested accounts.",
+       |      "upperBound": 1247,
+       |      "target": 1682
+       |    },
+       |    "coreVersion": "$cv",
+       |    "manifestVersion": "$mv",
+       |    "dataVersion": "$dv"
+       |  },
+       |  "claims": [
+       |    {
+       |      "claimId": "C-001",
+       |      "warrantState": "CapacityBounded",
+       |      "validityState": "Current",
+       |      "evidenceCutoff": "2024-06-30",
+       |      "registeredAt": "2026-12-15T00:00:00Z"
+       |    },
+       |    {
+       |      "claimId": "C-002",
+       |      "warrantState": "AccountingExcluded",
+       |      "validityState": "Current",
+       |      "evidenceCutoff": "2024-06-30",
+       |      "registeredAt": "2026-12-15T00:00:00Z"
+       |    }
+       |  ],
+       |  "warnings": [
+       |    {
+       |      "type": "SharedPool",
+       |      "warningId": "W-001",
+       |      "description": "Child care workers share a workforce with elder care, disability care, and public pre-K.",
+       |      "triggerCard": {
+       |        "indicator": "sector-crossover-rate",
+       |        "threshold": "More than 15% of new hires drawn from adjacent sectors",
+       |        "reviewDate": "2027-06-30",
+       |        "linkedClaimIds": ["C-001"],
+       |        "rationale": "A plan drawing workers from multiple care sectors reduces supply available to child care."
+       |      }
+       |    },
+       |    {
+       |      "type": "ChoiceSetChange",
+       |      "warningId": "W-002",
+       |      "description": "Subsidy expansion changes the financial constraint on families; the number able to access licensed care shifts.",
+       |      "triggerCard": {
+       |        "indicator": "subsidy-eligible-families",
+       |        "threshold": "More than 20% change in eligible family count",
+       |        "reviewDate": "2027-06-30",
+       |        "linkedClaimIds": ["C-002"],
+       |        "rationale": "Choice-set changes alter demand-side counts; computed before testing the plan."
+       |      }
+       |    }
+       |  ],
+       |  "possibilityMap": {
+       |    "question": "How many staffed child care slots can the state reach in 3 years under each plan?",
+       |    "questioner": "Department of Children, Youth and Families",
+       |    "staffFloor": 1682,
+       |    "staffCeiling": 1247,
+       |    "staffFloorConditions": [
+       |      "Ratio rules applied: 1:4 (infant), 1:7 (toddler), 1:10 (preschool)",
+       |      "Slot target: 8,400 net new slots by Dec 2027"
+       |    ],
+       |    "staffCeilingConditions": [
+       |      "Maximum headcount from SD-2 workforce records 2019-2023",
+       |      "Wage scenario: 15% above 2023 median; retention effect not estimated"
+       |    ]
+       |  },
+       |  "optionScreen": {
+       |    "plans": [
+       |      {
+       |        "plan": { "planId": "P-SUBSIDY", "description": "Subsidy expansion only", "horizon": 3 },
+       |        "verdict": {
+       |          "type": "Misses",
+       |          "reason": "Staffing ceiling falls below floor.",
+       |          "upperBound": 1247,
+       |          "target": 1682
+       |        },
+       |        "warrantState": "CapacityBounded",
+       |        "reachStatement": "The capacity bound holds across all 7 tested accounts and both baseline scenarios.",
+       |        "conditions": [
+       |          "Shared worker pool flagged (K-5)",
+       |          "Staff ceiling drawn from maximum observed 2019-2023"
+       |        ]
+       |      },
+       |      {
+       |        "plan": { "planId": "P-WAGE", "description": "Wage parity (15% above 2023 median)", "horizon": 3 },
+       |        "verdict": {
+       |          "type": "DependsOn",
+       |          "variable": "wage elasticity of retention",
+       |          "range": [0.3, 0.8]
+       |        },
+       |        "warrantState": "Bounds",
+       |        "reachStatement": "Whether the ceiling clears the floor depends on the retention response to the wage increase.",
+       |        "conditions": [
+       |          "Wage elasticity range [0.30, 0.80] swept; not estimated",
+       |          "Shared worker pool flagged (K-5)"
+       |        ]
+       |      },
+       |      {
+       |        "plan": { "planId": "P-PIPELINE", "description": "Training pipeline and subsidy", "horizon": 3 },
+       |        "verdict": {
+       |          "type": "CannotTellYet",
+       |          "openLimits": ["Training completion rate", "Retention effect of credential award"]
+       |        },
+       |        "warrantState": "Directional",
+       |        "reachStatement": "Open measurement gaps prevent a verdict within the 3-year horizon.",
+       |        "conditions": [
+       |          "Training completion rate not in SD-2",
+       |          "Credential retention effect not estimated"
+       |        ]
+       |      },
+       |      {
+       |        "plan": { "planId": "P-FULL", "description": "Full parity package", "horizon": 3 },
+       |        "verdict": {
+       |          "type": "HoldsUp",
+       |          "reach": "Holds in all 7 tested accounts and both baseline scenarios within the 3-year horizon."
+       |        },
+       |        "warrantState": "AccountingExcluded",
+       |        "reachStatement": "Holds in all 7 tested accounts and both baseline scenarios within the 3-year horizon.",
+       |        "conditions": [
+       |          "All ratio rules met; staffing gap closed by parity wage and pipeline combined",
+       |          "Shared worker pool flagged but not binding under full package"
+       |        ]
+       |      }
+       |    ]
+       |  },
+       |  "researchMenu": {
+       |    "studies": [
+       |      {
+       |        "opportunity": {
+       |          "gapId": "G-01",
+       |          "concept": "Wage elasticity of care worker retention",
+       |          "expectedTable": "SD-2 (workforce)",
+       |          "expectedColumn": "exit_reason",
+       |          "reason": "Bounds the range for the wage-parity verdict; currently swept 0.30 to 0.80."
+       |        },
+       |        "indicativeCostRange": null,
+       |        "linkedClaimIds": ["C-001"]
+       |      },
+       |      {
+       |        "opportunity": {
+       |          "gapId": "G-02",
+       |          "concept": "Training-to-hire conversion rate for new care entrants",
+       |          "expectedTable": "SD-2 (workforce)",
+       |          "expectedColumn": "entry_pathway",
+       |          "reason": "Required to resolve the CannotTellYet verdict on the training-pipeline plan."
+       |        },
+       |        "indicativeCostRange": null,
+       |        "linkedClaimIds": ["C-001", "C-002"]
+       |      },
+       |      {
+       |        "opportunity": {
+       |          "gapId": "G-03",
+       |          "concept": "Provider capacity utilization under subsidy",
+       |          "expectedTable": "SD-1 (licensed provider)",
+       |          "expectedColumn": "capacity_used_pct",
+       |          "reason": "Measurement gap in definition choice DC-04; affects slot-to-staff ratio."
+       |        },
+       |        "indicativeCostRange": null,
+       |        "linkedClaimIds": ["C-002"]
+       |      }
+       |    ]
+       |  }
+       |}""".stripMargin

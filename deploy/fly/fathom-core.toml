@@ -1,0 +1,27 @@
+app = "fathom-core"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../deploy/images/fathom-core.Dockerfile"
+  # Build context is the repo root (run `fly deploy` from repo root)
+
+[env]
+  FATHOM_PORT            = "8080"
+  FATHOM_MANIFEST_VERSION = "v1"
+  FATHOM_DATA_VERSION    = "d1"
+
+[http_service]
+  internal_port = 8080
+  force_https   = true
+  auto_stop_machines  = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type       = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "512mb"

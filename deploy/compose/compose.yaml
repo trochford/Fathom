@@ -82,6 +82,10 @@ services:
     depends_on:
       core:
         condition: service_healthy
+    environment:
+      # nginx envsubst processes nginx.conf.template at startup
+      FATHOM_CORE_URL: "http://core:8080"
+      NGINX_ENVSUBST_TEMPLATE_VARS: "FATHOM_CORE_URL"
     ports:
       - "127.0.0.1:3000:80"
     networks:
@@ -92,6 +96,7 @@ services:
       - /var/cache/nginx
       - /var/run
       - /run
+      - /etc/nginx/conf.d  # nginx template processing writes here at startup
     restart: unless-stopped
 
   # ── Adapter (one-shot batch job) ───────────────────────────────────────────

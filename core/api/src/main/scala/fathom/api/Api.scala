@@ -99,6 +99,11 @@ def handleCall(
 def handleFingerprint(manifestVersion: String, dataVersion: String): Fingerprint =
   currentFingerprint(manifestVersion, dataVersion)
 
+// ─── /snapshot — pre-computed S2 scenario (subsidy-only → Misses) ─────────────
+
+def handleSnapshot(manifestVersion: String, dataVersion: String): String =
+  Json.encodeSnapshot(CORE_VERSION, manifestVersion, dataVersion)
+
 // ─── Refusal record factory (private) ─────────────────────────────────────────
 
 private def refusal(

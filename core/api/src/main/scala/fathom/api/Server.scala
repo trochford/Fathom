@@ -31,6 +31,7 @@ object Server:
     s.createContext("/validate",    ValidateHttpHandler(manifestVersion, dataVersion))
     s.createContext("/call",        CallHttpHandler(manifestVersion, dataVersion))
     s.createContext("/fingerprint", FingerprintHttpHandler(manifestVersion, dataVersion))
+    s.createContext("/snapshot",    SnapshotHttpHandler(manifestVersion, dataVersion))
     s.setExecutor(null)
     s
 
@@ -49,6 +50,18 @@ object Server:
   private[api] def methodNotAllowed(ex: HttpExchange, allowed: String): Unit =
     ex.getResponseHeaders.set("Allow", allowed)
     respond(ex, 405, s"""{"error": "method not allowed; use $allowed"}""")
+
+// ─── GET /snapshot ───────────────────────────────────────────────────────────
+
+final class SnapshotHttpHandler(
+    manifestVersion: String,
+    dataVersion: String) extends HttpHandler:
+
+  def handle(ex: HttpExchange): Unit =
+    if ex.getRequestMethod != "GET" then
+      Server.methodNotAllowed(ex, "GET")
+    else
+      Server.respond(ex, 200, handleSnapshot(manifestVersion, dataVersion))
 
 // ─── POST /validate ──────────────────────────────────────────────────────────
 

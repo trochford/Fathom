@@ -1,0 +1,27 @@
+app = "fathom-views"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../deploy/images/fathom-views.Dockerfile"
+  # Build context is the repo root (run `fly deploy` from repo root)
+
+[env]
+  # Internal Fly.io DNS resolves to the fathom-core app in the same org.
+  FATHOM_CORE_URL             = "http://fathom-core.internal:8080"
+  NGINX_ENVSUBST_TEMPLATE_VARS = "FATHOM_CORE_URL"
+
+[http_service]
+  internal_port = 80
+  force_https   = true
+  auto_stop_machines  = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type       = "requests"
+    hard_limit = 50
+    soft_limit = 40
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "256mb"

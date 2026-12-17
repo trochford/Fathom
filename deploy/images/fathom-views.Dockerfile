@@ -33,7 +33,9 @@ LABEL org.opencontainers.image.title="fathom-views" \
       org.opencontainers.image.licenses="proprietary"
 
 COPY --from=build /build/dist/ /usr/share/nginx/html/
-COPY deploy/images/nginx.conf  /etc/nginx/conf.d/default.conf
+# Template is processed at container start via nginx built-in envsubst.
+# NGINX_ENVSUBST_TEMPLATE_VARS=FATHOM_CORE_URL limits substitution to that var.
+COPY deploy/images/nginx.conf.template /etc/nginx/templates/default.conf.template
 
 EXPOSE 80
 
