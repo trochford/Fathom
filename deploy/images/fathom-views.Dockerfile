@@ -13,8 +13,10 @@ RUN npm install -g pnpm@12.29.0 --no-fund --no-audit
 WORKDIR /build
 
 # Layer 1: install dependencies (cached across source changes)
+# pnpm 10+ blocks install scripts by default; --ignore-scripts installs all
+# packages first, then approve-builds esbuild runs only its postinstall.
 COPY views/package.json views/pnpm-lock.yaml views/pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm approve-builds esbuild
 
 # Layer 2: source
 COPY views/ .
