@@ -25,6 +25,9 @@ RUN pnpm build
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM nginx:1.27-alpine AS runtime
 
+# Apply OS security patches
+RUN apk upgrade --no-cache
+
 LABEL org.opencontainers.image.title="fathom-views" \
       org.opencontainers.image.description="Fathom views: possibility map, option screen, trigger cards, research menu" \
       org.opencontainers.image.licenses="proprietary"
