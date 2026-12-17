@@ -10,6 +10,9 @@ LABEL org.opencontainers.image.title="fathom-adapter" \
       org.opencontainers.image.description="Fathom adapter: delivery → core tables (C3, C6, C7)" \
       org.opencontainers.image.licenses="proprietary"
 
+# Apply OS security patches before installing anything else
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
 # Install uv — pin version to match adapter/uv.lock toolchain
 COPY --from=ghcr.io/astral-sh/uv:0.13.16 /uv /usr/local/bin/uv
 
