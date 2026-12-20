@@ -29,46 +29,54 @@ class FramingTest extends FunSuite:
   val today: LocalDate = LocalDate.of(2026, 12, 16)
 
   def makeDecomposition(
-      factors: Vector[String] = Vector("wage parity")): FramingDecomposition =
+      factors: Vector[String] = Vector("wage parity")
+  ): FramingDecomposition =
     FramingDecomposition(
       observations = Vector("care worker wages lag pre-K wages"),
-      question     = "How many staffed slots can the plan reach in three years?",
-      accounts     = Vector("licensed slots"),
-      objectives   = Vector("affordable care for families"),
-      levers       = Vector("subsidy rate increase"),
-      factors      = factors)
+      question = "How many staffed slots can the plan reach in three years?",
+      accounts = Vector("licensed slots"),
+      objectives = Vector("affordable care for families"),
+      levers = Vector("subsidy rate increase"),
+      factors = factors
+    )
 
-  def makeEntry(id: String, party: String,
-                decomp: FramingDecomposition = makeDecomposition()): FramingEntry =
+  def makeEntry(
+      id: String,
+      party: String,
+      decomp: FramingDecomposition = makeDecomposition()
+  ): FramingEntry =
     FramingEntry(
-      framingId     = id,
-      party         = party,
-      submittedAt   = today,
-      question      = "How many staffed slots can the plan reach in three years?",
+      framingId = id,
+      party = party,
+      submittedAt = today,
+      question = "How many staffed slots can the plan reach in three years?",
       decomposition = decomp,
-      provenance    = Provenance.Stipulated)
+      provenance = Provenance.Stipulated
+    )
 
   def makePlacement(factor: String, party: String): Placement =
     Placement(
-      placementId     = s"PL-${factor.replace(' ', '-')}",
-      factor          = factor,
+      placementId = s"PL-${factor.replace(' ', '-')}",
+      factor = factor,
       submittingParty = party,
-      decision        = PlacedInAccount("staffed-slots"),
-      decidedBy       = "Tim Rochford",
-      decidedAt       = today,
-      rationale       = s"$factor placed in staffed-slots account by arbiter")
+      decision = PlacedInAccount("staffed-slots"),
+      decidedBy = "Tim Rochford",
+      decidedAt = today,
+      rationale = s"$factor placed in staffed-slots account by arbiter"
+    )
 
   def makeDispute(id: String, state: DisputeState): Dispute =
     Dispute(
-      disputeId   = id,
-      parties     = Vector("Providers", "Advocates"),
-      kind        = ValueDispute,
+      disputeId = id,
+      parties = Vector("Providers", "Advocates"),
+      kind = ValueDispute,
       description = "Parties disagree on objectives",
-      route       = StandardRoute,
-      state       = state,
-      openedAt    = today,
-      resolvedAt  = if state == Resolved then Some(today) else None,
-      resolution  = if state == Resolved then Some("Agreed on wage parity objective") else None)
+      route = StandardRoute,
+      state = state,
+      openedAt = today,
+      resolvedAt = if state == Resolved then Some(today) else None,
+      resolution = if state == Resolved then Some("Agreed on wage parity objective") else None
+    )
 
   // ─── checkRender — E-5 (I-5, A-4) ───────────────────────────────────────────
 
@@ -81,14 +89,14 @@ class FramingTest extends FunSuite:
   test("checkRender blocks forecast terms") {
     checkRender("This plan will add 500 slots by 2027.") match
       case Left(_: ForecastViolation) => ()
-      case other => fail(s"Expected ForecastViolation but got $other")
+      case other                      => fail(s"Expected ForecastViolation but got $other")
   }
 
   // E-5, I-5: probability blocked
   test("checkRender blocks probability terms") {
     checkRender("There is a 70% probability of success.") match
       case Left(_: ProbabilityViolation) => ()
-      case other => fail(s"Expected ProbabilityViolation but got $other")
+      case other                         => fail(s"Expected ProbabilityViolation but got $other")
   }
 
   // E-5, A-4: recommendation blocked
@@ -98,6 +106,36 @@ class FramingTest extends FunSuite:
       case other => fail(s"Expected RecommendationViolation but got $other")
   }
 
+  // I-5: word boundary prevents false matches (defect 8 regression tests)
+  test("I-5 checkRender passes text containing 'willing' (word-boundary fix)") {
+    assertEquals(checkRender("Providers are willing to participate."), Right(()))
+  }
+
+  test("I-5 checkRender passes text containing 'goodwill'") {
+    assertEquals(checkRender("The goodwill of providers is noted."), Right(()))
+  }
+
+  test("I-5 checkRender blocks 'will' as a word (forecast term)") {
+    checkRender("The plan will reach its target.") match
+      case Left(_: ForecastViolation) => ()
+      case other                      => fail(s"Expected ForecastViolation but got $other")
+  }
+
+  test("I-5 checkRender passes 'projected at' in K-3 warning description") {
+    // K-3 warnings say 'projected at X, outside historical range' — 'projected' (past
+    // participle) must not block; only the stem 'project' as a verb is blocked.
+    assertEquals(
+      checkRender("WAGE_GAP projected at 0.40, outside historical range [0.10, 0.25]."),
+      Right(())
+    )
+  }
+
+  test("I-5 checkRender blocks bare 'project' as forecast verb") {
+    checkRender("We project the ceiling will rise.") match
+      case Left(_: ForecastViolation) => ()
+      case other                      => fail(s"Expected ForecastViolation but got $other")
+  }
+
   // ─── registerFraming — L-2, L-3 ──────────────────────────────────────────────
 
   // L-3: a framing must name a party
@@ -105,16 +143,22 @@ class FramingTest extends FunSuite:
     val entry = makeEntry("FR-1", "")
     registerFraming(entry) match
       case Left(_: MissingPartyName) => ()
-      case other => fail(s"Expected MissingPartyName but got $other")
+      case other                     => fail(s"Expected MissingPartyName but got $other")
   }
 
   // L-3: a framing must have at least one decomposition element
   test("registerFraming refuses empty decomposition") {
     val empty = FramingDecomposition(
-      Vector.empty, "?", Vector.empty, Vector.empty, Vector.empty, Vector.empty)
+      Vector.empty,
+      "?",
+      Vector.empty,
+      Vector.empty,
+      Vector.empty,
+      Vector.empty
+    )
     registerFraming(makeEntry("FR-1", "Advocates", empty)) match
       case Left(_: EmptyDecomposition) => ()
-      case other => fail(s"Expected EmptyDecomposition but got $other")
+      case other                       => fail(s"Expected EmptyDecomposition but got $other")
   }
 
   // L-2: a valid framing is registered (not discarded)
@@ -126,8 +170,8 @@ class FramingTest extends FunSuite:
   // L-8: framings from different parties both remain in register unchanged
   // F-4: each party's framing is tracked separately; no silent deduplication
   test("two framings from different parties both remain in register") {
-    val e1 = makeEntry("FR-1", "Providers")
-    val e2 = makeEntry("FR-2", "Advocates")
+    val e1       = makeEntry("FR-1", "Providers")
+    val e2       = makeEntry("FR-2", "Advocates")
     val register = FramingRegister(Vector(e1, e2), Vector.empty, Vector.empty)
     assertEquals(register.framings.find(_.framingId == "FR-1"), Some(e1))
     assertEquals(register.framings.find(_.framingId == "FR-2"), Some(e2))
@@ -141,10 +185,11 @@ class FramingTest extends FunSuite:
     val register = FramingRegister(
       Vector(makeEntry("FR-1", "Providers")),
       Vector(makeDispute("DSP-1", Open)),
-      Vector.empty)
+      Vector.empty
+    )
     arbitrate(register) match
       case Left(_: DisputeNotResolved) => ()
-      case other => fail(s"Expected DisputeNotResolved but got $other")
+      case other                       => fail(s"Expected DisputeNotResolved but got $other")
   }
 
   // A-5: UnderReview disputes also block arbitration
@@ -152,31 +197,32 @@ class FramingTest extends FunSuite:
     val register = FramingRegister(
       Vector(makeEntry("FR-1", "Providers")),
       Vector(makeDispute("DSP-1", UnderReview)),
-      Vector.empty)
+      Vector.empty
+    )
     arbitrate(register) match
       case Left(_: DisputeNotResolved) => ()
-      case other => fail(s"Expected DisputeNotResolved but got $other")
+      case other                       => fail(s"Expected DisputeNotResolved but got $other")
   }
 
   // L-6: all raised factors must be placed before arbitration can resolve
   test("arbitrate refuses when a factor has no placement") {
     val register = FramingRegister(
-      Vector(makeEntry("FR-1", "Providers",
-        makeDecomposition(factors = Vector("wage parity")))),
+      Vector(makeEntry("FR-1", "Providers", makeDecomposition(factors = Vector("wage parity")))),
       Vector(makeDispute("DSP-1", Resolved)),
-      Vector.empty)
+      Vector.empty
+    )
     arbitrate(register) match
       case Left(_: FactorNotPlaced) => ()
-      case other => fail(s"Expected FactorNotPlaced but got $other")
+      case other                    => fail(s"Expected FactorNotPlaced but got $other")
   }
 
   // A-5, L-6: arbitration succeeds when disputes resolved and factors placed
   test("arbitrate succeeds when disputes resolved and factors placed") {
     val register = FramingRegister(
-      Vector(makeEntry("FR-1", "Providers",
-        makeDecomposition(factors = Vector("wage parity")))),
+      Vector(makeEntry("FR-1", "Providers", makeDecomposition(factors = Vector("wage parity")))),
       Vector(makeDispute("DSP-1", Resolved)),
-      Vector(makePlacement("wage parity", "Providers")))
+      Vector(makePlacement("wage parity", "Providers"))
+    )
     assertEquals(arbitrate(register), Right(register))
   }
 
@@ -192,7 +238,8 @@ class FramingTest extends FunSuite:
     val actors = Vector(
       "Licensed Child Care Provider",
       "Direct Care Worker",
-      "MN Department of Human Services")
+      "MN Department of Human Services"
+    )
     for actor <- actors do
       val entry = makeEntry(s"FR-$actor", actor)
       assert(registerFraming(entry).isRight, s"$actor framing should register")

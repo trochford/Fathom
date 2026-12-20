@@ -68,13 +68,13 @@ class LoadManifestTest extends FunSuite:
   test("valid manifest parses to BindingManifest with correct fields") {
     loadManifest(validJson) match
       case Right(m) =>
-        assertEquals(m.manifestId,       "test-mn-v1")
-        assertEquals(m.manifestVersion,  "1.0")
-        assertEquals(m.questioner,       "MN DHS")
+        assertEquals(m.manifestId, "test-mn-v1")
+        assertEquals(m.manifestVersion, "1.0")
+        assertEquals(m.questioner, "MN DHS")
         assertEquals(m.objectives.length, 1)
-        assertEquals(m.objectives.head.party,     "MN DHS")
+        assertEquals(m.objectives.head.party, "MN DHS")
         assertEquals(m.objectives.head.provenance, Provenance.Stipulated)
-        assertEquals(m.horizon.years,    3.0)
+        assertEquals(m.horizon.years, 3.0)
         assertEquals(m.targetUnit.alternativeDefinitions, Vector("licensed slot"))
         assertEquals(m.targetUnit.scope, "Minnesota, 2024-2027")
         assertEquals(m.actors.head.actorId, "PROV")
@@ -89,10 +89,11 @@ class LoadManifestTest extends FunSuite:
     // Build a manifest where the first objective has no provenance field.
     val noProvJson = validJson.replace(
       """"provenance": "Stipulated",""" + "\n" + """      "party": "MN DHS"""",
-      """"party": "MN DHS"""")
+      """"party": "MN DHS""""
+    )
     loadManifest(noProvJson) match
       case Left(MissingProvenance(_)) => ()
-      case other => fail(s"Expected MissingProvenance but got $other")
+      case other                      => fail(s"Expected MissingProvenance but got $other")
   }
 
   // ─── A-1: Stipulated requires party ───────────────────────────────────────
@@ -103,7 +104,7 @@ class LoadManifestTest extends FunSuite:
     // party is blank → Stipulated binding with no named party
     loadManifest(json) match
       case Left(MissingParty(_)) => ()
-      case other => fail(s"Expected MissingParty but got $other")
+      case other                 => fail(s"Expected MissingParty but got $other")
   }
 
   // A-1
@@ -115,31 +116,30 @@ class LoadManifestTest extends FunSuite:
     if json.contains("MN DHS") && !json.contains("\"party\"") then
       loadManifest(json) match
         case Left(MissingParty(_)) => ()
-        case other => fail(s"Expected MissingParty but got $other")
+        case other                 => fail(s"Expected MissingParty but got $other")
     else
       // The replace didn't remove the party field — skip to avoid false assertion.
       // The previous test covers the blank-party case.
-      ()
+      (
+    )
   }
 
   // ─── ADR-0007: scope required ─────────────────────────────────────────────
 
   // ADR-0007
   test("actor with blank scope returns MissingScope") {
-    val json = validJson.replace(""""scope": "MN licensed providers"""",
-                                  """"scope": """"")
+    val json = validJson.replace(""""scope": "MN licensed providers"""", """"scope": """"")
     loadManifest(json) match
       case Left(MissingScope(_)) => ()
-      case other => fail(s"Expected MissingScope but got $other")
+      case other                 => fail(s"Expected MissingScope but got $other")
   }
 
   // ADR-0007
   test("targetUnit with blank scope returns MissingScope") {
-    val json = validJson.replace(""""scope": "Minnesota, 2024-2027"""",
-                                  """"scope": """"")
+    val json = validJson.replace(""""scope": "Minnesota, 2024-2027"""", """"scope": """"")
     loadManifest(json) match
       case Left(MissingScope(_)) => ()
-      case other => fail(s"Expected MissingScope but got $other")
+      case other                 => fail(s"Expected MissingScope but got $other")
   }
 
   // ─── Parse errors ──────────────────────────────────────────────────────────
@@ -147,31 +147,31 @@ class LoadManifestTest extends FunSuite:
   test("blank JSON returns ParseError") {
     loadManifest("   ") match
       case Left(ParseError(_)) => ()
-      case other => fail(s"Expected ParseError but got $other")
+      case other               => fail(s"Expected ParseError but got $other")
   }
 
   test("malformed JSON returns ParseError") {
     loadManifest("{not valid json}") match
       case Left(ParseError(_)) => ()
-      case other => fail(s"Expected ParseError but got $other")
+      case other               => fail(s"Expected ParseError but got $other")
   }
 
   test("JSON array at root returns ParseError") {
     loadManifest("[]") match
       case Left(ParseError(_)) => ()
-      case other => fail(s"Expected ParseError but got $other")
+      case other               => fail(s"Expected ParseError but got $other")
   }
 
   test("invalid provenance value returns ParseError") {
     val json = validJson.replace(""""Stipulated"""", """"NotAProvenance"""")
     loadManifest(json) match
       case Left(ParseError(_)) => ()
-      case other => fail(s"Expected ParseError but got $other")
+      case other               => fail(s"Expected ParseError but got $other")
   }
 
   test("invalid evidenceCutoff date returns ParseError") {
     val json = validJson.replace(""""2024-12-01"""", """"not-a-date"""")
     loadManifest(json) match
       case Left(ParseError(_)) => ()
-      case other => fail(s"Expected ParseError but got $other")
+      case other               => fail(s"Expected ParseError but got $other")
   }

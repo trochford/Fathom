@@ -18,7 +18,8 @@ final case class ChoiceSetChange(
     addedOptions: Vector[OptionId],
     removedOptions: Vector[OptionId],
     description: String,
-    triggerCard: TriggerCard) extends FathomWarning
+    triggerCard: TriggerCard
+) extends FathomWarning
 
 // K-2: Plan narrows gap on an attribute not measured in the data.
 final case class HiddenAttribute(
@@ -26,7 +27,8 @@ final case class HiddenAttribute(
     attributeLabel: String,
     planId: String,
     description: String,
-    triggerCard: TriggerCard) extends FathomWarning
+    triggerCard: TriggerCard
+) extends FathomWarning
 
 // K-3: Input pushed beyond the historical range.
 final case class OutOfRange(
@@ -35,7 +37,8 @@ final case class OutOfRange(
     historicalRange: (Double, Double),
     projectedValue: Double,
     description: String,
-    triggerCard: TriggerCard) extends FathomWarning
+    triggerCard: TriggerCard
+) extends FathomWarning
 
 // K-4: An authority is modelled as a fixed environment (not a responding actor).
 final case class ResponderHeldFixed(
@@ -43,14 +46,16 @@ final case class ResponderHeldFixed(
     actorId: String,
     heldFixedAs: String,
     description: String,
-    triggerCard: TriggerCard) extends FathomWarning
+    triggerCard: TriggerCard
+) extends FathomWarning
 
 // K-5: Shared worker pool flag raised.
 final case class SharedPool(
     warningId: String,
     affectedSectors: Vector[String],
     description: String,
-    triggerCard: TriggerCard) extends FathomWarning
+    triggerCard: TriggerCard
+) extends FathomWarning
 
 // ─── Trigger card (K-6) ───────────────────────────────────────────────────────
 // Each warning carries a trigger card: indicator, threshold, review date, claims.
@@ -60,4 +65,5 @@ final case class TriggerCard(
     threshold: String,
     reviewDate: java.time.LocalDate,
     linkedClaimIds: Vector[String],
-    rationale: String)
+    rationale: String
+)

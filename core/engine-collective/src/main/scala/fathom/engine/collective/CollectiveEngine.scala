@@ -7,66 +7,89 @@ import fathom.manifest.*
 // staff_floor, staff_ceiling, typeMechanism, sweep
 
 // ─── N_min: staff floor (staffing accounting formula) ────────────────────────
-// N_min = min over age mixes m and ratio rules r:
+// N_min = min over feasible age mixes M and ratio rules r:
 //           Σ_b ( Δ slots_b(m) / r_b )
-// S1 (acceptance scenario): result must have conditions listing M, r, K, H, w_p.
+// D-3: minimising over feasible mixes gives the most favourable (lowest) floor.
+// S1: result must have conditions listing M, r, K, H, w_p.
 
 def staffFloor(
     slots: SlotDelta,
     ratioRules: RatioRules,
-    ageMix: AgeMix): StaffNeeded =
-  val bandContributions = slots.slotsByAgeBand.map { (band, slotCount) =>
-    val ratio    = ratioRules.ratioByAgeBand.getOrElse(band, 1.0)
-    val mixWeight = ageMix.weights.getOrElse(band, 1.0)
-    math.ceil(slotCount.toDouble * mixWeight / ratio).toInt
-  }
-  val total = bandContributions.sum
+    ageMixes: Vector[AgeMix]
+): StaffNeeded =
+  def floorForMix(ageMix: AgeMix): Int =
+    slots.slotsByAgeBand.map { (band, slotCount) =>
+      val ratio     = ratioRules.ratioByAgeBand.getOrElse(band, 1.0)
+      val mixWeight = ageMix.weights.getOrElse(band, 1.0)
+      math.ceil(slotCount.toDouble * mixWeight / ratio).toInt
+    }.sum
+  val candidates = if ageMixes.isEmpty then Vector(AgeMix(Map.empty)) else ageMixes
+  val minFloor   = candidates.map(floorForMix).min
+  val bestMix    = candidates.minBy(floorForMix)
   StaffNeeded(
-    value = total,
+    value = minFloor,
     conditions = Vector(
-      s"age mix: ${ageMix.weights.mkString(", ")}",
+      s"age mix (minimising): ${bestMix.weights.mkString(", ")}",
       s"ratio rules: ${ratioRules.source} effective ${ratioRules.effectiveDate}",
       s"slots requested: ${slots.slotsByAgeBand.values.sum}"
     )
   )
 
 // ─── S_max: staff ceiling (capacity accounting formula) ──────────────────────
-// S_max = Σ_k max over historical years H: g_k(year, wage_p)
+// S_max = Σ_k max_t g_k(t, w_p)
+// D-3: g_k(t, w_p) = net growth (headcount(t+h) − headcount(t)) in years where
+//   the actual wage was at or below the proposed wage.  Years with wageByYear
+//   absent are treated as eligible (conservative).
+// D-3: raising the proposed wage can only add eligible years, never remove them,
+//   so S_max is non-decreasing in the proposed wage.
 
 def staffCeiling(
     workerPools: Map[String, WorkerPool],
     historicalYears: Set[Int],
-    wageProposal: WageProposal): StaffAvailable =
-  val maxByPool = workerPools.values.map { pool =>
-    val historicalMax = pool.headcountByYear
-      .filter { (year, _) => historicalYears.contains(year) }
-      .values
-      .maxOption
-      .getOrElse(0)
-    historicalMax
+    wageProposal: WageProposal,
+    horizon: Int
+): StaffAvailable =
+  val maxGrowthByPool = workerPools.values.map { pool =>
+    val eligibleYears = historicalYears.filter { yr =>
+      pool.wageByYear.get(yr).forall(_ <= wageProposal.proposedWage)
+    }
+    val growths = eligibleYears.flatMap { startYr =>
+      val endYr = startYr + horizon
+      if !historicalYears.contains(endYr) then None
+      else if !pool.wageByYear.get(endYr).forall(_ <= wageProposal.proposedWage) then None
+      else
+        val startCount = pool.headcountByYear.getOrElse(startYr, 0)
+        val endCount   = pool.headcountByYear.getOrElse(endYr, 0)
+        Some(math.max(0, endCount - startCount))
+    }
+    growths.maxOption.getOrElse(0)
   }
-  val total = maxByPool.sum
   StaffAvailable(
-    value = total,
+    value = maxGrowthByPool.sum,
     conditions = Vector(
       s"sectors: ${workerPools.keys.mkString(", ")}",
       s"historical years: ${historicalYears.toSeq.sorted.mkString(", ")}",
+      s"horizon: $horizon years",
       s"proposed wage: ${wageProposal.proposedWage} ${wageProposal.currency}"
     )
   )
 
 // ─── Exclusion rule (FR-E-3) ──────────────────────────────────────────────────
-// Issue an AccountingExcluded claim when S_max < N_min.
+// Issue a CapacityBounded claim when S_max < N_min.
+// D-2, E-3: comparing floor and ceiling assumes the historical range transfers,
+// so the warrant is CapacityBounded (not AccountingExcluded, which is reserved
+// for arithmetic identities alone).
 
 def excludeIfStaffingGap(
     floor: StaffNeeded,
-    ceiling: StaffAvailable): Option[StaffingExclusion] =
+    ceiling: StaffAvailable
+): Option[StaffingExclusion] =
   if ceiling.value < floor.value then
     Some(StaffingExclusion(
       floor = floor,
       ceiling = ceiling,
       conditions = floor.conditions ++ ceiling.conditions,
-      warrantState = AccountingExcluded
+      warrantState = CapacityBounded
     ))
   else
     None

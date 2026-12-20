@@ -6,8 +6,8 @@ package fathom.types
 
 sealed trait WarrantState
 
-/** An accounting identity holds and its terms are measured; impossible to
-  * exceed by plan design. */
+/** An accounting identity holds and its terms are measured; impossible to exceed by plan design.
+  */
 case object AccountingExcluded extends WarrantState
 
 /** Supply or capacity is bounded by an operational constraint. */

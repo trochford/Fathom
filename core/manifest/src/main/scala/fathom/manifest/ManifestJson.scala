@@ -13,7 +13,7 @@ private sealed trait JValue
 private final case class JStr(v: String)                   extends JValue
 private final case class JNum(v: Double)                   extends JValue
 private final case class JBool(v: Boolean)                 extends JValue
-private case object JNull                                   extends JValue
+private case object JNull                                  extends JValue
 private final case class JObj(fields: Map[String, JValue]) extends JValue
 private final case class JArr(items: Vector[JValue])       extends JValue
 
@@ -31,7 +31,8 @@ private class JsonParser(input: String):
       throw IllegalArgumentException(s"Expected '$c' but reached end of input at $pos")
     if input(pos) != c then
       throw IllegalArgumentException(
-        s"Expected '$c' at position $pos, found '${input(pos)}'")
+        s"Expected '$c' at position $pos, found '${input(pos)}'"
+      )
     pos += 1
 
   def parseValue(): JValue =
@@ -65,7 +66,7 @@ private class JsonParser(input: String):
   private def parseObjectFields(acc: Map[String, JValue]): Map[String, JValue] =
     skipWs()
     expect('"')
-    val key   = parseStringContent()
+    val key = parseStringContent()
     expect(':')
     val value = parseValue()
     val next  = acc + (key -> value)
@@ -105,9 +106,9 @@ private class JsonParser(input: String):
     while pos < input.length && input(pos) != '"' do
       if input(pos) == '\\' && pos + 1 < input.length then
         input(pos + 1) match
-          case '"'  => sb += '"';  pos += 2
+          case '"'  => sb += '"'; pos += 2
           case '\\' => sb += '\\'; pos += 2
-          case '/'  => sb += '/';  pos += 2
+          case '/'  => sb += '/'; pos += 2
           case 'n'  => sb += '\n'; pos += 2
           case 'r'  => sb += '\r'; pos += 2
           case 't'  => sb += '\t'; pos += 2
@@ -166,7 +167,10 @@ private def fArr(obj: JObj, key: String, path: String): Either[ManifestError, Ve
     case None          => Left(ParseError(s"$path.$key is required"))
 
 private def fStrArr(
-    obj: JObj, key: String, path: String): Either[ManifestError, Vector[String]] =
+    obj: JObj,
+    key: String,
+    path: String
+): Either[ManifestError, Vector[String]] =
   fArr(obj, key, path).flatMap { items =>
     items.zipWithIndex.foldLeft[Either[ManifestError, Vector[String]]](Right(Vector.empty)) {
       case (acc, (JStr(s), _)) => acc.map(_ :+ s)
@@ -177,22 +181,25 @@ private def fStrArr(
 // B-1: missing provenance field on any binding → MissingProvenance.
 private def fProvenance(obj: JObj, path: String): Either[ManifestError, Provenance] =
   obj.fields.get("provenance") match
-    case None          => Left(MissingProvenance(path))
+    case None => Left(MissingProvenance(path))
     case Some(JStr(s)) =>
       Provenance.values.find(_.toString == s)
         .toRight(ParseError(s"$path.provenance: unknown value '$s'"))
-    case Some(_)       => Left(ParseError(s"$path.provenance must be a string"))
+    case Some(_) => Left(ParseError(s"$path.provenance must be a string"))
 
 // A-1: Stipulated binding must name a party.
 private def fParty(
-    obj: JObj, prov: Provenance, path: String): Either[ManifestError, String] =
+    obj: JObj,
+    prov: Provenance,
+    path: String
+): Either[ManifestError, String] =
   obj.fields.get("party") match
-    case Some(JStr(s)) if !s.isBlank             => Right(s)
+    case Some(JStr(s)) if !s.isBlank                    => Right(s)
     case Some(JStr(_)) if prov == Provenance.Stipulated => Left(MissingParty(path))
-    case Some(JStr(s))                           => Right(s)
-    case None if prov == Provenance.Stipulated   => Left(MissingParty(path))
-    case None                                    => Right("")
-    case Some(_)                                 => Left(ParseError(s"$path.party must be a string"))
+    case Some(JStr(s))                                  => Right(s)
+    case None if prov == Provenance.Stipulated          => Left(MissingParty(path))
+    case None                                           => Right("")
+    case Some(_) => Left(ParseError(s"$path.party must be a string"))
 
 private def fDate(s: String, path: String): Either[ManifestError, LocalDate] =
   scala.util.Try(LocalDate.parse(s)).toEither
@@ -204,37 +211,37 @@ private def parseObjective(v: JValue, path: String): Either[ManifestError, Objec
   v match
     case obj: JObj =>
       for
-        id    <- fStr(obj, "id",          path)
+        id    <- fStr(obj, "id", path)
         desc  <- fStr(obj, "description", path)
-        prov  <- fProvenance(obj,          path)
-        party <- fParty(obj, prov,         path)
+        prov  <- fProvenance(obj, path)
+        party <- fParty(obj, prov, path)
       yield Objective(id, desc, prov, party)
     case _ => Left(ParseError(s"$path must be a JSON object"))
 
 private def parseHorizon(obj: JObj, path: String): Either[ManifestError, Horizon] =
   for
-    years <- fDbl(obj, "years",       path)
+    years <- fDbl(obj, "years", path)
     desc  <- fStr(obj, "description", path)
-    prov  <- fProvenance(obj,          path)
+    prov  <- fProvenance(obj, path)
   yield Horizon(years, desc, prov)
 
 private def parseTargetUnit(obj: JObj, path: String): Either[ManifestError, TargetUnit] =
   for
-    primary  <- fStr(obj, "primaryDefinition",    path)
-    alts     <- fStrArr(obj, "alternativeDefinitions", path)
-    prov     <- fProvenance(obj,                   path)
-    scope    <- fStr(obj, "scope",                path)
+    primary <- fStr(obj, "primaryDefinition", path)
+    alts    <- fStrArr(obj, "alternativeDefinitions", path)
+    prov    <- fProvenance(obj, path)
+    scope   <- fStr(obj, "scope", path)
   yield TargetUnit(primary, alts, prov, scope)
 
 private def parseActor(v: JValue, path: String): Either[ManifestError, ActorEntry] =
   v match
     case obj: JObj =>
       for
-        id    <- fStr(obj, "actorId",  path)
-        unit  <- fStr(obj, "unit",     path)
-        role  <- fStr(obj, "role",     path)
-        scope <- fStr(obj, "scope",    path)
-        prov  <- fProvenance(obj,       path)
+        id    <- fStr(obj, "actorId", path)
+        unit  <- fStr(obj, "unit", path)
+        role  <- fStr(obj, "role", path)
+        scope <- fStr(obj, "scope", path)
+        prov  <- fProvenance(obj, path)
       yield ActorEntry(id, unit, role, scope, prov)
     case _ => Left(ParseError(s"$path must be a JSON object"))
 
@@ -242,31 +249,35 @@ private def parseHeldFixed(v: JValue, path: String): Either[ManifestError, HeldF
   v match
     case obj: JObj =>
       for
-        id    <- fStr(obj, "systemId",    path)
+        id    <- fStr(obj, "systemId", path)
         desc  <- fStr(obj, "description", path)
-        prov  <- fProvenance(obj,          path)
-        scope <- fStr(obj, "scope",       path)
+        prov  <- fProvenance(obj, path)
+        scope <- fStr(obj, "scope", path)
       yield HeldFixed(id, desc, prov, scope)
     case _ => Left(ParseError(s"$path must be a JSON object"))
 
 private def parseInterfaceVariable(
-    v: JValue, path: String): Either[ManifestError, InterfaceVariable] =
+    v: JValue,
+    path: String
+): Either[ManifestError, InterfaceVariable] =
   v match
     case obj: JObj =>
       for
-        id    <- fStr(obj, "variableId",  path)
+        id    <- fStr(obj, "variableId", path)
         desc  <- fStr(obj, "description", path)
-        owner <- fStr(obj, "owner",       path)
-        prov  <- fProvenance(obj,          path)
-        scope <- fStr(obj, "scope",       path)
+        owner <- fStr(obj, "owner", path)
+        prov  <- fProvenance(obj, path)
+        scope <- fStr(obj, "scope", path)
       yield InterfaceVariable(id, desc, owner, prov, scope)
     case _ => Left(ParseError(s"$path must be a JSON object"))
 
 // ── parseObjArray: parse a homogeneous array of objects ───────────────────────
 
 private def parseObjArray[A](
-    root: JObj, key: String,
-    parser: (JValue, String) => Either[ManifestError, A]): Either[ManifestError, Vector[A]] =
+    root: JObj,
+    key: String,
+    parser: (JValue, String) => Either[ManifestError, A]
+): Either[ManifestError, Vector[A]] =
   fArr(root, key, "root").flatMap { items =>
     items.zipWithIndex.foldLeft[Either[ManifestError, Vector[A]]](Right(Vector.empty)) {
       case (acc, (item, i)) => acc.flatMap(as => parser(item, s"$key[$i]").map(as :+ _))
@@ -277,23 +288,35 @@ private def parseObjArray[A](
 
 private[manifest] def parseManifest(root: JObj): Either[ManifestError, BindingManifest] =
   for
-    mId       <- fStr(root, "manifestId",           "root")
-    mVer      <- fStr(root, "manifestVersion",      "root")
-    question  <- fStr(root, "question",             "root")
-    questioner<- fStr(root, "questioner",           "root")
-    objs      <- parseObjArray(root, "objectives",  parseObjective)
-    hzObj     <- fObj(root, "horizon",              "root")
-    horizon   <- parseHorizon(hzObj,                "horizon")
-    tuObj     <- fObj(root, "targetUnit",           "root")
-    tu        <- parseTargetUnit(tuObj,             "targetUnit")
-    acts      <- parseObjArray(root, "actors",      parseActor)
-    hf        <- parseObjArray(root, "heldFixed",   parseHeldFixed)
-    ivs       <- parseObjArray(root, "interfaceVariables", parseInterfaceVariable)
-    asmV      <- fStr(root, "assumptionsListVersion","root")
-    cutStr    <- fStr(root, "evidenceCutoff",       "root")
-    cutoff    <- fDate(cutStr,                      "evidenceCutoff")
-  yield BindingManifest(mId, mVer, question, questioner, objs, horizon, tu,
-                        acts, hf, ivs, asmV, cutoff)
+    mId        <- fStr(root, "manifestId", "root")
+    mVer       <- fStr(root, "manifestVersion", "root")
+    question   <- fStr(root, "question", "root")
+    questioner <- fStr(root, "questioner", "root")
+    objs       <- parseObjArray(root, "objectives", parseObjective)
+    hzObj      <- fObj(root, "horizon", "root")
+    horizon    <- parseHorizon(hzObj, "horizon")
+    tuObj      <- fObj(root, "targetUnit", "root")
+    tu         <- parseTargetUnit(tuObj, "targetUnit")
+    acts       <- parseObjArray(root, "actors", parseActor)
+    hf         <- parseObjArray(root, "heldFixed", parseHeldFixed)
+    ivs        <- parseObjArray(root, "interfaceVariables", parseInterfaceVariable)
+    asmV       <- fStr(root, "assumptionsListVersion", "root")
+    cutStr     <- fStr(root, "evidenceCutoff", "root")
+    cutoff     <- fDate(cutStr, "evidenceCutoff")
+  yield BindingManifest(
+    mId,
+    mVer,
+    question,
+    questioner,
+    objs,
+    horizon,
+    tu,
+    acts,
+    hf,
+    ivs,
+    asmV,
+    cutoff
+  )
 
 // ── Entry point: parse JSON string into JValue ────────────────────────────────
 

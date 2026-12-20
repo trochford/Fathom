@@ -18,8 +18,12 @@ object Units:
     val total   = exps.sum
     exps.map(_ / total)
 
-  /** beta = k·a/s² compounds value sensitivity with caution. The absence of
-    * any inverse constructor records that the reduction is lossy. */
+  /** beta = k·a/s² compounds value sensitivity with caution. The absence of any inverse constructor
+    * records that the reduction is lossy.
+    */
   final case class Accumulator[U <: RewardUnit](
-      sensitivity: Double, boundary: Double, diffusion: Double):
+      sensitivity: Double,
+      boundary: Double,
+      diffusion: Double
+  ):
     def asInvTemp: InvTemp[U] = sensitivity * boundary / diffusion

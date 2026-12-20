@@ -16,39 +16,44 @@ enum CareSubsector:
 
 final case class SubsectorRecord(
     subsector: CareSubsector,
-    headcountByYear: Map[Int, Int],      // historical year → worker count
+    headcountByYear: Map[Int, Int], // historical year → worker count
     scope: String,
-    provenance: Provenance)              // must be Measured or Stipulated
+    provenance: Provenance
+) // must be Measured or Stipulated
 
 final case class SharedWorkerPool(
     sectors: Vector[SubsectorRecord],
-    totalByYear: Map[Int, Int],          // derived: sum across sectors
+    totalByYear: Map[Int, Int], // derived: sum across sectors
     evidenceCutoff: java.time.LocalDate,
-    sourceDatasetIds: Vector[String],    // SD-2, SD-6
-    provenance: Provenance)
+    sourceDatasetIds: Vector[String], // SD-2, SD-6
+    provenance: Provenance
+)
 
 // A SharedPool warning (K-5) is raised when a plan's staffing demand touches
 // workers counted in more than one sector of the shared pool.
 final case class SharedPoolWarning(
     affectedSectors: Vector[CareSubsector],
     description: String,
-    warrantState: WarrantState)          // CapacityBounded
+    warrantState: WarrantState
+) // CapacityBounded
 
 // ─── Pool constructor (FR-F-1) ────────────────────────────────────────────────
 
 def buildSharedPool(
     sectors: Vector[SubsectorRecord],
-    evidenceCutoff: java.time.LocalDate): SharedWorkerPool =
+    evidenceCutoff: java.time.LocalDate
+): SharedWorkerPool =
   val allYears = sectors.flatMap(_.headcountByYear.keys).toSet
   val totalByYear = allYears.map { year =>
     year -> sectors.flatMap(_.headcountByYear.get(year)).sum
   }.toMap
   SharedWorkerPool(
-    sectors         = sectors,
-    totalByYear     = totalByYear,
-    evidenceCutoff  = evidenceCutoff,
+    sectors = sectors,
+    totalByYear = totalByYear,
+    evidenceCutoff = evidenceCutoff,
     sourceDatasetIds = Vector("SD-2", "SD-6"),
-    provenance      = weakestProvenance(sectors.map(_.provenance)))
+    provenance = weakestProvenance(sectors.map(_.provenance))
+  )
 
 // Return the provenance class with the weakest epistemic weight.
 // Order: Stipulated > Assumed > Estimated > Elicited > Measured > Imported
@@ -66,11 +71,13 @@ private def weakestProvenance(ps: Vector[Provenance]): Provenance =
 
 final case class PlanWorkerDemand(
     planId: String,
-    demandBySubsector: Map[CareSubsector, Int])
+    demandBySubsector: Map[CareSubsector, Int]
+)
 
 def sharedPoolFlag(
     demand: PlanWorkerDemand,
-    pool: SharedWorkerPool): Option[SharedPoolWarning] =
+    pool: SharedWorkerPool
+): Option[SharedPoolWarning] =
   val touched = demand.demandBySubsector
     .filter { (_, count) => count > 0 }
     .keys
@@ -80,6 +87,7 @@ def sharedPoolFlag(
       affectedSectors = touched,
       description =
         s"Plan ${demand.planId} draws workers from ${touched.mkString(", ")}; " +
-        "shared-pool capacity may be over-counted.",
-      warrantState = CapacityBounded))
+          "shared-pool capacity may be over-counted.",
+      warrantState = CapacityBounded
+    ))
   else None

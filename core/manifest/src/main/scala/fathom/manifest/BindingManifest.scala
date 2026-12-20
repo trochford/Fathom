@@ -10,44 +10,50 @@ final case class Objective(
     id: String,
     description: String,
     provenance: Provenance,
-    party: String)             // named party; every objective is stipulated
+    party: String
+) // named party; every objective is stipulated
 
 final case class Horizon(
     years: Double,
     description: String,
-    provenance: Provenance)
+    provenance: Provenance
+)
 
 final case class TargetUnit(
     primaryDefinition: String,
-    alternativeDefinitions: Vector[String],  // A-2: alternatives must be listed
+    alternativeDefinitions: Vector[String], // A-2: alternatives must be listed
     provenance: Provenance,
-    scope: String)                           // ADR-0007: every binding names scope
+    scope: String
+) // ADR-0007: every binding names scope
 
 final case class ActorEntry(
     actorId: String,
-    unit: String,              // unit declaration (CBS §12.1)
+    unit: String, // unit declaration (CBS §12.1)
     role: String,
     scope: String,
-    provenance: Provenance)
+    provenance: Provenance
+)
 
 final case class HeldFixed(
     systemId: String,
     description: String,
     provenance: Provenance,
-    scope: String)
+    scope: String
+)
 
 final case class InterfaceVariable(
     variableId: String,
     description: String,
-    owner: String,             // which engine "owns" this variable (CBS §12.1)
+    owner: String, // which engine "owns" this variable (CBS §12.1)
     provenance: Provenance,
-    scope: String)
+    scope: String
+)
 
 final case class BindingManifest(
     manifestId: String,
     manifestVersion: String,
     question: String,
-    questioner: String,        // named party (A-1)
+    questioner: String, // named party (A-1)
     objectives: Vector[Objective],
     horizon: Horizon,
     targetUnit: TargetUnit,
@@ -55,4 +61,5 @@ final case class BindingManifest(
     heldFixed: Vector[HeldFixed],
     interfaceVariables: Vector[InterfaceVariable],
     assumptionsListVersion: String,
-    evidenceCutoff: java.time.LocalDate)
+    evidenceCutoff: java.time.LocalDate
+)

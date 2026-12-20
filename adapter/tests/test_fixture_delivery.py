@@ -1,6 +1,7 @@
 # Integration test: load and verify the syn-state delivery-01 fixture.
 # Exercises delivery.load_manifest and verify_files against real fixture files.
 # DR-7: synthetic_flag must be Y on every record.
+import contextlib
 import pathlib
 import statistics
 
@@ -179,10 +180,8 @@ def test_dr3_care_worker_median_wage_near_thirteen_per_hour() -> None:
             continue
         fields = line.split("|")
         if fields[soc_idx].strip() == "39-9011":
-            try:
+            with contextlib.suppress(ValueError):
                 wages.append(float(fields[med_idx]))
-            except ValueError:
-                pass
     assert wages, "SOC 39-9011 must have wage records (DR-3)"
     median_wage = statistics.median(wages)
     assert 10.0 <= median_wage <= 20.0, (
@@ -286,10 +285,14 @@ def test_sd5_training_pipeline_data_present() -> None:
         1 for line in enrl_lines[1:]
         if line.strip() and line.split("|")[exit_idx].strip() == "CMP"
     )
-    assert completions > 0, "SD-5: enrollment file must have completed credential records"
+    assert completions > 0, (
+        "SD-5: enrollment file must have completed credential records"
+    )
 
     cred_lines = cred_file.read_text().splitlines()
     assert len(cred_lines) > 1, "SD-5: credential eligibility file must have records"
     cred_header = cred_lines[0].split("|")
-    assert "SECTOR_CD" in cred_header, "SD-5: credential eligibility must have SECTOR_CD"
+    assert "SECTOR_CD" in cred_header, (
+        "SD-5: credential eligibility must have SECTOR_CD"
+    )
     assert "ROLE_CD" in cred_header, "SD-5: credential eligibility must have ROLE_CD"
