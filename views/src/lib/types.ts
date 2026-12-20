@@ -112,6 +112,68 @@ export interface ResearchOpportunity {
   reason: string | null;
 }
 
+// S7: shared worker pool (F-1, F-2, F-3)
+export interface SectorStudy {
+  studyId: string;
+  question: string;
+  informsPlans: string[];
+  indicativeCost: string;
+}
+
+export interface SharedWorkerPoolInfo {
+  sectors: string[];
+  sharedAssumption: string;
+  sectorsDrawnFrom: Record<string, string[]>; // planId → sectors
+  sharedStudy: SectorStudy;
+}
+
+// S8: constraint inventory (D-1, D-2, D-5, D-6)
+export interface ConstraintInventoryEntry {
+  constraintId: string;
+  actor: string;
+  boundQuantity: string;
+  bindingMechanismType: string;
+  claimCeiling: string;
+  historicalRange: string | null;
+  whatRelaxesIt: string;
+  relaxationCost: string;
+  isCannotOrWont: "cannot" | "wont";
+  ratifiedBy: string;
+  provenance: string;
+}
+
+// C-4, S5: rerun result
+export interface RerunVerdictChange {
+  planId: string;
+  before: Verdict;
+  after: Verdict;
+  status: "unchanged" | "changed" | "now-open";
+}
+
+export interface RerunResult {
+  addedAccountId: string;
+  addedAccountDescription: string;
+  changes: RerunVerdictChange[];
+  rerunTimeMs: number;
+}
+
+// G-1, G-2, S6: event fire result
+export interface ClaimReassessment {
+  claimId: string;
+  warrantState: string;
+  validityState: string;
+  dependencyPath: string[];
+}
+
+export interface EventFireResult {
+  eventId: string;
+  eventType: string;
+  description: string;
+  affectedClaims: ClaimReassessment[];
+  unaffectedClaims: string[];
+  firedAt: string;
+}
+
 // PlanRow: one row in the option screen (I-1, C-1, C-2, E-4, E-5, S4)
 export interface PlanRow {
   plan: Plan;

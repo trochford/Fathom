@@ -137,8 +137,71 @@ a.claim-link:hover { text-decoration: underline solid #333; }
 .depends-on-trigger-card { border-color: #c8b060; background: #fffef0; }
 .depends-on-trigger-card .warning-type-badge { background: #fff3cd; border-color: #c8a000; }
 
+/* S7: Connected sectors */
+.sector-badges { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.sector-badge { background: #e0f0ff; border: 1px solid #80b8e8; border-radius: 4px;
+                padding: .15rem .5rem; font-size: .85rem; font-weight: 600; }
+.shared-assumption { font-style: italic; color: #333; margin-bottom: 1rem; }
+.sector-draw-table { width: 100%; border-collapse: collapse; margin-bottom: .8rem; }
+.sector-draw-table th, .sector-draw-table td { padding: .4rem .6rem; border: 1px solid #ddd; }
+.sector-draw-table th { background: #f0f4f8; }
+.reach-note { font-size: .85rem; color: #555; border-left: 3px solid #80b8e8; padding-left: .6rem; }
+.study-details { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.study-details dt { font-weight: 600; }
+
+/* S8: Constraint inventory */
+.constraint-intro { margin-bottom: 1rem; }
+.constraint-note { font-style: italic; color: #555; margin-bottom: .6rem; }
+.constraint-entry { border: 1px solid #ddd; border-radius: 4px; padding: 1rem; margin-bottom: .8rem; }
+.constraint-cannot { border-color: #c9a0a0; background: #fff8f8; }
+.constraint-wont  { border-color: #c8b060; background: #fffef0; }
+.constraint-header { display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+.constraint-id { font-weight: 700; }
+.constraint-badge { border-radius: 4px; padding: .1rem .4rem; font-size: .8rem; font-weight: 700; }
+.constraint-badge-cannot { background: #ffe0e0; border: 1px solid #c9a0a0; color: #8b1a1a; }
+.constraint-badge-wont   { background: #fff3cd; border: 1px solid #c8a000; color: #554400; }
+.mechanism-type { font-size: .85rem; color: #555; }
+.constraint-details { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.constraint-details dt { font-weight: 600; }
+.no-constraints { color: #555; }
+
+/* C-3/S5: Analyst panel */
+.analyst-form, .event-form { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+.form-row { display: flex; flex-direction: column; gap: .2rem; }
+.form-row label { font-weight: 600; font-size: .9rem; }
+.form-row input, .form-row select { border: 1px solid #bbb; border-radius: 4px; padding: .4rem .6rem;
+                                     font-size: 1rem; }
+.analyst-submit, .event-submit { align-self: flex-start; background: #2a5a8a; color: #fff;
+                                  border: none; border-radius: 4px; padding: .4rem 1rem;
+                                  cursor: pointer; font-size: .9rem; }
+.analyst-submit:hover, .event-submit:hover { background: #1a4a7a; }
+.analyst-rerun-result, .event-fire-result { margin-top: .8rem; }
+.rerun-table { width: 100%; border-collapse: collapse; }
+.rerun-table th, .rerun-table td { padding: .35rem .6rem; border: 1px solid #ddd; }
+.rerun-table th { background: #f0f4f8; }
+.rerun-status-unchanged { color: #2a5a2a; }
+.rerun-status-changed   { color: #8b1a1a; font-weight: 600; }
+.rerun-status-now-open  { color: #554400; }
+.rerun-time { font-size: .8rem; color: #666; margin-bottom: .4rem; }
+
+/* G-2/S6: Change event panel */
+.reassessment-list { list-style: none; padding: 0; }
+.reassessment-item { border: 1px solid #c8b060; background: #fffef0; border-radius: 4px;
+                     padding: .8rem; margin-bottom: .6rem; }
+.claim-states { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem;
+                margin: .4rem 0; font-size: .9rem; }
+.claim-states dt { font-weight: 600; }
+.validity-under-reassessment { color: #8b6a00; font-weight: 700; }
+.dep-path { margin: .4rem 0 0 1.2rem; font-size: .85rem; }
+.no-affected { color: #555; }
+.unaffected-claims { font-size: .85rem; color: #666; margin-top: .6rem; }
+.event-fired-desc { margin-bottom: .3rem; }
+.event-fired-at { font-size: .8rem; color: #666; margin-bottom: .8rem; }
+
 @media (max-width: 600px) {
   .staffing-bounds { grid-template-columns: 1fr; }
   .glossary dl { grid-template-columns: 1fr; }
   .trigger-details { grid-template-columns: 1fr; }
+  .sector-draw-table { font-size: .85rem; }
+  .constraint-details, .study-details { grid-template-columns: 1fr; }
 }

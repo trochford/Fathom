@@ -1,11 +1,17 @@
 // Tests for view component renderers — watermark, standing line, check_render enforcement.
-// Requirement coverage: A-2, B-1, B-2, C-1, C-2, DR-7, E-4, E-5, H-1, H-2, I-1, I-2, I-3, I-4, I-5, NF-1, E-2, K-1, K-5, L-10, A-4, SC-3
+// Requirement coverage: A-2, B-1, B-2, C-1, C-2, C-3, C-4, D-1, D-5, DR-7, E-4, E-5,
+//   F-1, F-2, F-3, G-1, G-2, G-3, H-1, H-2, I-1, I-2, I-3, I-4, I-5, NF-1,
+//   E-2, K-1, K-5, L-10, A-4, SC-3, S5, S6, S7, S8
 import { describe, it, expect } from "vitest";
 import { renderPossibilityMap } from "../src/components/PossibilityMap.js";
 import { renderOptionScreen } from "../src/components/OptionScreen.js";
 import { renderTriggerCards, type PlanTriggerCard } from "../src/components/TriggerCards.js";
 import { renderResearchMenu } from "../src/components/ResearchMenu.js";
 import { renderGlossary, GLOSSARY_TERMS } from "../src/components/Glossary.js";
+import { renderAnalystPanel, renderRerunResult } from "../src/components/AnalystPanel.js";
+import { renderChangeEventPanel, renderEventFireResult } from "../src/components/ChangeEventPanel.js";
+import { renderConnectedSectors } from "../src/components/ConnectedSectors.js";
+import { renderConstraintInventory } from "../src/components/ConstraintInventory.js";
 import { STANDING_LINE } from "../src/lib/render.js";
 import type {
   Watermark,
@@ -16,6 +22,10 @@ import type {
   AccountResult,
   MeasurementDefResult,
   ClaimRecord,
+  SharedWorkerPoolInfo,
+  ConstraintInventoryEntry,
+  RerunResult,
+  EventFireResult,
 } from "../src/lib/types.js";
 
 const W: Watermark = {
@@ -521,5 +531,308 @@ describe("renderTriggerCards — Phase 3 (E-4)", () => {
   // backward compat: empty planTriggerCards
   it("renders correctly without planTriggerCards", () => {
     expect(() => renderTriggerCards({ warnings: [], watermark: W })).not.toThrow();
+  });
+});
+
+// ── Phase 4: C-3, C-4, S5 — Analyst panel ───────────────────────────────────
+
+const makeRerunResult = (): RerunResult => ({
+  addedAccountId: "A-ANALYST-TEST",
+  addedAccountDescription: "Analyst-added stub",
+  rerunTimeMs: 42,
+  changes: [
+    {
+      planId: "P-STATUS-QUO",
+      before: { type: "Misses", reason: "gap", upperBound: 0, target: 359 },
+      after: { type: "Misses", reason: "gap", upperBound: 0, target: 359 },
+      status: "unchanged",
+    },
+    {
+      planId: "P-PARITY",
+      before: { type: "DependsOn", variable: "sector-switching-fraction", range: [0, 0.8] },
+      after: { type: "DependsOn", variable: "sector-switching-fraction", range: [0, 0.8] },
+      status: "unchanged",
+    },
+  ],
+});
+
+describe("renderAnalystPanel — Phase 4 (C-3, C-4, S5)", () => {
+  // C-3/S5: form renders with accountId and description fields
+  it("C-3 renders analyst form with required fields", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain("analyst-account-id");
+    expect(html).toContain("analyst-description");
+    expect(html).toContain("Rerun");
+  });
+
+  it("contains watermark (DR-7)", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain("SYNTHETIC DATA");
+  });
+
+  it("contains standing line (I-5)", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain(STANDING_LINE);
+  });
+
+  // C-4/S5: rerun result shows plan-level verdict changes
+  it("C-4 renderRerunResult shows plan IDs and statuses", () => {
+    const html = renderRerunResult(makeRerunResult());
+    expect(html).toContain("P-STATUS-QUO");
+    expect(html).toContain("P-PARITY");
+    expect(html).toContain("unchanged");
+  });
+
+  // C-4/S5: rerun time shown
+  it("C-4 renderRerunResult shows rerun time", () => {
+    const html = renderRerunResult(makeRerunResult());
+    expect(html).toContain("42 ms");
+  });
+
+  // C-4/S5: S2 exclusion stays Misses label
+  it("S5 Misses verdict label appears in rerun result", () => {
+    const html = renderRerunResult(makeRerunResult());
+    expect(html).toContain("Misses");
+  });
+
+  // HTML escaping
+  it("HTML-escapes account description", () => {
+    const r: RerunResult = {
+      ...makeRerunResult(),
+      addedAccountDescription: '<script>alert("xss")</script>',
+    };
+    const html = renderRerunResult(r);
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+});
+
+// ── Phase 4: G-1, G-2, G-3, S6 — Change event panel ────────────────────────
+
+const makeEventFireResult = (): EventFireResult => ({
+  eventId: "EV00000003",
+  eventType: "WageParityEvent",
+  description: "MN wage parity supplement enacted.",
+  firedAt: "2026-12-20T00:00:00Z",
+  affectedClaims: [
+    {
+      claimId: "C-001",
+      warrantState: "CapacityBounded",
+      validityState: "UnderReassessment",
+      dependencyPath: ["SYN_SEC_LABOR_QTR", "SYN_OCC_WAGE_YR", "SYN_RULE_RATIO"],
+    },
+  ],
+  unaffectedClaims: ["C-002", "C-003"],
+});
+
+describe("renderChangeEventPanel — Phase 4 (G-1, G-2, G-3, S6)", () => {
+  // G-2/S6: form renders with event ID select
+  it("G-2 renders event form with event-id select", () => {
+    const html = renderChangeEventPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain("event-id-select");
+    expect(html).toContain("EV00000003");
+  });
+
+  it("contains watermark (DR-7)", () => {
+    const html = renderChangeEventPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain("SYNTHETIC DATA");
+  });
+
+  it("contains standing line (I-5)", () => {
+    const html = renderChangeEventPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain(STANDING_LINE);
+  });
+
+  // G-2/S6: event fire result shows C-001 as UnderReassessment
+  it("G-2 renderEventFireResult shows C-001 as UnderReassessment", () => {
+    const html = renderEventFireResult(makeEventFireResult());
+    expect(html).toContain("C-001");
+    expect(html).toContain("UnderReassessment");
+  });
+
+  // G-1/S6: dependency path shown
+  it("G-1 renderEventFireResult shows dependency path", () => {
+    const html = renderEventFireResult(makeEventFireResult());
+    expect(html).toContain("SYN_SEC_LABOR_QTR");
+    expect(html).toContain("SYN_RULE_RATIO");
+  });
+
+  // G-3/S6: warrant state shown separately from validity state
+  it("G-3 renderEventFireResult shows warrant state separately", () => {
+    const html = renderEventFireResult(makeEventFireResult());
+    expect(html).toContain("CapacityBounded");
+    expect(html).toContain("UnderReassessment");
+  });
+
+  // unaffected claims listed
+  it("renders unaffected claims", () => {
+    const html = renderEventFireResult(makeEventFireResult());
+    expect(html).toContain("C-002");
+  });
+
+  // empty affected claims
+  it("renders empty-state when no affected claims", () => {
+    const r: EventFireResult = { ...makeEventFireResult(), affectedClaims: [] };
+    const html = renderEventFireResult(r);
+    expect(html).toContain("No claims affected");
+  });
+});
+
+// ── Phase 4: F-1, F-2, F-3, S7 — Connected sectors ─────────────────────────
+
+const makeConnectedSectors = (): SharedWorkerPoolInfo => ({
+  sectors: ["CCARE", "ELDER", "DISABILITY", "K12"],
+  sharedAssumption:
+    "No simultaneous demand shock in adjacent sectors during the planning horizon.",
+  sectorsDrawnFrom: {
+    "P-STATUS-QUO": ["CCARE"],
+    "P-SUBSIDY": ["CCARE"],
+    "P-WAGE": ["CCARE", "ELDER", "DISABILITY"],
+    "P-PARITY": ["CCARE", "ELDER", "DISABILITY", "K12"],
+  },
+  sharedStudy: {
+    studyId: "RO-SWITCHING",
+    question: "What fraction of ELDER, DISABILITY and K12 workers would enter CCARE?",
+    informsPlans: ["P-STATUS-QUO", "P-SUBSIDY", "P-WAGE", "P-PARITY"],
+    indicativeCost: "$400,000–$600,000",
+  },
+});
+
+describe("renderConnectedSectors — Phase 4 (F-1, F-2, F-3, S7)", () => {
+  // F-1/S7: sector badges rendered
+  it("F-1 renders sector badges for all sectors", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html).toContain("CCARE");
+    expect(html).toContain("ELDER");
+    expect(html).toContain("DISABILITY");
+    expect(html).toContain("K12");
+  });
+
+  // F-2/S7: reach note says child care only
+  it("F-2 reach note mentions child care only restriction", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html.toLowerCase()).toContain("child care");
+  });
+
+  // F-3/S7: shared study rendered
+  it("F-3 renders shared study details", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html).toContain("RO-SWITCHING");
+    expect(html).toContain("$400,000–$600,000");
+  });
+
+  // F-3/S7: shared study informs all four plans
+  it("F-3 shared study informs all four plans", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html).toContain("P-PARITY");
+    expect(html).toContain("P-WAGE");
+  });
+
+  it("contains watermark (DR-7)", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html).toContain("SYNTHETIC DATA");
+  });
+
+  it("contains standing line (I-5)", () => {
+    const html = renderConnectedSectors({ info: makeConnectedSectors(), watermark: W });
+    expect(html).toContain(STANDING_LINE);
+  });
+});
+
+// ── Phase 4: D-1, D-5, S8 — Constraint inventory ────────────────────────────
+
+const makeConstraintEntries = (): ConstraintInventoryEntry[] => [
+  {
+    constraintId: "CON-HOME-PREF",
+    actor: "Families",
+    boundQuantity: "Take-up of center-based care",
+    bindingMechanismType: "InternalGovernance",
+    claimCeiling: "Directional",
+    historicalRange: "SYN_HH_SURVEY 2022–2023: 23% irregular hours",
+    whatRelaxesIt: "Availability of a free slot that fits work hours.",
+    relaxationCost: "No direct cost.",
+    isCannotOrWont: "wont",
+    ratifiedBy: "PENDING",
+    provenance: "Measured (SYN_HH_SURVEY)",
+  },
+  {
+    constraintId: "CON-PROV-EXPAND",
+    actor: "Licensed child care providers",
+    boundQuantity: "New licensed slots",
+    bindingMechanismType: "EmpiricalCapacity",
+    claimCeiling: "CapacityBounded",
+    historicalRange: "~45 days processing per INIT application",
+    whatRelaxesIt: "Increased DWLD licensing throughput.",
+    relaxationCost: "$2.1M–$3.4M additional funding.",
+    isCannotOrWont: "cannot",
+    ratifiedBy: "PENDING",
+    provenance: "Measured (SYN_LIC_APPLICATION.txt)",
+  },
+];
+
+describe("renderConstraintInventory — Phase 4 (D-1, D-5, S8)", () => {
+  // D-1/S8: cannot section rendered
+  it("D-1 renders cannot section for EmpiricalCapacity constraints", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain("CON-PROV-EXPAND");
+    expect(html).toContain("cannot");
+    expect(html).toContain("EmpiricalCapacity");
+  });
+
+  // D-5/S8: wont section rendered
+  it("D-5 renders wont section for InternalGovernance constraints", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain("CON-HOME-PREF");
+    expect(html).toContain("wont");
+    expect(html).toContain("InternalGovernance");
+  });
+
+  // D-5/S8: cannot vs wont distinction visible
+  it("S8 cannot and wont badges both present", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain("constraint-badge-cannot");
+    expect(html).toContain("constraint-badge-wont");
+  });
+
+  // D-1: historical range shown
+  it("D-1 historical range is rendered when present", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain("45 days processing");
+  });
+
+  // empty state
+  it("renders empty-state when no entries", () => {
+    const html = renderConstraintInventory({ entries: [], watermark: W });
+    expect(html).toContain("No constraints recorded");
+  });
+
+  it("contains watermark (DR-7)", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain("SYNTHETIC DATA");
+  });
+
+  it("contains standing line (I-5)", () => {
+    const html = renderConstraintInventory({ entries: makeConstraintEntries(), watermark: W });
+    expect(html).toContain(STANDING_LINE);
+  });
+
+  // HTML escaping
+  it("HTML-escapes constraint actor field", () => {
+    const e: ConstraintInventoryEntry = {
+      constraintId: "CON-HOME-PREF",
+      actor: '<script>alert("xss")</script>',
+      boundQuantity: "Take-up",
+      bindingMechanismType: "InternalGovernance",
+      claimCeiling: "Directional",
+      historicalRange: null,
+      whatRelaxesIt: "Slot availability.",
+      relaxationCost: "None.",
+      isCannotOrWont: "wont",
+      ratifiedBy: "PENDING",
+      provenance: "Measured",
+    };
+    const html = renderConstraintInventory({ entries: [e], watermark: W });
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
   });
 });

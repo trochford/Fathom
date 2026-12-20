@@ -39,6 +39,74 @@ final case class MeasurementDefResult(
     thresholdNote: String
 )
 
+// ─── S7: Connected sector / shared worker pool (F-1, F-2, F-3) ───────────────
+
+final case class SectorStudy(
+    studyId: String,
+    question: String,
+    informsPlans: Vector[String],
+    indicativeCost: String
+)
+
+final case class SharedWorkerPoolInfo(
+    sectors: Vector[String],
+    sharedAssumption: String,
+    sectorsDrawnFrom: Map[String, Vector[String]], // planId → sectors used
+    sharedStudy: SectorStudy
+)
+
+// ─── S8: Constraint inventory (D-1, D-2, D-5, D-6) ──────────────────────────
+
+final case class ConstraintInventoryEntry(
+    constraintId: String,
+    actor: String,
+    boundQuantity: String,
+    bindingMechanismType: String, // EmpiricalCapacity|InternalGovernance|ExternalEnforcement|…
+    claimCeiling: String,
+    historicalRange: Option[String],
+    whatRelaxesIt: String,
+    relaxationCost: String,
+    isCannotOrWont: String, // "cannot" | "wont"
+    ratifiedBy: String,
+    provenance: String
+)
+
+// ─── C-4, S5: Rerun result ────────────────────────────────────────────────────
+
+final case class RerunVerdictChange(
+    planId: String,
+    before: Verdict,
+    after: Verdict,
+    status: String // "unchanged" | "changed" | "now-open"
+)
+
+final case class RerunResult(
+    addedAccountId: String,
+    addedAccountDescription: String,
+    changes: Vector[RerunVerdictChange],
+    rerunTimeMs: Long
+)
+
+// ─── G-1, G-2, S6: Event fire result ─────────────────────────────────────────
+
+final case class ClaimReassessment(
+    claimId: String,
+    warrantState: String,
+    validityState: String,
+    dependencyPath: Vector[String]
+)
+
+final case class EventFireResult(
+    eventId: String,
+    eventType: String,
+    description: String,
+    affectedClaims: Vector[ClaimReassessment],
+    unaffectedClaims: Vector[String],
+    firedAt: String
+)
+
+// ─── Main run result ──────────────────────────────────────────────────────────
+
 final case class RunResult(
     syntheticFlag: Boolean,
     coreVersion: String,
@@ -54,5 +122,7 @@ final case class RunResult(
     plans: Vector[PlanRunResult],
     claims: Vector[ClaimRecord],
     ledger: Ledger,
-    measurementDefs: Vector[MeasurementDefResult] // S1: licensed vs staffed side by side
+    measurementDefs: Vector[MeasurementDefResult],        // S1: licensed vs staffed side by side
+    connectedSectorInfo: SharedWorkerPoolInfo,            // S7: shared worker pool (F-1, F-3)
+    constraintInventory: Vector[ConstraintInventoryEntry] // S8: constraint inventory (D-1, D-5)
 )
