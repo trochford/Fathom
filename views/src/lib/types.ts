@@ -174,7 +174,7 @@ export interface EventFireResult {
   firedAt: string;
 }
 
-// PlanRow: one row in the option screen (I-1, C-1, C-2, E-4, E-5, S4)
+// PlanRow: one row in the option screen (I-1, C-1, C-2, E-4, E-5, S4, K-1 to K-5)
 export interface PlanRow {
   plan: Plan;
   verdict: Verdict;
@@ -186,4 +186,5 @@ export interface PlanRow {
   costOfWaiting?: string | null;             // E-5
   actionItems?: string[];                    // S4
   dependsOnTriggerCard?: TriggerCard | null; // E-4
+  warnings?: FathomWarning[];               // K-1 to K-5 (Phase 5)
 }

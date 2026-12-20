@@ -16,7 +16,14 @@ import fathom.sweep.{
   SweepResult
 }
 import fathom.sweep.assignVerdict
-import fathom.warnings.{SharedPool, TriggerCard, FathomWarning}
+import fathom.warnings.{
+  SharedPool,
+  TriggerCard,
+  FathomWarning,
+  generateWarnings,
+  sharedPoolWarningFromFlag
+}
+import fathom.interface.{SharedPoolWarning, CareSubsector, PlanWorkerDemand, sharedPoolFlag}
 import fathom.ledger.{
   Ledger,
   LedgerEntryId,
@@ -399,6 +406,115 @@ object RunEngine:
     "EV00000006" -> (EventType.RuleDocUpdate, "MN Statutes §119B eligibility rules updated to align with federal 85 pct SMI ceiling")
   )
 
+  // ── Warning inputs derived from fixture data (Phase 5, K-1 to K-5) ──────────
+
+  // SYN_CRED_ELIGIBILITY.txt: credential roles in child care before credential push
+  // CDA → CC/LT, CC/AT, CC/FCCP (R000001). No K12 access.
+  private val CRED_ROLES_BEFORE_PARITY: Vector[OptionId] = Vector(
+    OptionId("CC-LT"),  // CDA|CC|LT R000001
+    OptionId("CC-AT"),  // CDA|CC|AT R000001
+    OptionId("CC-FCCP") // CDA|CC|FCCP R000001
+  )
+
+  // After P-PARITY credential pathway: BAECE added → BAECE|K12|LT R000004
+  private val CRED_ROLES_AFTER_PARITY: Vector[OptionId] = Vector(
+    OptionId("CC-LT"),
+    OptionId("CC-AT"),
+    OptionId("CC-FCCP"),
+    OptionId("K12-LT") // BAECE|K12|LT SYN_CRED_ELIGIBILITY R000004
+  )
+
+  // SYN_OCC_WAGE_YR: CCARE median hourly wage range 2020–2024
+  val CCARE_WAGE_HIST_RANGE: (Double, Double) = (13.75, 15.13)
+
+  // Warning review date: end of planning horizon
+  private val WARNING_REVIEW_DATE: LocalDate = LocalDate.of(2027, 6, 30)
+
+  // SharedPoolWarning for P-WAGE and P-PARITY (draw from adjacent sectors)
+  private def sharedPoolFlagForAdjacent: SharedPoolWarning =
+    SharedPoolWarning(
+      affectedSectors =
+        Vector(CareSubsector.ChildCare, CareSubsector.ElderCare, CareSubsector.DisabilityCare),
+      description =
+        "Child care workers share a workforce with elder care (NAICS 623110) and " +
+          "disability care (NAICS 624120). Plans drawing from adjacent sectors may " +
+          "over-count available capacity if those sectors face simultaneous demand growth. " +
+          "Source: SYN_SEC_LABOR_QTR.txt (SD-2); SYN_OCC_WAGE_YR.txt (wage comparison).",
+      warrantState = CapacityBounded
+    )
+
+  private def sharedPoolFlagForParity: SharedPoolWarning =
+    SharedPoolWarning(
+      affectedSectors = Vector(
+        CareSubsector.ChildCare,
+        CareSubsector.ElderCare,
+        CareSubsector.DisabilityCare,
+        CareSubsector.PreK
+      ),
+      description =
+        "P-PARITY draws workers from child care, elder care (NAICS 623110), " +
+          "disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). " +
+          "Simultaneous demand growth in any adjacent sector would reduce the pool " +
+          "available to child care. Source: SYN_SEC_LABOR_QTR.txt; SYN_CRED_ELIGIBILITY.txt.",
+      warrantState = CapacityBounded
+    )
+
+  // Rule-driven warnings per plan (K-1 to K-5)
+  private def warningsForPlan(
+      plan: Plan,
+      wage: WageProposal,
+      linkedClaimIds: Vector[String]
+  ): Vector[FathomWarning] =
+    // K-1: credential opens K12 roles — only for P-PARITY (credential pathway funding)
+    val choiceSetChanges: Vector[(String, Vector[OptionId], Vector[OptionId])] =
+      if plan.planId == "P-PARITY" then
+        Vector(
+          (
+            "CareWorker-with-BAECE",  // actor type
+            CRED_ROLES_BEFORE_PARITY, // before: CDA roles only
+            CRED_ROLES_AFTER_PARITY   // after: BAECE adds K12-LT
+          )
+        )
+      else Vector.empty
+
+    // K-2: schedule-fit and workload for K12 not in SYN_JOB_ATTRIBUTE
+    // For P-PARITY: pay gap closes but hours/calendar/workload not measured for K12
+    // historicalVariation > 0: pay gap 2020-2024 ranged $5.75-$6.32 (measurable)
+    // otherAttributesVaried = false: CC/LT DHRS=8/CALM=11 constant; K12 LT not in data
+    val hiddenAttributes: Vector[(String, Double, Boolean)] =
+      if plan.planId == "P-PARITY" then
+        Vector(("schedule-fit-and-workload-vs-K12", 5.75, false))
+      else Vector.empty
+
+    // K-3: proposed wage outside historical CCARE range (13.75, 15.13)
+    val outOfRangeInputs: Vector[(String, (Double, Double), Double)] =
+      if wage.proposedWage > CCARE_WAGE_HIST_RANGE._2 then
+        Vector(
+          (
+            s"CCARE-proposed-wage-${plan.planId}",
+            CCARE_WAGE_HIST_RANGE,
+            wage.proposedWage
+          )
+        )
+      else Vector.empty
+
+    // K-5: shared pool — plans that draw from adjacent sectors
+    val spFlag: Option[SharedPoolWarning] = plan.planId match
+      case "P-PARITY" => Some(sharedPoolFlagForParity)
+      case "P-WAGE"   => Some(sharedPoolFlagForAdjacent)
+      case _          => None
+
+    generateWarnings(
+      plan,
+      spFlag,
+      choiceSetChanges,
+      hiddenAttributes,
+      outOfRangeInputs,
+      Vector.empty, // K-4 (Should)
+      WARNING_REVIEW_DATE,
+      linkedClaimIds
+    ).warnings
+
   // ── Main entry points ─────────────────────────────────────────────────────────────────
 
   def demoRun(manifestJson: String): Either[String, RunResult] =
@@ -738,24 +854,19 @@ object RunEngine:
         )
       )
 
-    // ── 5. Warnings ───────────────────────────────────────────────────────
-    val sharedPoolWarn = SharedPool(
-      warningId = "K5-CCARE",
-      affectedSectors = Vector("CCARE", "ELDER", "DISABILITY", "K12"),
-      description =
-        "Child care workers share a workforce with elder care (NAICS 623110), " +
-          "disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). " +
-          "Plans drawing from adjacent sectors may over-count available capacity " +
-          "if those sectors face simultaneous demand growth.",
-      triggerCard = TriggerCard(
-        indicator = "Care-worker pool cross-sector demand",
-        threshold = "Any plan drawing workers from more than one sector",
-        reviewDate = LocalDate.of(2027, 6, 30),
-        linkedClaimIds = Vector("C-001"),
-        rationale = "K-5: shared-pool capacity may be over-counted across sectors."
-      )
+    // ── 5. Warnings — rule-driven per plan (Phase 5, K-1 to K-5) ────────────
+    // Inputs derived from SYN_CRED_ELIGIBILITY, SYN_JOB_ATTRIBUTE, SYN_OCC_WAGE_YR.
+    // generateWarnings is called per plan; the aggregate is kept for the top-level field.
+    val planWarnings: Map[String, Vector[FathomWarning]] = Map(
+      PLAN_STATUS_QUO.planId -> warningsForPlan(PLAN_STATUS_QUO, WAGE_STATUS_QUO, Vector("C-001")),
+      PLAN_SUBSIDY.planId    -> warningsForPlan(PLAN_SUBSIDY, WAGE_SUBSIDY, Vector("C-001")),
+      PLAN_WAGE.planId       -> warningsForPlan(PLAN_WAGE, WAGE_WAGE, Vector("C-001")),
+      PLAN_PARITY.planId     -> warningsForPlan(PLAN_PARITY, WAGE_PARITY, Vector("C-001"))
     )
-    val warnings: Vector[FathomWarning] = Vector(sharedPoolWarn)
+    // Top-level aggregate: distinct warnings across plans (deduplicated by warningId)
+    val warnings: Vector[FathomWarning] =
+      planWarnings.values.flatten.toVector
+        .distinctBy(_.warningId)
 
     // ── 6. Claims and ledger ──────────────────────────────────────────────
     val c001 = ClaimRecord(
@@ -886,7 +997,8 @@ object RunEngine:
         cells: Vector[SweepCell],
         verdict: Verdict
     ): PlanRunResult =
-      val ceilingBase = payAccountCeiling(wageProposal, pools)
+      val ceilingBase    = payAccountCeiling(wageProposal, pools)
+      val planWarnVector = planWarnings.getOrElse(plan.planId, Vector.empty)
       PlanRunResult(
         plan = plan,
         floor = floorStaffed,
@@ -905,7 +1017,8 @@ object RunEngine:
         ),
         costOfWaiting = costOfWaitingText(verdict, ccareOrganicGrowthPerYear),
         actionItems = actionItemsFor(plan, verdict, ceilingBase),
-        dependsOnTriggerCard = dependsOnCard(verdict)
+        dependsOnTriggerCard = dependsOnCard(verdict),
+        warnings = planWarnVector
       )
 
     val planResults = Vector(

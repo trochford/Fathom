@@ -4,6 +4,7 @@ import munit.FunSuite
 import fathom.types.*
 import fathom.engine.collective.{staffCeiling, WorkerPool, WageProposal}
 import fathom.manifest.loadManifest
+import fathom.warnings.{FathomWarning, ChoiceSetChange, HiddenAttribute, OutOfRange, SharedPool}
 import java.time.Instant
 import java.nio.file.{Files, Path}
 
@@ -347,6 +348,141 @@ class RunEngineTest extends FunSuite:
     )
     assertEquals(entry.isCannotOrWont, "cannot")
     assertEquals(entry.bindingMechanismType, "EmpiricalCapacity")
+  }
+
+  // ── S12: rule-driven warnings per plan (K-1 to K-5, Phase 5) ────────────────
+
+  // K-1/S12: P-PARITY has a ChoiceSetChange warning (BAECE opens K12-LT role)
+  test("S12 P-PARITY has K-1 ChoiceSetChange warning (BAECE opens K12-LT)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    val k1         = parityPlan.warnings.collectFirst { case w: ChoiceSetChange => w }
+    assert(
+      k1.isDefined,
+      s"P-PARITY must have a ChoiceSetChange (K-1) warning; got ${parityPlan.warnings.map(_.warningId)}"
+    )
+    k1.foreach { w =>
+      assert(
+        w.addedOptions.exists(_.value == "K12-LT"),
+        s"K-1 addedOptions must include K12-LT; got ${w.addedOptions.map(_.value)}"
+      )
+      assertEquals(w.actorType, "CareWorker-with-BAECE")
+    }
+  }
+
+  // K-2/S12: P-PARITY has a HiddenAttribute warning (schedule-fit vs K12 not measured)
+  test("S12 P-PARITY has K-2 HiddenAttribute warning (schedule-fit vs K12)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    val k2         = parityPlan.warnings.collectFirst { case w: HiddenAttribute => w }
+    assert(
+      k2.isDefined,
+      s"P-PARITY must have a HiddenAttribute (K-2) warning; got ${parityPlan.warnings.map(_.warningId)}"
+    )
+    k2.foreach { w =>
+      assert(
+        w.attributeLabel.contains("schedule-fit") || w.attributeLabel.contains("workload"),
+        s"K-2 attributeLabel must reference schedule-fit or workload; got ${w.attributeLabel}"
+      )
+    }
+  }
+
+  // K-3/S12: P-PARITY has an OutOfRange warning (wage $21.45 > historical max $15.13)
+  test("S12 P-PARITY has K-3 OutOfRange warning (wage beyond historical range)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    val k3         = parityPlan.warnings.collectFirst { case w: OutOfRange => w }
+    assert(
+      k3.isDefined,
+      s"P-PARITY must have an OutOfRange (K-3) warning; got ${parityPlan.warnings.map(_.warningId)}"
+    )
+    k3.foreach { w =>
+      assert(
+        w.projectedValue > w.historicalRange._2,
+        s"K-3 projectedValue (${w.projectedValue}) must exceed historicalRange max (${w.historicalRange._2})"
+      )
+    }
+  }
+
+  // K-5/S12: P-PARITY has a SharedPool warning covering ≥4 sectors (CCARE+ELDER+DISABILITY+K12)
+  test("S12 P-PARITY has K-5 SharedPool warning covering 4 sectors") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    val k5         = parityPlan.warnings.collectFirst { case w: SharedPool => w }
+    assert(
+      k5.isDefined,
+      s"P-PARITY must have a SharedPool (K-5) warning; got ${parityPlan.warnings.map(_.warningId)}"
+    )
+    k5.foreach { w =>
+      assert(
+        w.affectedSectors.size >= 4,
+        s"P-PARITY K-5 must cover ≥4 sectors (CCARE+ELDER+DISABILITY+K12); got ${w.affectedSectors}"
+      )
+    }
+  }
+
+  // K-3/K-5/S12: P-WAGE has K-3 and K-5 warnings (wage $17.00 > range; draws from adjacent)
+  test("S12 P-WAGE has K-3 OutOfRange and K-5 SharedPool warnings") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val wagePlan = runResult.plans.find(_.plan.planId == "P-WAGE").get
+    assert(
+      wagePlan.warnings.exists(_.isInstanceOf[OutOfRange]),
+      s"P-WAGE must have K-3 OutOfRange warning; got ${wagePlan.warnings.map(_.warningId)}"
+    )
+    assert(
+      wagePlan.warnings.exists(_.isInstanceOf[SharedPool]),
+      s"P-WAGE must have K-5 SharedPool warning; got ${wagePlan.warnings.map(_.warningId)}"
+    )
+  }
+
+  // K-5/S12: P-WAGE SharedPool warning covers exactly CCARE+ELDER+DISABILITY (not K12)
+  test("S12 P-WAGE SharedPool warning covers 3 adjacent sectors (not K12)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val wagePlan = runResult.plans.find(_.plan.planId == "P-WAGE").get
+    val k5       = wagePlan.warnings.collectFirst { case w: SharedPool => w }
+    k5.foreach { w =>
+      assert(
+        w.affectedSectors.size == 3,
+        s"P-WAGE K-5 must cover exactly 3 sectors (CCARE+ELDER+DISABILITY); got ${w.affectedSectors}"
+      )
+    }
+  }
+
+  // S12: P-STATUS-QUO has zero warnings (wage within range, no adjacent sector draw)
+  test("S12 P-STATUS-QUO has no warnings") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val sqPlan = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get
+    assertEquals(
+      sqPlan.warnings.size,
+      0,
+      s"P-STATUS-QUO must have zero warnings; got ${sqPlan.warnings.map(_.warningId)}"
+    )
+  }
+
+  // S12: P-SUBSIDY has zero warnings (wage within range, no adjacent sector draw)
+  test("S12 P-SUBSIDY has no warnings") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val subsidyPlan = runResult.plans.find(_.plan.planId == "P-SUBSIDY").get
+    assertEquals(
+      subsidyPlan.warnings.size,
+      0,
+      s"P-SUBSIDY must have zero warnings; got ${subsidyPlan.warnings.map(_.warningId)}"
+    )
+  }
+
+  // K-7/S12: no warning description claims a size for an unidentified effect
+  // (warnings may describe existence of a gap, but never provide a numeric magnitude
+  //  for a weight that the records cannot identify — K-7)
+  test("K-7 no warning description contains a size for an unidentified effect") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val allWarnings: Vector[FathomWarning] = runResult.warnings
+    val sizePattern =
+      raw"(?i)(increases?\s+by|decreases?\s+by|reduces?\s+by|effect\s+of\s+\d|\d+\s*%\s+of\s+the\s+unidentified|\bestimated\s+to\s+be\b)".r
+    for w <- allWarnings do
+      assert(
+        sizePattern.findFirstIn(w.description).isEmpty,
+        s"Warning ${w.warningId} description claims a size for an unidentified effect: ${w.description}"
+      )
   }
 
   // ── Literal guard ────────────────────────────────────────────────────────────

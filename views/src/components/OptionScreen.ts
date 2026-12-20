@@ -10,7 +10,7 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
-import type { Plan, Verdict, WarrantState, Watermark, AccountResult, TriggerCard } from "../lib/types.js";
+import type { Plan, Verdict, WarrantState, Watermark, AccountResult, TriggerCard, FathomWarning } from "../lib/types.js";
 
 export interface PlanRow {
   plan: Plan;
@@ -26,6 +26,8 @@ export interface PlanRow {
   actionItems?: string[];
   // E-4: DependsOn trigger card
   dependsOnTriggerCard?: TriggerCard | null;
+  // K-1 to K-5: rule-driven warnings (Phase 5)
+  warnings?: FathomWarning[];
 }
 
 export interface OptionScreenData {
@@ -102,6 +104,17 @@ export function renderOptionScreen(data: OptionScreenData): string {
         const tc = pr.dependsOnTriggerCard;
         extraRows.push(
           `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="depends-on-card"><strong>Depends on:</strong> ${escHtml(tc.indicator)} · threshold: ${escHtml(tc.threshold)} · review ${escHtml(tc.reviewDate)}</td></tr>`
+        );
+      }
+      if (pr.warnings && pr.warnings.length > 0) {
+        const badges = pr.warnings
+          .map(
+            (w) =>
+              `<span class="warning-badge" title="${escHtml(w.description)}">${escHtml(w.type)} · ${escHtml(w.warningId)}</span>`
+          )
+          .join(" ");
+        extraRows.push(
+          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="warnings-section" aria-label="Warnings for ${escHtml(pr.plan.planId)}">${badges}</td></tr>`
         );
       }
 
