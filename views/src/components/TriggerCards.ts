@@ -1,5 +1,5 @@
-// View 3: Trigger cards — what to watch (FR-K, FR-I-1).
-// Displays each warning's trigger card before the verdict is shown.
+// View 3: Trigger cards — what to watch (FR-K, FR-I-1, E-4).
+// Displays warning trigger cards and DependsOn trigger cards from plans.
 // Never shows forecast, probability or recommendation text (I-5).
 
 import {
@@ -7,51 +7,66 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
-import type { FathomWarning, Watermark } from "../lib/types.js";
+import type { FathomWarning, TriggerCard, Watermark } from "../lib/types.js";
+
+export interface PlanTriggerCard {
+  planId: string;
+  planDescription: string;
+  triggerCard: TriggerCard;
+}
 
 export interface TriggerCardsData {
   warnings: FathomWarning[];
   watermark: Watermark;
+  // E-4: DependsOn trigger cards from plan rows
+  planTriggerCards?: PlanTriggerCard[];
 }
 
 export function renderTriggerCards(data: TriggerCardsData): string {
   const watermarkText = renderWatermark(data.watermark);
 
-  const cards = data.warnings
+  const warningCards = data.warnings
     .map((w) => {
       const check = checkRender(w.description);
       if (!check.ok) {
         throw new Error(`check_render failed on warning ${w.warningId}: ${check.detail}`);
       }
-      return `
-    <article class="trigger-card" aria-label="${escHtml(w.type)}">
-      <header>
-        <span class="warning-type-badge">${escHtml(w.type)}</span>
-        <span class="warning-id">${escHtml(w.warningId)}</span>
-      </header>
-      <p class="description">${escHtml(w.description)}</p>
-      <dl class="trigger-details">
-        <dt>Indicator</dt>
-        <dd>${escHtml(w.triggerCard.indicator)}</dd>
-        <dt>Threshold</dt>
-        <dd>${escHtml(w.triggerCard.threshold)}</dd>
-        <dt>Review date</dt>
-        <dd>${escHtml(w.triggerCard.reviewDate)}</dd>
-        <dt>Rationale</dt>
-        <dd>${escHtml(w.triggerCard.rationale)}</dd>
-      </dl>
-      ${
-        w.triggerCard.linkedClaimIds.length > 0
-          ? `<p class="linked-claims">Linked claims: ${w.triggerCard.linkedClaimIds.map(escHtml).join(", ")}</p>`
-          : ""
-      }
-    </article>`;
+      return renderCard({
+        heading: w.type,
+        badge: w.warningId,
+        description: w.description,
+        triggerCard: w.triggerCard,
+        cssClass: "warning-trigger-card",
+      });
     })
     .join("\n");
 
-  const emptyState =
-    data.warnings.length === 0
-      ? `<p class="no-warnings">No warnings raised for this plan.</p>`
+  const dependsOnCards = (data.planTriggerCards ?? [])
+    .map((ptc) => {
+      return renderCard({
+        heading: `Depends on — ${ptc.planId}`,
+        badge: ptc.planId,
+        description: ptc.planDescription,
+        triggerCard: ptc.triggerCard,
+        cssClass: "depends-on-trigger-card",
+      });
+    })
+    .join("\n");
+
+  const hasCards =
+    data.warnings.length > 0 || (data.planTriggerCards ?? []).length > 0;
+  const emptyState = !hasCards
+    ? `<p class="no-warnings">No trigger cards raised for this run.</p>`
+    : "";
+
+  const warningSection =
+    data.warnings.length > 0
+      ? `<section aria-label="Warning trigger cards"><h2>Warnings before testing</h2>${warningCards}</section>`
+      : "";
+
+  const dependsOnSection =
+    (data.planTriggerCards ?? []).length > 0
+      ? `<section aria-label="DependsOn trigger cards"><h2>What to watch — unidentified weights (E-4)</h2>${dependsOnCards}</section>`
       : "";
 
   return `
@@ -60,16 +75,47 @@ export function renderTriggerCards(data: TriggerCardsData): string {
     <span>${escHtml(watermarkText)}</span>
   </header>
 
-  <section aria-label="Trigger cards">
-    <h2>Warnings raised before testing</h2>
-    ${emptyState}
-    ${cards}
-  </section>
+  ${emptyState}
+  ${warningSection}
+  ${dependsOnSection}
 
   <footer class="standing-line" role="note">
     <p>${escHtml(STANDING_LINE)}</p>
   </footer>
 </article>`.trim();
+}
+
+function renderCard(opts: {
+  heading: string;
+  badge: string;
+  description: string;
+  triggerCard: TriggerCard;
+  cssClass: string;
+}): string {
+  const { heading, badge, description, triggerCard, cssClass } = opts;
+  return `
+  <article class="trigger-card ${escHtml(cssClass)}" aria-label="${escHtml(heading)}">
+    <header>
+      <span class="warning-type-badge">${escHtml(heading)}</span>
+      <span class="warning-id">${escHtml(badge)}</span>
+    </header>
+    <p class="description">${escHtml(description)}</p>
+    <dl class="trigger-details">
+      <dt>Indicator</dt>
+      <dd>${escHtml(triggerCard.indicator)}</dd>
+      <dt>Threshold</dt>
+      <dd>${escHtml(triggerCard.threshold)}</dd>
+      <dt>Review date</dt>
+      <dd>${escHtml(triggerCard.reviewDate)}</dd>
+      <dt>Rationale</dt>
+      <dd>${escHtml(triggerCard.rationale)}</dd>
+    </dl>
+    ${
+      triggerCard.linkedClaimIds.length > 0
+        ? `<p class="linked-claims">Linked claims: ${triggerCard.linkedClaimIds.map(escHtml).join(", ")}</p>`
+        : ""
+    }
+  </article>`;
 }
 
 function escHtml(s: string): string {

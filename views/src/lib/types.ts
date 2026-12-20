@@ -75,6 +75,25 @@ export interface Account {
   units: string;
 }
 
+// C-1: per-account result row in a plan row
+export interface AccountResult {
+  accountId: string;
+  description: string;
+  floor: number;
+  ceiling: number;
+  verdict: Verdict;
+  isConsensus: boolean; // C-2: true when all plans agree on this account
+}
+
+// S1: measurement definition result — licensed vs staffed side by side
+export interface MeasurementDefResult {
+  definitionId: string;
+  outcomeLabel: string;
+  floor: number;
+  verdictForWagePlan: Verdict;
+  thresholdNote: string;
+}
+
 // Watermark metadata (DR-7, NF-1)
 export interface Watermark {
   syntheticFlag: boolean;
@@ -91,4 +110,18 @@ export interface ResearchOpportunity {
   expectedTable: string | null;
   expectedColumn: string | null;
   reason: string | null;
+}
+
+// PlanRow: one row in the option screen (I-1, C-1, C-2, E-4, E-5, S4)
+export interface PlanRow {
+  plan: Plan;
+  verdict: Verdict;
+  warrantState: WarrantState;
+  reachStatement: string;    // must pass check_render
+  conditions: string[];
+  // Phase 2 extensions (optional for backward compat with tests)
+  accountResults?: AccountResult[];          // C-1
+  costOfWaiting?: string | null;             // E-5
+  actionItems?: string[];                    // S4
+  dependsOnTriggerCard?: TriggerCard | null; // E-4
 }

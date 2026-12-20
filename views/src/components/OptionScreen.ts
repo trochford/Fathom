@@ -1,5 +1,6 @@
-// View 2: Option screen — plans × explanations (FR-I-1).
-// Shows each plan's verdict and warrant state.
+// View 2: Option screen — plans × accounts grid (FR-I-1, C-1, C-2, E-4, E-5, S4).
+// Shows each plan's verdict and per-account breakdown.
+// Consensus core separated from contested structure (C-2).
 // No forecasts, no plan recommendations (I-5).
 
 import {
@@ -9,7 +10,7 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
-import type { Plan, Verdict, WarrantState, Watermark } from "../lib/types.js";
+import type { Plan, Verdict, WarrantState, Watermark, AccountResult, TriggerCard } from "../lib/types.js";
 
 export interface PlanRow {
   plan: Plan;
@@ -17,6 +18,14 @@ export interface PlanRow {
   warrantState: WarrantState;
   reachStatement: string;    // must pass check_render
   conditions: string[];
+  // C-1: per-account breakdown
+  accountResults?: AccountResult[];
+  // E-5: cost of waiting
+  costOfWaiting?: string | null;
+  // S4: action items
+  actionItems?: string[];
+  // E-4: DependsOn trigger card
+  dependsOnTriggerCard?: TriggerCard | null;
 }
 
 export interface OptionScreenData {
@@ -27,6 +36,36 @@ export interface OptionScreenData {
 export function renderOptionScreen(data: OptionScreenData): string {
   const watermarkText = renderWatermark(data.watermark);
 
+  // Gather unique account IDs from all plans (preserving first occurrence order)
+  const accountIds: string[] = [];
+  for (const pr of data.plans) {
+    for (const ar of pr.accountResults ?? []) {
+      if (!accountIds.includes(ar.accountId)) accountIds.push(ar.accountId);
+    }
+  }
+
+  // C-2: an account is "consensus" if isConsensus=true on any plan row that has it
+  const consensusAccountIds = new Set<string>(
+    data.plans
+      .flatMap((pr) => pr.accountResults ?? [])
+      .filter((ar) => ar.isConsensus)
+      .map((ar) => ar.accountId)
+  );
+
+  const hasAccounts = accountIds.length > 0;
+
+  const accountHeaders = hasAccounts
+    ? accountIds
+        .map((id) => {
+          const isConsensus = consensusAccountIds.has(id);
+          const badge = isConsensus
+            ? ` <span class="consensus-badge" title="All plans agree on this account">consensus</span>`
+            : ` <span class="contested-badge" title="Plans differ on this account">contested</span>`;
+          return `<th scope="col">${escHtml(id)}${badge}</th>`;
+        })
+        .join("")
+    : "";
+
   const rows = data.plans
     .map((pr) => {
       const check = checkRender(pr.reachStatement);
@@ -34,21 +73,62 @@ export function renderOptionScreen(data: OptionScreenData): string {
         throw new Error(`check_render failed on plan ${pr.plan.planId}: ${check.detail}`);
       }
       const vd = renderVerdict(pr.verdict);
+
+      const accountCells = hasAccounts
+        ? accountIds
+            .map((id) => {
+              const ar = (pr.accountResults ?? []).find((a) => a.accountId === id);
+              if (!ar) return `<td class="no-data">—</td>`;
+              const avd = renderVerdict(ar.verdict);
+              const consensusCls = ar.isConsensus ? " consensus-cell" : " contested-cell";
+              return `<td class="account-cell${consensusCls}"><span class="verdict-badge ${avd.cssClass}" title="${escHtml(avd.summary)}">${escHtml(avd.label)}</span></td>`;
+            })
+            .join("")
+        : "";
+
+      const extraRows: string[] = [];
+      if (pr.costOfWaiting) {
+        extraRows.push(
+          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="cost-of-waiting">Cost of waiting: ${escHtml(pr.costOfWaiting)}</td></tr>`
+        );
+      }
+      if (pr.actionItems && pr.actionItems.length > 0) {
+        const items = pr.actionItems.map((a) => `<li>${escHtml(a)}</li>`).join("");
+        extraRows.push(
+          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="action-items"><strong>Action items:</strong><ul>${items}</ul></td></tr>`
+        );
+      }
+      if (pr.dependsOnTriggerCard) {
+        const tc = pr.dependsOnTriggerCard;
+        extraRows.push(
+          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="depends-on-card"><strong>Depends on:</strong> ${escHtml(tc.indicator)} · threshold: ${escHtml(tc.threshold)} · review ${escHtml(tc.reviewDate)}</td></tr>`
+        );
+      }
+
       return `
     <tr>
       <td>${escHtml(pr.plan.description)}</td>
       <td><span class="verdict-badge ${vd.cssClass}">${escHtml(vd.label)}</span></td>
       <td>${escHtml(renderWarrantState(pr.warrantState))}</td>
-      <td>${escHtml(pr.reachStatement)}</td>
-    </tr>`;
+      ${accountCells}
+    </tr>${extraRows.join("")}`;
     })
     .join("\n");
+
+  const consensusCols = accountIds.filter((id) => consensusAccountIds.has(id));
+  const contestedCols  = accountIds.filter((id) => !consensusAccountIds.has(id));
+  const c2Note =
+    hasAccounts && (consensusCols.length > 0 || contestedCols.length > 0)
+      ? `<p class="c2-note"><span class="consensus-badge">consensus</span> accounts: all plans agree. <span class="contested-badge">contested</span> accounts: plans differ — these drive the analysis.</p>`
+      : "";
 
   return `
 <article class="view option-screen" aria-label="Plans">
   <header class="watermark-bar" aria-label="Data provenance">
     <span>${escHtml(watermarkText)}</span>
   </header>
+
+  ${c2Note}
 
   <section aria-label="Plan comparison table">
     <table>
@@ -57,7 +137,7 @@ export function renderOptionScreen(data: OptionScreenData): string {
           <th scope="col">Plan</th>
           <th scope="col">Verdict</th>
           <th scope="col">Warrant</th>
-          <th scope="col">Reach</th>
+          ${accountHeaders}
         </tr>
       </thead>
       <tbody>

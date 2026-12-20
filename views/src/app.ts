@@ -4,9 +4,10 @@
 import type { LedgerSnapshot } from "./lib/ledger.js";
 import { renderPossibilityMap, type PossibilityMapData } from "./components/PossibilityMap.js";
 import { renderOptionScreen, type PlanRow, type OptionScreenData } from "./components/OptionScreen.js";
-import { renderTriggerCards, type TriggerCardsData } from "./components/TriggerCards.js";
+import { renderTriggerCards, type TriggerCardsData, type PlanTriggerCard } from "./components/TriggerCards.js";
 import { renderResearchMenu, type StudyEntry, type ResearchMenuData } from "./components/ResearchMenu.js";
 import { renderGlossary, GLOSSARY_TERMS } from "./components/Glossary.js";
+import type { MeasurementDefResult, ClaimRecord } from "./lib/types.js";
 
 const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
 
@@ -21,6 +22,8 @@ interface PossibilityMapPayload {
 
 interface DemoSnapshot extends LedgerSnapshot {
   possibilityMap: PossibilityMapPayload;
+  measurementDefinitions?: MeasurementDefResult[];
+  // claims is inherited as ClaimRecord[] (non-optional) from LedgerSnapshot
   optionScreen: { plans: PlanRow[] };
   researchMenu: { studies: StudyEntry[] };
 }
@@ -64,6 +67,10 @@ async function main(): Promise<void> {
     staffCeilingConditions: possibilityMap.staffCeilingConditions,
     warnings,
     watermark,
+    // SC-3: claim click-through
+    claims: data.claims ?? [],
+    // S1: measurement definitions side by side
+    measurementDefs: data.measurementDefinitions ?? [],
   };
 
   const osData: OptionScreenData = {
@@ -71,9 +78,19 @@ async function main(): Promise<void> {
     watermark,
   };
 
+  // E-4: extract DependsOn trigger cards from plans
+  const planTriggerCards: PlanTriggerCard[] = optionScreen.plans
+    .filter((pr) => pr.dependsOnTriggerCard != null)
+    .map((pr) => ({
+      planId: pr.plan.planId,
+      planDescription: pr.plan.description,
+      triggerCard: pr.dependsOnTriggerCard!,
+    }));
+
   const tcData: TriggerCardsData = {
     warnings,
     watermark,
+    planTriggerCards,
   };
 
   const rmData: ResearchMenuData = {
