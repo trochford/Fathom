@@ -605,6 +605,47 @@ object RunEngine:
       RerunResult(accountId, description, changes, System.currentTimeMillis() - start)
     }
 
+  // ── C2 harness: compare two runs for the two-world S10 test ─────────────
+  // Returns one entry per plan showing whether the two world-runs are
+  // indistinguishable on that plan's verdict, and—if not—which research
+  // opportunity would discriminate them.
+  //
+  // `fathom-sealed` submits world-A and world-B results; this function
+  // tells it which plans still cannot be told apart. The harness never
+  // receives the planted weights or world identity (DR-10, DR-12).
+
+  def compareRuns(
+      worldA: RunResult,
+      worldB: RunResult
+  ): Vector[WorldComparison] =
+    val planIds = worldA.plans.map(_.plan.planId).toSet | worldB.plans.map(_.plan.planId).toSet
+    planIds.toVector.sorted.map { pid =>
+      val va                = worldA.plans.find(_.plan.planId == pid).map(_.verdict)
+      val vb                = worldB.plans.find(_.plan.planId == pid).map(_.verdict)
+      val indistinguishable = verdictClass(va) == verdictClass(vb)
+      val discriminating =
+        if indistinguishable then None
+        else
+          // Name the first research opportunity that could move a verdict on this plan.
+          worldA.researchMenu
+            .find(_.verdicsCouldMove.exists(vm => vm.planId == pid))
+            .map(_.id)
+      WorldComparison(
+        planId = pid,
+        worldAVerdict = va.getOrElse(CannotTellYet(Vector("plan absent in world A"))),
+        worldBVerdict = vb.getOrElse(CannotTellYet(Vector("plan absent in world B"))),
+        indistinguishable = indistinguishable,
+        discriminatingStudy = discriminating
+      )
+    }
+
+  private def verdictClass(v: Option[Verdict]): String = v match
+    case Some(_: HoldsUp)       => "HoldsUp"
+    case Some(_: Misses)        => "Misses"
+    case Some(_: DependsOn)     => "DependsOn"
+    case Some(_: CannotTellYet) => "CannotTellYet"
+    case None                   => "absent"
+
   // ── G-2, S6: fire a change event from SYN_CHG_EVENT.txt ─────────────────
   // Maps event ID → EventType, calls notifyEvent on the base ledger,
   // returns affected claims with their dependency paths. G-3: warrant state
