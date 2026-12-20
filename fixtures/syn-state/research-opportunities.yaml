@@ -1,119 +1,111 @@
-# Research opportunities — Minnesota DHS demonstrator
-# Research Menu (FR-H, S9); requirement H-1
-#
-# Three costed study designs, ranked by which verdicts they could move.
-# S9 requires: ≥2 costed designs, awareness and fit studies distinguished,
-# ≥1 measurement gap listed.
-#
-# Ratified by Tim Rochford 2026-12-16.
-
-register_version: "1.0"
-state_layout: mn-dhs
-scenario: S9
-ratified_by: Tim Rochford
-ratified_date: "2026-12-16"
-
-opportunities:
-
-  - id: RO-1
-    rank: 1
-    label: take_up_vs_compensation
-    kind: quasi_experiment
-    awareness_or_fit: awareness
-    dispute_resolved: D-1
-    question: >
-      Does a wage supplement that closes the gap between child care worker pay
-      and comparable healthcare aide pay increase staffed capacity more than an
-      equivalent investment in eligibility simplification and outreach?
-    discriminating_design: >
-      Matched quasi-experiment comparing CCAP take-up and staffed capacity in
-      MN counties with wage-supplement program uptake (EV00000003 counties)
-      versus counties with simplified eligibility rules (processing time below
-      the ST-2 threshold of 30 days). Data: administrative records
-      (SYN_SUB_FAMILY_MONTH, SYN_WFR_EMPLOYMENT) and household surveys
-      (SYN_HH_SURVEY). Matching variables: county size, provider density,
-      baseline take-up rate, baseline wage gap (ST-1). Outcomes: change in
-      staffed-capacity ratio and take-up rate at 12 and 18 months.
-    indicative_cost_low_usd: 1_200_000
-    indicative_cost_high_usd: 1_800_000
-    duration_months: 18
-    verdicts_could_move:
-      - scenario: S11
-        from: DependsOn
-        to: HoldsUp
-        condition: >
-          If the compensation account is confirmed: plan 2 (wage supplement)
-          HoldsUp under MN Provider Association objectives (obj-pa-1, obj-pa-2).
-      - scenario: S11
-        from: DependsOn
-        to: HoldsUp
-        condition: >
-          If the take-up account is confirmed: plan 3 (eligibility simplification)
-          HoldsUp under MN DHS objectives (obj-dhs-1, obj-dhs-2).
-    protected_share_eligible: false
-
-  - id: RO-2
-    rank: 2
-    label: fit_and_durability
-    kind: linked_admin_survey
-    awareness_or_fit: fit
-    dispute_resolved: D-2
-    question: >
-      Does schedule mismatch between families' work hours and provider operating
-      hours independently predict arrangement churn, beyond the effect of
-      affordability and administrative barriers?
-    discriminating_design: >
-      Arrangement durability study linking SYN_HH_SURVEY schedule variables
-      (P1_SCHED_CD, P2_SCHED_CD) to SYN_SUB_CHILD_MONTH duration records
-      (AUTH_START_DT, AUTH_END_DT), with a follow-up survey wave capturing
-      schedule-fit satisfaction and care-end reason. Analysis: survival model
-      on arrangement duration with schedule-fit indicator (ST-3) and
-      affordability controls. This is the two-world discrimination target
-      (DR-9): aggregate records alone cannot distinguish fit from take-up
-      as the primary driver.
-    indicative_cost_low_usd: 600_000
-    indicative_cost_high_usd: 900_000
-    duration_months: 12
-    verdicts_could_move:
-      - scenario: S11
-        from: CannotTellYet
-        to: DependsOn
-        condition: >
-          If fit confirmed as independent driver: CannotTellYet →
-          DependsOn(schedule_fit) for plan 4 under MN Families United
-          objectives (obj-fmu-1, obj-fmu-2).
-    protected_share_eligible: false
-
-  - id: RO-3
-    rank: 3
-    label: cultural_linguistic_match_gap
-    kind: survey_module
-    awareness_or_fit: fit
-    dispute_resolved: null
-    measurement_gap_filled: cultural_linguistic_match
-    question: >
-      Does cultural and linguistic match between families and providers
-      independently predict arrangement stability, beyond schedule fit
-      and affordability?
-    discriminating_design: >
-      Standalone module added to the next SD-4 household survey wave.
-      New fields: preferred language of care, cultural match importance
-      rating (5-point), whether current provider matches language preference.
-      Analysis: OLS on arrangement stability (AUTH duration ≥ 6 months per
-      ST-3) with cultural-match indicator alongside schedule-fit and
-      affordability controls. Fills the measurement gap identified in
-      MN Families United framing (framing-register.yaml: cultural_linguistic_match
-      → measurement_gap).
-    indicative_cost_low_usd: 180_000
-    indicative_cost_high_usd: 280_000
-    duration_months: 9
-    verdicts_could_move:
-      - scenario: S11
-        from: null
-        to: null
-        condition: >
-          Effect size unknown until study completes. If confirmed as
-          independent driver, could move equity measurement under
-          obj-fmu-1 and obj-fmu-2 in NE and C regions. No plan verdict
-          changes without first closing this gap.
-    protected_share_eligible: false
+{
+  "registerVersion": "1.0",
+  "ratifiedBy": "Tim Rochford",
+  "ratifiedDate": "2026-12-16",
+  "opportunities": [
+    {
+      "id": "RO-SWITCHING",
+      "rank": 1,
+      "awarenessOrFit": "fit",
+      "concept": "Sector workforce switching into child care",
+      "question": "What fraction of elder care, disability care and K-12 workers would enter child care under each wage offer?",
+      "discriminatingDesign": "Linked survey of workers in adjacent sectors (NAICS 623110, 624120, 611110). Outcomes: stated intent and actual movement at 12 months. Matching variables: wage gap, commute distance, credential overlap. Data: SYN_SEC_LABOR_QTR + SYN_OCC_WAGE_YR + SYN_WFR_PERSON. Informs the unidentified weight sector-switching-fraction theta in P-PARITY and P-WAGE (K-7, S3, S7).",
+      "indicativeCostLowUsd": 400000,
+      "indicativeCostHighUsd": 600000,
+      "durationMonths": 12,
+      "isMeasurementGap": false,
+      "verdicsCouldMove": [
+        {
+          "planId": "P-PARITY",
+          "from": "DependsOn",
+          "to": "HoldsUp",
+          "condition": "If theta is confirmed above 0.215 (the floor/ceiling intersection), P-PARITY flips to HoldsUp under sector-switching-fraction."
+        },
+        {
+          "planId": "P-WAGE",
+          "from": "CannotTellYet",
+          "to": "DependsOn",
+          "condition": "If theta is confirmed but training completion is still open, P-WAGE moves from CannotTellYet to DependsOn(sector-switching-fraction)."
+        }
+      ],
+      "linkedClaimIds": ["C-001"]
+    },
+    {
+      "id": "RO-PIPELINE",
+      "rank": 2,
+      "awarenessOrFit": "awareness",
+      "concept": "Training pipeline completion and credential attainment rate",
+      "question": "What fraction of workers who enroll in funded child care credential programs complete and obtain employment in child care within the planning horizon?",
+      "discriminatingDesign": "Linked enrollment-to-employment study: match SYN_TRN_ENROLLMENT completion records to SYN_WFR_EMPLOYMENT records using the pseudonymous key. Primary outcome: share of completers employed in NAICS 624410 within 12 months. Secondary outcome: net new staffed slots attributable to pipeline. Comparison group: enrolled but did not complete (non-randomised; use inverse-probability weighting on baseline wage and distance to nearest program). Fills the open limit flagged in P-WAGE CannotTellYet (SYN_TRN_ENROLLMENT: completions present but not linked to plan-funded slots).",
+      "indicativeCostLowUsd": 200000,
+      "indicativeCostHighUsd": 400000,
+      "durationMonths": 9,
+      "isMeasurementGap": false,
+      "verdicsCouldMove": [
+        {
+          "planId": "P-WAGE",
+          "from": "CannotTellYet",
+          "to": "DependsOn",
+          "condition": "If completion-to-employment rate is confirmed, the training completion open limit is closed and P-WAGE moves from CannotTellYet to DependsOn(sector-switching-fraction)."
+        }
+      ],
+      "linkedClaimIds": ["C-001"]
+    },
+    {
+      "id": "RO-CLM-GAP",
+      "rank": 3,
+      "awarenessOrFit": null,
+      "concept": "Schedule-fit and workload: child care vs K-12 lead teacher roles",
+      "question": "Do K-12 lead teacher roles (SOC 25-2011) differ from child care lead teacher roles (SOC 39-9011) on schedule-fit and workload dimensions that predict worker choice?",
+      "discriminatingDesign": "New module in the next SYN_JOB_ATTRIBUTE survey wave: add K-12-LT job attribute records for DHRS (daily hours) and CALM (annual calendar months). Compare to existing CC-LT records. No linked outcome required at this stage. Fills measurement gap identified in K-2 warning on P-PARITY (SYN_JOB_ATTRIBUTE has CC-LT DHRS=8/CALM=11; K-12-LT absent).",
+      "indicativeCostLowUsd": 80000,
+      "indicativeCostHighUsd": 160000,
+      "durationMonths": 6,
+      "isMeasurementGap": true,
+      "verdicsCouldMove": [],
+      "linkedClaimIds": ["C-001"]
+    },
+    {
+      "id": "RO-1",
+      "rank": 4,
+      "awarenessOrFit": "awareness",
+      "concept": "Take-up response to wage supplement vs eligibility simplification",
+      "question": "Does a wage supplement that closes the gap between child care worker pay and comparable healthcare aide pay increase staffed capacity more than an equivalent investment in eligibility simplification and outreach?",
+      "discriminatingDesign": "Matched quasi-experiment comparing CCAP take-up and staffed capacity in MN counties with wage-supplement program uptake (EV00000003 counties) versus counties with simplified eligibility rules (processing time below the ST-2 threshold of 30 days). Data: administrative records (SYN_SUB_FAMILY_MONTH, SYN_WFR_EMPLOYMENT) and household surveys (SYN_HH_SURVEY). Matching variables: county size, provider density, baseline take-up rate, baseline wage gap (ST-1).",
+      "indicativeCostLowUsd": 1200000,
+      "indicativeCostHighUsd": 1800000,
+      "durationMonths": 18,
+      "isMeasurementGap": false,
+      "verdicsCouldMove": [],
+      "linkedClaimIds": []
+    },
+    {
+      "id": "RO-2",
+      "rank": 5,
+      "awarenessOrFit": "fit",
+      "concept": "Schedule mismatch and arrangement durability",
+      "question": "Does schedule mismatch between families' work hours and provider operating hours independently predict arrangement churn?",
+      "discriminatingDesign": "Arrangement durability study linking SYN_HH_SURVEY schedule variables (P1_SCHED_CD, P2_SCHED_CD) to SYN_SUB_CHILD_MONTH duration records (AUTH_START_DT, AUTH_END_DT), with a follow-up survey wave capturing schedule-fit satisfaction and care-end reason. Survival model on arrangement duration with schedule-fit indicator (ST-3) and affordability controls.",
+      "indicativeCostLowUsd": 600000,
+      "indicativeCostHighUsd": 900000,
+      "durationMonths": 12,
+      "isMeasurementGap": false,
+      "verdicsCouldMove": [],
+      "linkedClaimIds": []
+    },
+    {
+      "id": "RO-3",
+      "rank": 6,
+      "awarenessOrFit": "fit",
+      "concept": "Cultural and linguistic match between families and providers",
+      "question": "Does cultural and linguistic match between families and providers independently predict arrangement stability?",
+      "discriminatingDesign": "Standalone module added to the next SD-4 household survey wave. New fields: preferred language of care, cultural match importance rating (5-point), whether current provider matches language preference. Analysis: OLS on arrangement stability with cultural-match indicator alongside schedule-fit and affordability controls.",
+      "indicativeCostLowUsd": 180000,
+      "indicativeCostHighUsd": 280000,
+      "durationMonths": 9,
+      "isMeasurementGap": true,
+      "verdicsCouldMove": [],
+      "linkedClaimIds": []
+    }
+  ]
+}

@@ -1,86 +1,127 @@
-// View 4: Research menu — studies worth funding (FR-H, FR-I-1).
-// Shows measurement gaps and indicative study costs where available.
-// Costs are shown only when ratified (H-3, open decision).
+// View 4: Research menu — studies worth funding (FR-H, H-1, H-2, H-3, S9).
+// Shows ranked study designs, awareness/fit distinction, measurement gaps,
+// and verdicts that could move. Costs shown when costed (H-2 open decision closed).
 
 import {
   renderWatermark,
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
-import type { ResearchOpportunity, Watermark } from "../lib/types.js";
-
-export interface StudyEntry {
-  opportunity: ResearchOpportunity;
-  indicativeCostRange: string | null;  // null = not yet costed (open decision)
-  linkedClaimIds: string[];
-}
+import type { ResearchMenuEntry, Watermark } from "../lib/types.js";
 
 export interface ResearchMenuData {
-  studies: StudyEntry[];
+  opportunities: ResearchMenuEntry[];
   watermark: Watermark;
 }
 
 export function renderResearchMenu(data: ResearchMenuData): string {
   const watermarkText = renderWatermark(data.watermark);
 
-  const rows = data.studies
-    .map((s) => {
-      const conceptCheck = checkRender(s.opportunity.concept);
-      if (!conceptCheck.ok) {
-        throw new Error(`check_render on gap ${s.opportunity.gapId}: ${conceptCheck.detail}`);
-      }
-      const costCell =
-        s.indicativeCostRange !== null
-          ? escHtml(s.indicativeCostRange)
-          : "<span class='not-costed'>Not yet costed</span>";
-      return `
-    <tr>
-      <td>${escHtml(s.opportunity.concept)}</td>
-      <td>${escHtml(s.opportunity.expectedTable ?? "—")}</td>
-      <td>${escHtml(s.opportunity.reason ?? "—")}</td>
-      <td>${costCell}</td>
-    </tr>`;
-    })
+  const studies = data.opportunities.filter((e) => !e.isMeasurementGap);
+  const gaps = data.opportunities.filter((e) => e.isMeasurementGap);
+
+  const studyRows = studies
+    .map((e) => encodeEntry(e))
     .join("\n");
 
+  const gapRows = gaps
+    .map((e) => encodeEntry(e))
+    .join("\n");
+
+  const studiesSection =
+    studies.length > 0
+      ? `
+  <section aria-label="Study designs">
+    <h2>Study designs ranked by decision relevance</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Type</th>
+          <th scope="col">Concept</th>
+          <th scope="col">Verdicts that could move</th>
+          <th scope="col">Indicative cost</th>
+          <th scope="col">Duration (months)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${studyRows}
+      </tbody>
+    </table>
+  </section>`
+      : `<section aria-label="Study designs"><p class="no-studies">No study designs recorded.</p></section>`;
+
+  const gapsSection =
+    gaps.length > 0
+      ? `
+  <section aria-label="Measurement gaps">
+    <h2>Measurement gaps</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Type</th>
+          <th scope="col">Concept</th>
+          <th scope="col">Verdicts that could move</th>
+          <th scope="col">Indicative cost</th>
+          <th scope="col">Duration (months)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${gapRows}
+      </tbody>
+    </table>
+  </section>`
+      : "";
+
   const emptyState =
-    data.studies.length === 0
-      ? `<p class="no-gaps">No measurement gaps recorded.</p>`
+    data.opportunities.length === 0
+      ? `<p class="no-gaps">No research opportunities recorded.</p>`
       : "";
 
   return `
-<article class="view research-menu" aria-label="Studies worth funding">
+<article class="view research-menu" aria-label="Research menu">
   <header class="watermark-bar" aria-label="Data provenance">
     <span>${escHtml(watermarkText)}</span>
   </header>
 
-  <section aria-label="Research opportunities">
-    <h2>Measurement gaps — studies that would reduce open limits</h2>
-    ${emptyState}
-    ${
-      data.studies.length > 0
-        ? `
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Concept not measured</th>
-          <th scope="col">Expected in</th>
-          <th scope="col">Why it matters</th>
-          <th scope="col">Indicative cost</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows}
-      </tbody>
-    </table>`
-        : ""
-    }
-  </section>
+  ${emptyState}
+  ${studiesSection}
+  ${gapsSection}
 
   <footer class="standing-line" role="note">
     <p>${escHtml(STANDING_LINE)}</p>
   </footer>
 </article>`.trim();
+}
+
+function encodeEntry(e: ResearchMenuEntry): string {
+  const conceptCheck = checkRender(e.concept);
+  if (!conceptCheck.ok) {
+    throw new Error(`check_render on entry ${e.id}: ${conceptCheck.detail}`);
+  }
+  const typeLabel = e.isMeasurementGap
+    ? "measurement gap"
+    : (e.awarenessOrFit ?? "—");
+  const costCell =
+    e.indicativeCostRange !== null
+      ? escHtml(e.indicativeCostRange)
+      : "<span class='not-costed'>Not yet costed</span>";
+  const movesText =
+    e.verdicsCouldMove.length > 0
+      ? e.verdicsCouldMove
+          .map((vm) => `${escHtml(vm.planId)} ${escHtml(vm.from)}→${escHtml(vm.to)}`)
+          .join("; ")
+      : "—";
+  return `
+    <tr>
+      <td>${e.rank}</td>
+      <td class="study-type">${escHtml(typeLabel)}</td>
+      <td>${escHtml(e.concept)}</td>
+      <td class="verdict-moves">${movesText}</td>
+      <td>${costCell}</td>
+      <td>${e.durationMonths}</td>
+    </tr>`;
 }
 
 function escHtml(s: string): string {

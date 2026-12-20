@@ -11,7 +11,8 @@ import java.nio.file.{Files, Path}
 // Tests are named after the requirement or scenario they cover.
 class RunEngineTest extends FunSuite:
 
-  private val MANIFEST_PATH = Path.of("../fixtures/syn-state/manifest-demo.yaml")
+  private val MANIFEST_PATH     = Path.of("../fixtures/syn-state/manifest-demo.yaml")
+  private val RESEARCH_OPP_PATH = Path.of("../fixtures/syn-state/research-opportunities.yaml")
   private val JSON_SCALA_PATH =
     Path.of("api/src/main/scala/fathom/api/Json.scala")
 
@@ -22,6 +23,15 @@ class RunEngineTest extends FunSuite:
     RunEngine.demoRunAt(manifestJson, Instant.EPOCH) match
       case Right(r)  => r
       case Left(err) => throw new AssertionError(s"RunEngine failed: $err")
+
+  private lazy val researchRunResult: RunResult =
+    assume(
+      Files.exists(RESEARCH_OPP_PATH),
+      s"research-opportunities.yaml not found at $RESEARCH_OPP_PATH (run sbt from core/)"
+    )
+    RunEngine.demoRunAt(manifestJson, Instant.EPOCH, Files.readString(RESEARCH_OPP_PATH)) match
+      case Right(r)  => r
+      case Left(err) => throw new AssertionError(s"RunEngine (research) failed: $err")
 
   // ── A-1: fixture file is well-formed ────────────────────────────────────────
 
@@ -496,4 +506,89 @@ class RunEngineTest extends FunSuite:
     val src = Files.readString(JSON_SCALA_PATH)
     assert(!src.contains("1682"), "Json.scala must not contain stale hard-coded floor value 1682")
     assert(!src.contains("1247"), "Json.scala must not contain stale hard-coded ceiling value 1247")
+  }
+
+  // ── H-1, H-2, H-3, S9: Research menu ────────────────────────────────────────
+
+  // H-1
+  test("H-1 research opportunity covers P-PARITY DependsOn verdict") {
+    val menu = researchRunResult.researchMenu
+    assert(menu.nonEmpty, "researchMenu must be non-empty when fixture is loaded")
+    val movesParity = menu.flatMap(_.verdicsCouldMove).filter(vm =>
+      vm.planId == "P-PARITY" && vm.from == "DependsOn"
+    )
+    assert(movesParity.nonEmpty, "at least one VerdictMove must target P-PARITY DependsOn (H-1)")
+  }
+
+  // H-1
+  test("H-1 research opportunity covers P-WAGE CannotTellYet verdict") {
+    val menu = researchRunResult.researchMenu
+    val movesWage = menu.flatMap(_.verdicsCouldMove).filter(vm =>
+      vm.planId == "P-WAGE" && vm.from == "CannotTellYet"
+    )
+    assert(movesWage.nonEmpty, "at least one VerdictMove must target P-WAGE CannotTellYet (H-1)")
+  }
+
+  // H-2
+  test("H-2 research menu is ordered by rank (rank-1 entry precedes rank-2 entry)") {
+    val menu = researchRunResult.researchMenu
+    assert(menu.size >= 2, "need at least two entries to check ordering (H-2)")
+    val r1 = menu.find(_.rank == 1)
+    val r2 = menu.find(_.rank == 2)
+    assert(r1.isDefined && r2.isDefined, "entries with rank 1 and 2 must both exist")
+    val idx1 = menu.indexOf(r1.get)
+    val idx2 = menu.indexOf(r2.get)
+    assert(
+      idx1 < idx2,
+      s"rank-1 entry must appear before rank-2 entry (H-2): idx1=$idx1 idx2=$idx2"
+    )
+  }
+
+  // H-3
+  test("H-3 research menu includes at least one measurement-gap entry") {
+    val menu = researchRunResult.researchMenu
+    assert(
+      menu.exists(_.isMeasurementGap),
+      "at least one ResearchMenuEntry must have isMeasurementGap=true (H-3)"
+    )
+  }
+
+  // S9
+  test("S9 research menu has at least two costed study designs") {
+    val menu   = researchRunResult.researchMenu
+    val costed = menu.count(_.indicativeCostRange.isDefined)
+    assert(costed >= 2, s"S9 requires at least 2 costed designs; found $costed")
+  }
+
+  // S9
+  test("S9 research menu contains both awareness and fit studies") {
+    val menu  = researchRunResult.researchMenu
+    val types = menu.flatMap(_.awarenessOrFit).toSet
+    assert(types.contains("awareness"), "S9 requires at least one awareness study")
+    assert(types.contains("fit"), "S9 requires at least one fit study")
+  }
+
+  // S9
+  test("S9 research menu contains at least one measurement gap (H-3 from S9 angle)") {
+    val menu = researchRunResult.researchMenu
+    val gaps = menu.count(_.isMeasurementGap)
+    assert(gaps >= 1, s"S9 requires at least one measurement-gap entry (H-3); found $gaps")
+  }
+
+  // S9 — Json encoding round-trip
+  test("S9 Json.encodeRunResult includes researchMenu opportunities array") {
+    assume(
+      Files.exists(RESEARCH_OPP_PATH),
+      s"research-opportunities.yaml not found at $RESEARCH_OPP_PATH (run sbt from core/)"
+    )
+    val json = Json.encodeRunResult(researchRunResult)
+    assert(json.contains("\"opportunities\""), "encoded JSON must have opportunities key")
+    assert(
+      json.contains("RO-SWITCHING"),
+      "encoded JSON must include first fixture entry RO-SWITCHING"
+    )
+    assert(
+      json.contains("RO-CLM-GAP"),
+      "encoded JSON must include measurement-gap entry RO-CLM-GAP"
+    )
   }

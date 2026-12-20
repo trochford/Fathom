@@ -114,6 +114,30 @@ final case class EventFireResult(
     firedAt: String
 )
 
+// ─── H-1, H-2, H-3, S9: Research menu ───────────────────────────────────────
+
+final case class VerdictMove(
+    planId: String,
+    from: String,
+    to: String,
+    condition: String
+)
+
+final case class ResearchMenuEntry(
+    id: String,
+    rank: Int,                      // H-2: decision relevance rank
+    awarenessOrFit: Option[String], // "awareness" | "fit" | null
+    concept: String,                // short concept label
+    question: String,
+    discriminatingDesign: String,
+    indicativeCostRange: Option[String], // "$400k–$600k" or None when not yet costed
+    durationMonths: Int,
+    isMeasurementGap: Boolean,             // H-3
+    verdicsCouldMove: Vector[VerdictMove], // H-1
+    linkedClaimIds: Vector[String],
+    ratifiedBy: String
+)
+
 // ─── Main run result ──────────────────────────────────────────────────────────
 
 final case class RunResult(
@@ -131,7 +155,8 @@ final case class RunResult(
     plans: Vector[PlanRunResult],
     claims: Vector[ClaimRecord],
     ledger: Ledger,
-    measurementDefs: Vector[MeasurementDefResult],        // S1: licensed vs staffed side by side
-    connectedSectorInfo: SharedWorkerPoolInfo,            // S7: shared worker pool (F-1, F-3)
-    constraintInventory: Vector[ConstraintInventoryEntry] // S8: constraint inventory (D-1, D-5)
+    measurementDefs: Vector[MeasurementDefResult],         // S1: licensed vs staffed side by side
+    connectedSectorInfo: SharedWorkerPoolInfo,             // S7: shared worker pool (F-1, F-3)
+    constraintInventory: Vector[ConstraintInventoryEntry], // S8: constraint inventory (D-1, D-5)
+    researchMenu: Vector[ResearchMenuEntry]                // S9: research menu (H-1, H-2, H-3)
 )
