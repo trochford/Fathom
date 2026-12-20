@@ -33,6 +33,8 @@ object Server:
     s.createContext("/call", CallHttpHandler(manifestVersion, dataVersion))
     s.createContext("/fingerprint", FingerprintHttpHandler(manifestVersion, dataVersion))
     s.createContext("/snapshot", SnapshotHttpHandler(manifestVersion, dataVersion))
+    s.createContext("/rerun", RerunHttpHandler())
+    s.createContext("/events/fire", EventFireHttpHandler())
     s.setExecutor(null)
     s
 
@@ -128,6 +130,40 @@ final class CallHttpHandler(
             ex,
             400,
             """{"error": "missing required field; expected function, arguments, requestId, requestedAt"}"""
+          )
+
+// ─── POST /rerun (C-3, C-4, S5) ──────────────────────────────────────────────
+
+final class RerunHttpHandler extends HttpHandler:
+  def handle(ex: HttpExchange): Unit =
+    if ex.getRequestMethod != "POST" then Server.methodNotAllowed(ex, "POST")
+    else
+      val body = Server.readBody(ex)
+      (Json.getString(body, "accountId"), Json.getString(body, "description")) match
+        case (Some(accountId), Some(description)) =>
+          Server.respond(ex, 200, handleRerun(accountId, description))
+        case _ =>
+          Server.respond(
+            ex,
+            400,
+            """{"error": "missing required field; expected accountId, description"}"""
+          )
+
+// ─── POST /events/fire (G-2, S6) ─────────────────────────────────────────────
+
+final class EventFireHttpHandler extends HttpHandler:
+  def handle(ex: HttpExchange): Unit =
+    if ex.getRequestMethod != "POST" then Server.methodNotAllowed(ex, "POST")
+    else
+      val body = Server.readBody(ex)
+      Json.getString(body, "eventId") match
+        case Some(eventId) =>
+          Server.respond(ex, 200, handleFireEvent(eventId))
+        case None =>
+          Server.respond(
+            ex,
+            400,
+            """{"error": "missing required field; expected eventId"}"""
           )
 
 // ─── GET /fingerprint ────────────────────────────────────────────────────────

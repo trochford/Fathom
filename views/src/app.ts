@@ -7,7 +7,17 @@ import { renderOptionScreen, type PlanRow, type OptionScreenData } from "./compo
 import { renderTriggerCards, type TriggerCardsData, type PlanTriggerCard } from "./components/TriggerCards.js";
 import { renderResearchMenu, type StudyEntry, type ResearchMenuData } from "./components/ResearchMenu.js";
 import { renderGlossary, GLOSSARY_TERMS } from "./components/Glossary.js";
-import type { MeasurementDefResult, ClaimRecord } from "./lib/types.js";
+import { renderAnalystPanel, renderRerunResult } from "./components/AnalystPanel.js";
+import { renderChangeEventPanel, renderEventFireResult } from "./components/ChangeEventPanel.js";
+import { renderConnectedSectors, type ConnectedSectorsData } from "./components/ConnectedSectors.js";
+import { renderConstraintInventory, type ConstraintInventoryData } from "./components/ConstraintInventory.js";
+import type {
+  MeasurementDefResult,
+  SharedWorkerPoolInfo,
+  ConstraintInventoryEntry,
+  RerunResult,
+  EventFireResult,
+} from "./lib/types.js";
 
 const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
 
@@ -26,6 +36,8 @@ interface DemoSnapshot extends LedgerSnapshot {
   // claims is inherited as ClaimRecord[] (non-optional) from LedgerSnapshot
   optionScreen: { plans: PlanRow[] };
   researchMenu: { studies: StudyEntry[] };
+  connectedSectors?: SharedWorkerPoolInfo;        // S7: F-1, F-3
+  constraintInventory?: ConstraintInventoryEntry[]; // S8: D-1, D-5
 }
 
 async function main(): Promise<void> {
@@ -55,7 +67,16 @@ async function main(): Promise<void> {
     return;
   }
 
-  const { watermark, sweepResult, warnings, possibilityMap, optionScreen, researchMenu } = data;
+  const {
+    watermark,
+    sweepResult,
+    warnings,
+    possibilityMap,
+    optionScreen,
+    researchMenu,
+    connectedSectors,
+    constraintInventory,
+  } = data;
 
   const pmData: PossibilityMapData = {
     question: possibilityMap.question,
@@ -98,13 +119,98 @@ async function main(): Promise<void> {
     watermark,
   };
 
+  // S7: connected sectors (F-1, F-3)
+  const csHtml = connectedSectors
+    ? renderConnectedSectors({ info: connectedSectors, watermark } as ConnectedSectorsData)
+    : "";
+
+  // S8: constraint inventory (D-1, D-5)
+  const ciHtml = renderConstraintInventory({
+    entries: constraintInventory ?? [],
+    watermark,
+  } as ConstraintInventoryData);
+
+  // C-3/S5: analyst panel (interactive — wired after render)
+  const apHtml = renderAnalystPanel({ watermark, apiBase: API_BASE });
+
+  // G-2/S6: change event panel (interactive — wired after render)
+  const cepHtml = renderChangeEventPanel({ watermark, apiBase: API_BASE });
+
   app.innerHTML = [
     renderPossibilityMap(pmData),
     renderOptionScreen(osData),
     renderTriggerCards(tcData),
+    csHtml,
+    ciHtml,
     renderResearchMenu(rmData),
+    apHtml,
+    cepHtml,
     renderGlossary(GLOSSARY_TERMS),
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  wireAnalystPanel(API_BASE);
+  wireChangeEventPanel(API_BASE);
+}
+
+function wireAnalystPanel(apiBase: string): void {
+  const form = document.getElementById("analyst-rerun-form") as HTMLFormElement | null;
+  const resultDiv = document.getElementById("analyst-rerun-result");
+  if (!form || !resultDiv) return;
+
+  form.addEventListener("submit", (e: Event) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const accountId = (fd.get("accountId") as string | null) ?? "";
+    const description = (fd.get("description") as string | null) ?? "";
+    if (!accountId.trim()) return;
+
+    resultDiv.innerHTML = `<p class="loading">Running…</p>`;
+
+    fetch(`${apiBase}/rerun`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accountId: accountId.trim(), description: description.trim() }),
+    })
+      .then((r) => r.json())
+      .then((json: unknown) => {
+        const r = json as RerunResult;
+        resultDiv.innerHTML = renderRerunResult(r);
+      })
+      .catch((err: unknown) => {
+        resultDiv.innerHTML = `<p class="error">Rerun failed: ${escHtml(String(err))}</p>`;
+      });
+  });
+}
+
+function wireChangeEventPanel(apiBase: string): void {
+  const form = document.getElementById("event-fire-form") as HTMLFormElement | null;
+  const resultDiv = document.getElementById("event-fire-result");
+  if (!form || !resultDiv) return;
+
+  form.addEventListener("submit", (e: Event) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const eventId = (fd.get("eventId") as string | null) ?? "";
+    if (!eventId.trim()) return;
+
+    resultDiv.innerHTML = `<p class="loading">Firing…</p>`;
+
+    fetch(`${apiBase}/events/fire`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventId: eventId.trim() }),
+    })
+      .then((r) => r.json())
+      .then((json: unknown) => {
+        const r = json as EventFireResult;
+        resultDiv.innerHTML = renderEventFireResult(r);
+      })
+      .catch((err: unknown) => {
+        resultDiv.innerHTML = `<p class="error">Event fire failed: ${escHtml(String(err))}</p>`;
+      });
+  });
 }
 
 function showError(el: HTMLElement, msg: string): void {

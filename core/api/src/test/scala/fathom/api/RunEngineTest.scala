@@ -231,6 +231,124 @@ class RunEngineTest extends FunSuite:
     assert(runResult.syntheticFlag, "syntheticFlag must be true (DR-7)")
   }
 
+  // ── S5: analyst adds account; rerun shows verdicts unchanged (C-3, C-4) ───────
+
+  // C-3/C-4/S5: adding a stub account with no supply leaves plan-level verdicts unchanged
+  test("S5 rerun with zero-supply account leaves all plan verdicts unchanged") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    RunEngine.rerunWithAccount(manifestJson, "A-ANALYST-TEST", "Analyst-added stub") match
+      case Left(err) => fail(s"rerunWithAccount failed: $err")
+      case Right(r) =>
+        assertEquals(r.addedAccountId, "A-ANALYST-TEST")
+        for change <- r.changes do
+          assertEquals(
+            change.status,
+            "unchanged",
+            s"${change.planId}: expected unchanged but got ${change.status} " +
+              s"(before=${change.before}, after=${change.after})"
+          )
+  }
+
+  // C-4/S5: S2 exclusion (P-SUBSIDY) stays Misses after rerun
+  test("S5 P-SUBSIDY stays Misses after adding stub account (S2 exclusion unchanged)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    RunEngine.rerunWithAccount(manifestJson, "A-ANALYST-TEST", "Analyst-added stub") match
+      case Left(err) => fail(s"rerunWithAccount failed: $err")
+      case Right(r) =>
+        val subsidyChange = r.changes.find(_.planId == "P-SUBSIDY").getOrElse(
+          fail("P-SUBSIDY not in rerun changes")
+        )
+        subsidyChange.after match
+          case Misses(_, _, _) => ()
+          case other           => fail(s"P-SUBSIDY should stay Misses after rerun, got $other")
+  }
+
+  // ── S6: fire EV00000003 → C-001 goes to UnderReassessment (G-1, G-2, G-3) ────
+
+  // G-2/S6: firing EV00000003 (WageParityEvent) moves C-001 to UnderReassessment
+  test("S6 fireEvent EV00000003 moves C-001 to UnderReassessment") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    RunEngine.fireEvent(manifestJson, "EV00000003") match
+      case Left(err) => fail(s"fireEvent failed: $err")
+      case Right(r) =>
+        assertEquals(r.eventId, "EV00000003")
+        assertEquals(r.eventType, "WageParityEvent")
+        val c001 = r.affectedClaims.find(_.claimId == "C-001").getOrElse(
+          fail(s"C-001 not in affectedClaims; got ${r.affectedClaims.map(_.claimId)}")
+        )
+        assertEquals(c001.validityState, "UnderReassessment")
+  }
+
+  // G-1/S6: C-001 dependency path is non-empty (traceability)
+  test("S6 C-001 dependency path is non-empty after EV00000003") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    RunEngine.fireEvent(manifestJson, "EV00000003") match
+      case Left(err) => fail(s"fireEvent failed: $err")
+      case Right(r) =>
+        val c001 = r.affectedClaims.find(_.claimId == "C-001").getOrElse(
+          fail("C-001 not in affectedClaims")
+        )
+        assert(c001.dependencyPath.nonEmpty, "C-001 must have a non-empty dependency path (G-1)")
+  }
+
+  // ── S7: connected sectors; reach limited to child care (F-2, F-3) ────────────
+
+  // F-2/S7: P-WAGE and P-PARITY reach statements say "child care only"
+  test("S7 P-WAGE reach statement says child care only (F-2)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val wagePlan = runResult.plans.find(_.plan.planId == "P-WAGE").get
+    assert(
+      wagePlan.reachStatement.toLowerCase.contains("child care"),
+      s"P-WAGE reach must mention 'child care', got: ${wagePlan.reachStatement}"
+    )
+  }
+
+  test("S7 P-PARITY reach statement says child care only (F-2)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    assert(
+      parityPlan.reachStatement.toLowerCase.contains("child care"),
+      s"P-PARITY reach must mention 'child care', got: ${parityPlan.reachStatement}"
+    )
+  }
+
+  // F-3/S7: shared worker pool spans at least 3 sectors
+  test("S7 SharedWorkerPoolInfo covers child care plus adjacent sectors (F-1, F-3)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    assert(
+      runResult.connectedSectorInfo.sectors.size >= 3,
+      s"shared pool must span ≥3 sectors (CCARE + adjacents), got ${runResult.connectedSectorInfo.sectors}"
+    )
+    assert(
+      runResult.connectedSectorInfo.sectors.contains("CCARE"),
+      "shared pool must include CCARE"
+    )
+  }
+
+  // ── S8: constraint inventory — cannot vs wont (D-1, D-5) ─────────────────────
+
+  // D-1/S8: CON-HOME-PREF is present and classified as wont/InternalGovernance
+  test("S8 CON-HOME-PREF is in constraint inventory as wont (D-1)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val entry = runResult.constraintInventory.find(_.constraintId == "CON-HOME-PREF").getOrElse(
+      fail(
+        s"CON-HOME-PREF not in constraintInventory; got ${runResult.constraintInventory.map(_.constraintId)}"
+      )
+    )
+    assertEquals(entry.isCannotOrWont, "wont")
+    assertEquals(entry.bindingMechanismType, "InternalGovernance")
+  }
+
+  // D-5/S8: CON-PROV-EXPAND is present and classified as cannot/EmpiricalCapacity
+  test("S8 CON-PROV-EXPAND is in constraint inventory as cannot (D-5)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val entry = runResult.constraintInventory.find(_.constraintId == "CON-PROV-EXPAND").getOrElse(
+      fail(s"CON-PROV-EXPAND not in constraintInventory")
+    )
+    assertEquals(entry.isCannotOrWont, "cannot")
+    assertEquals(entry.bindingMechanismType, "EmpiricalCapacity")
+  }
+
   // ── Literal guard ────────────────────────────────────────────────────────────
 
   // NF-1 / C16: computed values must not be hard-coded in the serialiser

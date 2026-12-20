@@ -10,7 +10,15 @@ import fathom.warnings.{
   ResponderHeldFixed,
   TriggerCard
 }
-import fathom.ledger.ClaimRecord
+import fathom.ledger.{
+  ClaimRecord,
+  DependencyEdge,
+  DependsOnMeasurement,
+  DependsOnRule,
+  DependsOnAssumption,
+  DependsOnAccount,
+  DependsOnClaim
+}
 
 // ─── Minimal JSON utilities for C0a request/response shapes ─────────────────
 // No external library. Shapes are flat and fixed by contract C0a.
@@ -143,6 +151,8 @@ object Json:
     val floorConds   = r.floor.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
     val ceilConds    = r.ceiling.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
     val defResults = r.measurementDefs.map(encodeMeasurementDefResult).mkString("[", ",\n    ", "]")
+    val csiJson    = encodeSharedWorkerPoolInfo(r.connectedSectorInfo)
+    val constrJson = r.constraintInventory.map(encodeConstraintRecord).mkString("[", ",\n    ", "]")
     s"""{
        |  "watermark": {
        |    "syntheticFlag": ${r.syntheticFlag},
@@ -171,6 +181,8 @@ object Json:
        |  "optionScreen": {
        |    "plans": $plansJson
        |  },
+       |  "connectedSectors": $csiJson,
+       |  "constraintInventory": $constrJson,
        |  "researchMenu": {
        |    "studies": []
        |  }
@@ -227,12 +239,27 @@ object Json:
         w.description
       )}", "triggerCard": $tc}"""
 
+  private def encodeDependencyEdge(e: DependencyEdge): String = e match
+    case DependsOnMeasurement(ds, fld) =>
+      s"""{"type": "measurement", "datasetId": "${escape(ds)}", "fieldId": "${escape(fld)}"}"""
+    case DependsOnRule(doc, sec) =>
+      s"""{"type": "rule", "ruleDocId": "${escape(doc)}", "ruleSection": "${escape(sec)}"}"""
+    case DependsOnAssumption(id) =>
+      s"""{"type": "assumption", "assumptionId": "${escape(id)}"}"""
+    case DependsOnAccount(id) =>
+      s"""{"type": "account", "accountId": "${escape(id)}"}"""
+    case DependsOnClaim(id) =>
+      s"""{"type": "claim", "claimId": "${escape(id)}"}"""
+
   private def encodeClaim(c: ClaimRecord): String =
-    val ws = encodeWarrantState(c.warrantState)
-    val vs = encodeValidityState(c.validityState)
+    val ws   = encodeWarrantState(c.warrantState)
+    val vs   = encodeValidityState(c.validityState)
+    val deps = c.dependencies.dependsOn.map(encodeDependencyEdge).mkString("[", ", ", "]")
     s"""{"claimId": "${escape(
         c.claimId
-      )}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}"}"""
+      )}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}", "dependencies": {"claimId": "${escape(
+        c.dependencies.claimId
+      )}", "dependsOn": $deps}}"""
 
   private def encodeAccountResult(ar: AccountResult): String =
     val verdict = encodeVerdict(ar.verdict)
@@ -270,3 +297,79 @@ object Json:
        |    "actionItems": $actions,
        |    "dependsOnTriggerCard": $depCardJson
        |  }""".stripMargin
+
+  // ── S7: Connected sector / shared worker pool ─────────────────────────────
+
+  private def encodeSharedWorkerPoolInfo(info: SharedWorkerPoolInfo): String =
+    val sectors = info.sectors.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+    val drawnFrom = info.sectorsDrawnFrom.map { case (planId, secs) =>
+      val ss = secs.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+      s""""${escape(planId)}": $ss"""
+    }.mkString("{", ", ", "}")
+    val studyInfoPlans =
+      info.sharedStudy.informsPlans.map(p => s""""${escape(p)}"""").mkString("[", ", ", "]")
+    s"""{
+       |  "sectors": $sectors,
+       |  "sharedAssumption": "${escape(info.sharedAssumption)}",
+       |  "sectorsDrawnFrom": $drawnFrom,
+       |  "sharedStudy": {
+       |    "studyId": "${escape(info.sharedStudy.studyId)}",
+       |    "question": "${escape(info.sharedStudy.question)}",
+       |    "informsPlans": $studyInfoPlans,
+       |    "indicativeCost": "${escape(info.sharedStudy.indicativeCost)}"
+       |  }
+       |}""".stripMargin
+
+  // ── S8: Constraint inventory ──────────────────────────────────────────────
+
+  private def encodeConstraintRecord(c: ConstraintInventoryEntry): String =
+    val hr = c.historicalRange.map(r => s""""${escape(r)}"""").getOrElse("null")
+    s"""{
+       |    "constraintId": "${escape(c.constraintId)}",
+       |    "actor": "${escape(c.actor)}",
+       |    "boundQuantity": "${escape(c.boundQuantity)}",
+       |    "bindingMechanismType": "${escape(c.bindingMechanismType)}",
+       |    "claimCeiling": "${escape(c.claimCeiling)}",
+       |    "historicalRange": $hr,
+       |    "whatRelaxesIt": "${escape(c.whatRelaxesIt)}",
+       |    "relaxationCost": "${escape(c.relaxationCost)}",
+       |    "isCannotOrWont": "${escape(c.isCannotOrWont)}",
+       |    "ratifiedBy": "${escape(c.ratifiedBy)}",
+       |    "provenance": "${escape(c.provenance)}"
+       |  }""".stripMargin
+
+  // ── C-4, S5: Rerun result ─────────────────────────────────────────────────
+
+  def encodeRerunResult(r: RerunResult): String =
+    val changes = r.changes.map { ch =>
+      val before = encodeVerdict(ch.before)
+      val after  = encodeVerdict(ch.after)
+      s"""{"planId": "${escape(
+          ch.planId
+        )}", "before": $before, "after": $after, "status": "${escape(ch.status)}"}"""
+    }.mkString("[", ",\n    ", "]")
+    s"""{
+       |  "addedAccountId": "${escape(r.addedAccountId)}",
+       |  "addedAccountDescription": "${escape(r.addedAccountDescription)}",
+       |  "changes": $changes,
+       |  "rerunTimeMs": ${r.rerunTimeMs}
+       |}""".stripMargin
+
+  // ── G-2, S6: Event fire result ────────────────────────────────────────────
+
+  def encodeEventFireResult(r: EventFireResult): String =
+    val affected = r.affectedClaims.map { cr =>
+      val path = cr.dependencyPath.map(p => s""""${escape(p)}"""").mkString("[", ", ", "]")
+      s"""{"claimId": "${escape(cr.claimId)}", "warrantState": "${escape(
+          cr.warrantState
+        )}", "validityState": "${escape(cr.validityState)}", "dependencyPath": $path}"""
+    }.mkString("[", ",\n    ", "]")
+    val unaffected = r.unaffectedClaims.map(id => s""""${escape(id)}"""").mkString("[", ", ", "]")
+    s"""{
+       |  "eventId": "${escape(r.eventId)}",
+       |  "eventType": "${escape(r.eventType)}",
+       |  "description": "${escape(r.description)}",
+       |  "affectedClaims": $affected,
+       |  "unaffectedClaims": $unaffected,
+       |  "firedAt": "${escape(r.firedAt)}"
+       |}""".stripMargin

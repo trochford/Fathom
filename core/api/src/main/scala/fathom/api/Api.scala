@@ -144,6 +144,72 @@ def handleSnapshot(): String =
         case Right(result) =>
           Json.encodeRunResult(result)
 
+// ─── /rerun — C-3, C-4, S5: rerun with an analyst-added account ──────────────
+
+def handleRerun(accountId: String, description: String): String =
+  val manifestPath = sys.env.getOrElse(
+    "FATHOM_MANIFEST_PATH",
+    "../fixtures/syn-state/manifest-demo.yaml"
+  )
+  scala.util.Try(Files.readString(Path.of(manifestPath))) match
+    case scala.util.Failure(ex) =>
+      Json.encodeRefusal(refusal(
+        code = "MANIFEST_NOT_FOUND",
+        contract = "C0a",
+        rule = "manifest-required",
+        detail = s"Cannot read manifest: ${ex.getMessage}",
+        where = "FATHOM_MANIFEST_PATH",
+        retryable = true,
+        requestId = ""
+      ))
+    case scala.util.Success(manifestJson) =>
+      RunEngine.rerunWithAccount(manifestJson, accountId, description) match
+        case Left(err) =>
+          Json.encodeRefusal(refusal(
+            code = "RERUN_FAILED",
+            contract = "C0a",
+            rule = "rerun-valid",
+            detail = err,
+            where = "accountId",
+            retryable = false,
+            requestId = ""
+          ))
+        case Right(result) =>
+          Json.encodeRerunResult(result)
+
+// ─── /events/fire — G-2, S6: fire a change event from SYN_CHG_EVENT.txt ──────
+
+def handleFireEvent(eventId: String): String =
+  val manifestPath = sys.env.getOrElse(
+    "FATHOM_MANIFEST_PATH",
+    "../fixtures/syn-state/manifest-demo.yaml"
+  )
+  scala.util.Try(Files.readString(Path.of(manifestPath))) match
+    case scala.util.Failure(ex) =>
+      Json.encodeRefusal(refusal(
+        code = "MANIFEST_NOT_FOUND",
+        contract = "C0a",
+        rule = "manifest-required",
+        detail = s"Cannot read manifest: ${ex.getMessage}",
+        where = "FATHOM_MANIFEST_PATH",
+        retryable = true,
+        requestId = ""
+      ))
+    case scala.util.Success(manifestJson) =>
+      RunEngine.fireEvent(manifestJson, eventId) match
+        case Left(err) =>
+          Json.encodeRefusal(refusal(
+            code = "UNKNOWN_EVENT",
+            contract = "C0a",
+            rule = "known-event-id",
+            detail = err,
+            where = "eventId",
+            retryable = false,
+            requestId = ""
+          ))
+        case Right(result) =>
+          Json.encodeEventFireResult(result)
+
 // ─── Refusal record factory (private) ─────────────────────────────────────────
 
 private def refusal(

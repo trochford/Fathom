@@ -27,8 +27,13 @@ import fathom.ledger.{
   ClaimDependencies,
   EventSubscription,
   EventType,
+  ChangeEvent,
   DependsOnMeasurement,
   DependsOnRule,
+  DependsOnAssumption,
+  DependsOnAccount,
+  DependsOnClaim,
+  notifyEvent,
   newEntry
 }
 import java.time.{Instant, LocalDate}
@@ -303,7 +308,98 @@ object RunEngine:
     provenance = Provenance.Stipulated
   )
 
-  // ── Main entry points ─────────────────────────────────────────────────────
+  // ── S7: Connected worker pool info (F-1, F-3) ────────────────────────────
+
+  private val CONNECTED_SECTOR_INFO = SharedWorkerPoolInfo(
+    sectors = Vector("CCARE", "ELDER", "DISABILITY", "K12"),
+    sharedAssumption =
+      "No simultaneous demand shock in adjacent sectors (NAICS 623110, 624120, 611110) " +
+        "during 2025–2027 planning horizon. If another sector raises wages or expands " +
+        "simultaneously, available switching workers decline and all plans drawing from " +
+        "the shared pool are affected. Source: SYN_SEC_LABOR_QTR.txt. Provenance: Assumed.",
+    sectorsDrawnFrom = Map(
+      "P-STATUS-QUO" -> Vector("CCARE"),
+      "P-SUBSIDY"    -> Vector("CCARE"),
+      "P-WAGE"       -> Vector("CCARE", "ELDER", "DISABILITY"),
+      "P-PARITY"     -> Vector("CCARE", "ELDER", "DISABILITY", "K12")
+    ),
+    sharedStudy = SectorStudy(
+      studyId = "RO-SWITCHING",
+      question =
+        "What fraction of ELDER (NAICS 623110), DISABILITY (NAICS 624120) and K12 " +
+          "(NAICS 611110) workers would enter CCARE under the wage offer of each plan?",
+      informsPlans = Vector("P-STATUS-QUO", "P-SUBSIDY", "P-WAGE", "P-PARITY"),
+      indicativeCost =
+        "$400,000–$600,000: linked survey of workers in adjacent sectors; 12 months. " +
+          "This study informs all four plans because sector-switching-fraction θ " +
+          "is the unidentified weight in every DependsOn and CannotTellYet verdict."
+    )
+  )
+
+  // ── S8: Constraint inventory (D-1, D-5) ─────────────────────────────────
+
+  private val CONSTRAINT_INVENTORY: Vector[ConstraintInventoryEntry] = Vector(
+    ConstraintInventoryEntry(
+      constraintId = "CON-HOME-PREF",
+      actor = "Families",
+      boundQuantity = "Take-up of center-based care",
+      bindingMechanismType = "InternalGovernance",
+      claimCeiling =
+        "Directional — preference may change when care options change; " +
+          "not an accounting ceiling (D-5: constraint on choice set, not preference)",
+      historicalRange = Some(
+        "SYN_HH_SURVEY 2022–2023: 23% of single-schedule households have irregular hours " +
+          "(P1_SCHED_CD=IR); co-varies with awareness but no explicit care-type preference field " +
+          "in available records (DR-6 measurement gap)"
+      ),
+      whatRelaxesIt =
+        "Availability of a free or affordable center slot that fits the household's " +
+          "work hours in its region. D-5 sourcing order: map this limit before any preference is inferred.",
+      relaxationCost =
+        "No direct cost — the constraint relaxes when supply-side conditions change. " +
+          "Preference is not inferred before slots exist (DR-6, D-5).",
+      isCannotOrWont = "wont",
+      ratifiedBy = "PENDING",
+      provenance = "Measured (SYN_HH_SURVEY 2022–2023)"
+    ),
+    ConstraintInventoryEntry(
+      constraintId = "CON-PROV-EXPAND",
+      actor = "Licensed child care providers",
+      boundQuantity = "New licensed slots (provider expansion speed)",
+      bindingMechanismType = "EmpiricalCapacity",
+      claimCeiling =
+        "CapacityBounded — licensing throughput creates a physical ceiling on expansion speed, " +
+          "independent of demand or willingness (B-3: de jure rule is §119B; de facto constraint is processing capacity)",
+      historicalRange = Some(
+        "SYN_LIC_APPLICATION.txt 2010–2024: median ~45 days processing per INIT application " +
+          "(RECV_DT to DECISION_DT); approximately 8 new INIT licenses issued per year state-wide"
+      ),
+      whatRelaxesIt =
+        "Increase in licensing agency throughput: additional inspector FTEs, digital intake " +
+          "system, or rule streamlining (J-1). " +
+          "Provider non-expansion is traced to this throughput limit, not to unwillingness.",
+      relaxationCost =
+        "$200,000–$500,000 annually per additional inspector FTE + digital intake; " +
+          "stipulated, PENDING ratification (J-1)",
+      isCannotOrWont = "cannot",
+      ratifiedBy = "PENDING",
+      provenance =
+        "Measured (SYN_LIC_APPLICATION.txt 2010–2024) + Stipulated (cost estimate, PENDING)"
+    )
+  )
+
+  // ── Event type registry (SYN_CHG_EVENT.txt) ──────────────────────────────
+
+  private val KNOWN_EVENTS: Map[String, (EventType, String)] = Map(
+    "EV00000001" -> (EventType.RatioAmendment, "MN Rules 9502 amended: ITC added as qualifying credential for lead teacher role"),
+    "EV00000002" -> (EventType.RateChange, "FY2024 MN CCAP rate schedule adopted; average rate increase 4.2 percent"),
+    "EV00000003" -> (EventType.WageParityEvent, "MN wage parity supplement for licensed child care workers; pending legislative approval"),
+    "EV00000004" -> (EventType.FederalRequirement, "Federal CCDBG reauthorization expands income eligibility ceiling to 85 percent SMI"),
+    "EV00000005" -> (EventType.NewProgram, "MN early childhood apprenticeship pathway launched"),
+    "EV00000006" -> (EventType.RuleDocUpdate, "MN Statutes §119B eligibility rules updated to align with federal 85 pct SMI ceiling")
+  )
+
+  // ── Main entry points ─────────────────────────────────────────────────────────────────
 
   def demoRun(manifestJson: String): Either[String, RunResult] =
     loadManifest(manifestJson).left.map(_.toString).map { manifest =>
@@ -314,6 +410,131 @@ object RunEngine:
     loadManifest(manifestJson).left.map(_.toString).map { manifest =>
       runWithManifest(manifest, now)
     }
+
+  // ── C-3, C-4, S5: rerun with an analyst-added account ────────────────────
+  // The new account gets stub cells (zero supply, all miss). Plan-level
+  // verdicts are recomputed over the original cells + stub cells.
+  // S2 exclusion stays Misses because all existing subsidy cells already miss.
+
+  def rerunWithAccount(
+      manifestJson: String,
+      accountId: String,
+      description: String
+  ): Either[String, RerunResult] =
+    val start = System.currentTimeMillis()
+    demoRunAt(manifestJson, Instant.now()).map { base =>
+      val stubAccount = Account(
+        accountId = accountId,
+        description = description,
+        units = "net new staff",
+        scope = "not yet measured in available records",
+        provenance = Provenance.Elicited
+      )
+      val floor = staffedFloor.value.toDouble
+
+      def stubCellsFor(plan: Plan, scenario: Scenario): Vector[SweepCell] =
+        Vector(WP_LOW, WP_HIGH).map { wp =>
+          SweepCell(
+            plan = plan,
+            account = stubAccount,
+            scenario = scenario,
+            definition = DEFINITION_STAFFED,
+            weightPoint = wp,
+            weighting = WEIGHTING_NEUTRAL,
+            result = CellResult(
+              value = 0.0,
+              target = floor,
+              upperBound = 0.0,
+              openLimits = Vector.empty,
+              warrantState = CapacityBounded,
+              conditions = Vector(s"$accountId: not yet measured in available records")
+            )
+          )
+        }
+
+      val planIdToCells = base.sweepResult.cells.groupBy(_.plan.planId)
+
+      def verdictClass(v: Verdict): String = v match
+        case _: HoldsUp       => "HoldsUp"
+        case _: Misses        => "Misses"
+        case _: DependsOn     => "DependsOn"
+        case _: CannotTellYet => "CannotTellYet"
+
+      val changes = base.plans.map { pr =>
+        val before        = pr.verdict
+        val existingCells = planIdToCells.getOrElse(pr.plan.planId, Vector.empty)
+        val scenario =
+          if pr.plan.planId == "P-WAGE" || pr.plan.planId == "P-PARITY"
+          then SCENARIO_WAGE_PARITY
+          else SCENARIO_BASELINE
+        val after = assignVerdict(existingCells ++ stubCellsFor(pr.plan, scenario))
+        val status =
+          if verdictClass(before) == verdictClass(after) then "unchanged"
+          else
+            after match
+              case _: CannotTellYet => "now-open"
+              case _                => "changed"
+        RerunVerdictChange(pr.plan.planId, before, after, status)
+      }
+
+      RerunResult(accountId, description, changes, System.currentTimeMillis() - start)
+    }
+
+  // ── G-2, S6: fire a change event from SYN_CHG_EVENT.txt ─────────────────
+  // Maps event ID → EventType, calls notifyEvent on the base ledger,
+  // returns affected claims with their dependency paths. G-3: warrant state
+  // is preserved; only validity state moves to UnderReassessment.
+
+  def fireEvent(manifestJson: String, eventId: String): Either[String, EventFireResult] =
+    KNOWN_EVENTS.get(eventId) match
+      case None =>
+        Left(s"Unknown eventId: $eventId. Known: ${KNOWN_EVENTS.keys.mkString(", ")}")
+      case Some((evType, description)) =>
+        demoRunAt(manifestJson, Instant.now()).map { base =>
+          val now = Instant.now()
+          val event = ChangeEvent(
+            eventId = eventId,
+            eventType = evType,
+            sourceDatasetId = "SYN_CHG_EVENT",
+            effectiveDate = java.time.LocalDate.of(2024, 7, 1),
+            description = description,
+            provenance = Provenance.Measured
+          )
+          val (updatedLedger, affectedIds) = notifyEvent(base.ledger, event)
+
+          def dependencyPath(c: ClaimRecord): Vector[String] =
+            c.dependencies.dependsOn.map {
+              case DependsOnMeasurement(ds, fld) => s"${c.claimId} → $ds.$fld (measurement)"
+              case DependsOnRule(doc, sec)       => s"${c.claimId} → $doc $sec (rule)"
+              case DependsOnAssumption(id)       => s"${c.claimId} → assumption:$id"
+              case DependsOnAccount(id)          => s"${c.claimId} → account:$id"
+              case DependsOnClaim(id)            => s"${c.claimId} → claim:$id"
+            }
+
+          val affectedClaims = affectedIds.flatMap { claimId =>
+            updatedLedger.claimRecords.get(claimId).map { cr =>
+              ClaimReassessment(
+                claimId = claimId,
+                warrantState = cr.warrantState.toString,
+                validityState = "UnderReassessment",
+                dependencyPath = dependencyPath(cr)
+              )
+            }
+          }
+
+          val unaffectedClaims = updatedLedger.claimRecords.keys
+            .filterNot(affectedIds.contains)
+            .toVector
+
+          EventFireResult(
+            eventId,
+            evType.toString,
+            description,
+            affectedClaims,
+            unaffectedClaims,
+            now.toString
+          )
+        }
 
   // ── Floor / ceiling helpers ───────────────────────────────────────────────
 
@@ -582,14 +803,25 @@ object RunEngine:
 
     // ── 7. Per-plan results ───────────────────────────────────────────────
 
-    def reachText(v: Verdict, f: Int, ub: Int): String = v match
+    def reachText(plan: Plan, v: Verdict, f: Int, ub: Int): String = v match
       case Misses(_, u, t) =>
         s"Staff supply ceiling ($u) falls ${t.toInt - u.toInt} short of minimum staff required (${t.toInt}) across all tested accounts."
-      case HoldsUp(r) => r
+      case HoldsUp(r)       => r
       case DependsOn(vr, _) =>
-        s"Verdict depends on $vr — some accounts hold at high θ, others miss."
+        // S7/E-7: revised plan (P-WAGE) and parity plan (P-PARITY) draw from the shared pool.
+        // Reach is limited to child care only; adjacent sectors are competing employers.
+        val sharedNote =
+          if plan.planId == "P-WAGE" || plan.planId == "P-PARITY"
+          then
+            " Reach limited to child care (NAICS 624410) only — adjacent sector workers are competing employers (K-5, F-2)."
+          else ""
+        s"Verdict depends on $vr — some accounts hold at high θ, others miss.$sharedNote"
       case CannotTellYet(_) =>
-        "Open measurement gaps prevent a verdict on at least one account."
+        val sharedNote =
+          if plan.planId == "P-WAGE"
+          then " Reach limited to child care only (K-5, F-2)."
+          else ""
+        s"Open measurement gaps prevent a verdict on at least one account.$sharedNote"
 
     def costOfWaitingText(v: Verdict, organicGrowthPerYear: Double): Option[String] =
       v match
@@ -661,7 +893,7 @@ object RunEngine:
         ceiling = ceilingBase,
         verdict = verdict,
         warrantState = CapacityBounded,
-        reachStatement = reachText(verdict, floorStaffed.value, ceilingBase.value),
+        reachStatement = reachText(plan, verdict, floorStaffed.value, ceilingBase.value),
         conditions = floorStaffed.conditions ++ ceilingBase.conditions,
         accountResults = accountResults(
           plan,
@@ -807,5 +1039,7 @@ object RunEngine:
       plans = planResults,
       claims = Vector(c001),
       ledger = ledger,
-      measurementDefs = measurementDefs
+      measurementDefs = measurementDefs,
+      connectedSectorInfo = CONNECTED_SECTOR_INFO,
+      constraintInventory = CONSTRAINT_INVENTORY
     )
