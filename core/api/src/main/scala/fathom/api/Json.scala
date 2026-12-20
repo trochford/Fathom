@@ -1,7 +1,15 @@
 package fathom.api
 
 import fathom.types.*
-import fathom.warnings.{FathomWarning, SharedPool, ChoiceSetChange, HiddenAttribute, OutOfRange, ResponderHeldFixed, TriggerCard}
+import fathom.warnings.{
+  FathomWarning,
+  SharedPool,
+  ChoiceSetChange,
+  HiddenAttribute,
+  OutOfRange,
+  ResponderHeldFixed,
+  TriggerCard
+}
 import fathom.ledger.ClaimRecord
 
 // ─── Minimal JSON utilities for C0a request/response shapes ─────────────────
@@ -170,9 +178,13 @@ object Json:
     case HoldsUp(reach) =>
       s"""{"type": "HoldsUp", "reach": "${escape(reach)}"}"""
     case Misses(reason, ub, t) =>
-      s"""{"type": "Misses", "reason": "${escape(reason)}", "upperBound": ${ub.toInt}, "target": ${t.toInt}}"""
+      s"""{"type": "Misses", "reason": "${escape(
+          reason
+        )}", "upperBound": ${ub.toInt}, "target": ${t.toInt}}"""
     case DependsOn(variable, range) =>
-      s"""{"type": "DependsOn", "variable": "${escape(variable)}", "range": [${range._1}, ${range._2}]}"""
+      s"""{"type": "DependsOn", "variable": "${escape(
+          variable
+        )}", "range": [${range._1}, ${range._2}]}"""
     case CannotTellYet(limits) =>
       val ls = limits.map(l => s""""${escape(l)}"""").mkString("[", ", ", "]")
       s"""{"type": "CannotTellYet", "openLimits": $ls}"""
@@ -193,7 +205,11 @@ object Json:
 
   private def encodeTriggerCard(tc: TriggerCard): String =
     val ids = tc.linkedClaimIds.map(id => s""""${escape(id)}"""").mkString("[", ", ", "]")
-    s"""{"indicator": "${escape(tc.indicator)}", "threshold": "${escape(tc.threshold)}", "reviewDate": "${tc.reviewDate}", "linkedClaimIds": $ids, "rationale": "${escape(tc.rationale)}"}"""
+    s"""{"indicator": "${escape(tc.indicator)}", "threshold": "${escape(
+        tc.threshold
+      )}", "reviewDate": "${tc.reviewDate}", "linkedClaimIds": $ids, "rationale": "${escape(
+        tc.rationale
+      )}"}"""
 
   private def warningTypeName(w: FathomWarning): String = w match
     case _: SharedPool         => "SharedPool"
@@ -205,12 +221,16 @@ object Json:
   private def encodeWarning(w: FathomWarning): String =
     val tpe = warningTypeName(w)
     val tc  = encodeTriggerCard(w.triggerCard)
-    s"""{"type": "$tpe", "warningId": "${escape(w.warningId)}", "description": "${escape(w.description)}", "triggerCard": $tc}"""
+    s"""{"type": "$tpe", "warningId": "${escape(w.warningId)}", "description": "${escape(
+        w.description
+      )}", "triggerCard": $tc}"""
 
   private def encodeClaim(c: ClaimRecord): String =
     val ws = encodeWarrantState(c.warrantState)
     val vs = encodeValidityState(c.validityState)
-    s"""{"claimId": "${escape(c.claimId)}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}"}"""
+    s"""{"claimId": "${escape(
+        c.claimId
+      )}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}"}"""
 
   private def encodePlanRow(pr: PlanRunResult): String =
     val p       = pr.plan
@@ -218,7 +238,9 @@ object Json:
     val ws      = encodeWarrantState(pr.warrantState)
     val conds   = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
     s"""{
-       |    "plan": {"planId": "${escape(p.planId)}", "description": "${escape(p.description)}", "horizon": ${p.horizon}},
+       |    "plan": {"planId": "${escape(p.planId)}", "description": "${escape(
+        p.description
+      )}", "horizon": ${p.horizon}},
        |    "verdict": $verdict,
        |    "warrantState": "$ws",
        |    "reachStatement": "${escape(pr.reachStatement)}",

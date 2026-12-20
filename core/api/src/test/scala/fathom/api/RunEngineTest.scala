@@ -95,7 +95,10 @@ class RunEngineTest extends FunSuite:
 
   // NF-1 / C16: computed values must not be hard-coded in the serialiser
   test("no stale snapshot literals in Json.scala source") {
-    assume(Files.exists(JSON_SCALA_PATH), s"Json.scala not found at $JSON_SCALA_PATH (run sbt from core/)")
+    assume(
+      Files.exists(JSON_SCALA_PATH),
+      s"Json.scala not found at $JSON_SCALA_PATH (run sbt from core/)"
+    )
     val src = Files.readString(JSON_SCALA_PATH)
     assert(!src.contains("1682"), "Json.scala must not contain stale hard-coded floor value 1682")
     assert(!src.contains("1247"), "Json.scala must not contain stale hard-coded ceiling value 1247")

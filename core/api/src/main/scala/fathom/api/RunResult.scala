@@ -27,7 +27,7 @@ final case class RunResult(
     evidenceCutoff: String,
     question: String,
     questioner: String,
-    floor: StaffNeeded,     // overall floor across all plans
+    floor: StaffNeeded,      // overall floor across all plans
     ceiling: StaffAvailable, // ceiling for the base plan (subsidy-only)
     sweepResult: SweepResult,
     warnings: Vector[FathomWarning],
