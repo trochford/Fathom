@@ -13,6 +13,7 @@ class RunEngineTest extends FunSuite:
 
   private val MANIFEST_PATH     = Path.of("../fixtures/syn-state/manifest-demo.yaml")
   private val RESEARCH_OPP_PATH = Path.of("../fixtures/syn-state/research-opportunities.yaml")
+  private val FRAMING_REG_PATH  = Path.of("../fixtures/syn-state/framing-register.yaml")
   private val JSON_SCALA_PATH =
     Path.of("api/src/main/scala/fathom/api/Json.scala")
 
@@ -32,6 +33,20 @@ class RunEngineTest extends FunSuite:
     RunEngine.demoRunAt(manifestJson, Instant.EPOCH, Files.readString(RESEARCH_OPP_PATH)) match
       case Right(r)  => r
       case Left(err) => throw new AssertionError(s"RunEngine (research) failed: $err")
+
+  private lazy val framingRunResult: RunResult =
+    assume(
+      Files.exists(FRAMING_REG_PATH),
+      s"framing-register.yaml not found at $FRAMING_REG_PATH (run sbt from core/)"
+    )
+    RunEngine.demoRunAt(
+      manifestJson,
+      Instant.EPOCH,
+      Files.readString(RESEARCH_OPP_PATH),
+      Files.readString(FRAMING_REG_PATH)
+    ) match
+      case Right(r)  => r
+      case Left(err) => throw new AssertionError(s"RunEngine (framing) failed: $err")
 
   // ── A-1: fixture file is well-formed ────────────────────────────────────────
 
@@ -591,4 +606,113 @@ class RunEngineTest extends FunSuite:
       json.contains("RO-CLM-GAP"),
       "encoded JSON must include measurement-gap entry RO-CLM-GAP"
     )
+  }
+
+  // ── FR-L, A-5, S11: Rival framings ───────────────────────────────────────────
+
+  // A-5, L-1
+  test("S11 framing register loads 3 party views (L-1)") {
+    val fr = framingRunResult.framingResult
+    assert(fr.isDefined, "framingResult must be Some when fixture is loaded")
+    val views = fr.get.partyViews
+    assertEquals(views.size, 3, s"expected 3 parties, got ${views.size}")
+  }
+
+  // L-6: common ground stated first, holds under all parties
+  test("S11 L-6 common ground holds under all three parties") {
+    val cg = framingRunResult.framingResult.get.commonGround
+    assert(cg.holdsUnder.contains("MN Provider Association"), "common ground must hold under PA")
+    assert(cg.holdsUnder.contains("MN DHS"), "common ground must hold under DHS")
+    assert(cg.holdsUnder.contains("MN Families United"), "common ground must hold under FMU")
+  }
+
+  // L-6: common ground warrant matches S2 exclusion
+  test("S11 L-6 common ground warrantClass is CapacityBounded (matches S2 exclusion)") {
+    val cg = framingRunResult.framingResult.get.commonGround
+    assertEquals(cg.warrantClass, "CapacityBounded")
+    assertEquals(cg.sourceScenario, "S2")
+  }
+
+  // L-2: each party question is a conditional (restated form)
+  test("S11 L-2 each party question is restated as a conditional (Under which conditions)") {
+    val views = framingRunResult.framingResult.get.partyViews
+    for v <- views do
+      assert(
+        v.questionRestated.toLowerCase.startsWith("under which conditions"),
+        s"party ${v.partyId} question restated must be a conditional; got: ${v.questionRestated.take(60)}"
+      )
+  }
+
+  // L-3: causal accounts admitted
+  test("S11 L-3 all three causal accounts are admitted") {
+    val views = framingRunResult.framingResult.get.partyViews
+    for v <- views do
+      assert(v.causalAccountAdmitted, s"causal account for ${v.partyId} must be admitted (L-3)")
+  }
+
+  // L-4: each party has objective labels
+  test("S11 L-4 each party has at least two objectives") {
+    val views = framingRunResult.framingResult.get.partyViews
+    for v <- views do
+      assert(v.objectives.size >= 2, s"party ${v.partyId} must have at least 2 objectives (L-4)")
+  }
+
+  // L-7: every factor raised has a placement
+  test("S11 L-7 every factor raised has an entry in factorPlacements") {
+    val fr            = framingRunResult.framingResult.get
+    val raisedFactors = fr.partyViews.flatMap(_.factorsRaised).map(_.factor).toSet
+    val placedFactors = fr.factorPlacements.map(_.factor).toSet
+    val unplaced      = raisedFactors -- placedFactors
+    assert(unplaced.isEmpty, s"factors raised but not placed (L-7): $unplaced")
+  }
+
+  // L-8: take_up_vs_compensation is a causal dispute
+  test("S11 L-8 take_up_vs_compensation is a causal dispute with a research opportunity") {
+    val disputes = framingRunResult.framingResult.get.disputes
+    val d        = disputes.find(_.label == "take_up_vs_compensation")
+    assert(d.isDefined, "dispute take_up_vs_compensation must exist (L-8)")
+    assertEquals(d.get.kind, "causal", "take_up_vs_compensation must be a causal dispute")
+    assert(d.get.researchOpportunity.isDefined, "causal dispute must name a research opportunity")
+  }
+
+  // L-8: provider_viability_vs_family_access is a value dispute, swept
+  test("S11 L-8 provider_viability_vs_family_access is a value dispute swept not arbitrated") {
+    val disputes = framingRunResult.framingResult.get.disputes
+    val d        = disputes.find(_.label == "provider_viability_vs_family_access")
+    assert(d.isDefined, "dispute provider_viability_vs_family_access must exist (L-8)")
+    assertEquals(d.get.kind, "value", "provider_viability_vs_family_access must be a value dispute")
+    assertEquals(
+      d.get.currentState,
+      "swept_not_arbitrated",
+      "value dispute must be swept, not arbitrated"
+    )
+  }
+
+  // I-4, L-10: no label differs between parties' views (common ground warrantClass is shared)
+  test("S11 I-4 L-10 common ground warrantClass label is identical for all parties") {
+    val fr   = framingRunResult.framingResult.get
+    val cgWC = fr.commonGround.warrantClass
+    // The warrantClass on commonGround is what every party's view opens on.
+    // It must equal what the S2 exclusion reports in the plan results.
+    val subsidyPlan = framingRunResult.plans.find(_.plan.planId == "P-SUBSIDY").get
+    val planWarrant = subsidyPlan.warrantState
+    assertEquals(
+      planWarrant.toString,
+      cgWC,
+      "common ground warrantClass must match P-SUBSIDY warrantState (I-4, L-10)"
+    )
+  }
+
+  // S11 — Json encoding round-trip
+  test("S11 Json.encodeRunResult includes framingResult with all three parties") {
+    assume(
+      Files.exists(FRAMING_REG_PATH),
+      s"framing-register.yaml not found at $FRAMING_REG_PATH (run sbt from core/)"
+    )
+    val json = Json.encodeRunResult(framingRunResult)
+    assert(json.contains("\"framingResult\""), "encoded JSON must have framingResult key")
+    assert(json.contains("MN Provider Association"), "encoded JSON must include PA party")
+    assert(json.contains("MN Families United"), "encoded JSON must include FMU party")
+    assert(json.contains("commonGround"), "encoded JSON must have commonGround")
+    assert(json.contains("take_up_vs_compensation"), "encoded JSON must include causal dispute")
   }

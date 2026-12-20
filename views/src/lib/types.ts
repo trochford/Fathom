@@ -188,6 +188,62 @@ export interface EventFireResult {
   firedAt: string;
 }
 
+// FR-L, A-5, S11: Rival framings (L-1 to L-10, RFA)
+export interface FramingObjective {
+  id: string;
+  label: string;
+  statement: string;
+}
+
+export interface FramingFactorRaised {
+  factor: string;
+  placement: string; // "core" | "connected_system" | "held_fixed_and_screened" | "out_of_scope" | "measurement_gap" | "core_constraint"
+  reason: string;
+}
+
+export interface FramingPartyView {
+  partyId: string;
+  partyRole: string;
+  questionRestated: string;
+  causalAccountLabel: string;
+  causalAccountAdmitted: boolean;
+  objectives: FramingObjective[];
+  factorsRaised: FramingFactorRaised[];
+  ratifiedBy: string;
+}
+
+export interface DisputeEntry {
+  disputeId: string;
+  kind: string; // "causal" | "value" | "measurement" | "position" | "scope"
+  label: string;
+  parties: string[];
+  description: string;
+  currentState: string; // "live" | "swept_not_arbitrated" | "resolved"
+  researchOpportunity: string | null;
+}
+
+export interface FactorPlacementEntry {
+  factor: string;
+  raisedBy: string;
+  placement: string;
+  reason: string;
+}
+
+export interface FramingCommonGround {
+  description: string;
+  warrantClass: string;
+  holdsUnder: string[];
+  sourceScenario: string;
+}
+
+export interface FramingResult {
+  commonGround: FramingCommonGround;
+  partyViews: FramingPartyView[];
+  disputes: DisputeEntry[];
+  factorPlacements: FactorPlacementEntry[];
+  ratifiedBy: string;
+}
+
 // PlanRow: one row in the option screen (I-1, C-1, C-2, E-4, E-5, S4, K-1 to K-5)
 export interface PlanRow {
   plan: Plan;

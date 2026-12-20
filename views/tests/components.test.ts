@@ -12,6 +12,7 @@ import { renderAnalystPanel, renderRerunResult } from "../src/components/Analyst
 import { renderChangeEventPanel, renderEventFireResult } from "../src/components/ChangeEventPanel.js";
 import { renderConnectedSectors } from "../src/components/ConnectedSectors.js";
 import { renderConstraintInventory } from "../src/components/ConstraintInventory.js";
+import { renderRivalFramings } from "../src/components/RivalFramings.js";
 import { STANDING_LINE } from "../src/lib/render.js";
 import type {
   Watermark,
@@ -27,6 +28,10 @@ import type {
   ConstraintInventoryEntry,
   RerunResult,
   EventFireResult,
+  FramingResult,
+  FramingPartyView,
+  DisputeEntry,
+  FactorPlacementEntry,
 } from "../src/lib/types.js";
 
 const W: Watermark = {
@@ -1043,5 +1048,164 @@ describe("renderOptionScreen — Phase 5 (K-1 to K-5 per-plan warnings)", () => 
       conditions: [],
     };
     expect(() => renderOptionScreen({ plans: [bare], watermark: W })).not.toThrow();
+  });
+});
+
+// ── RivalFramings (FR-L, S11) ───────────────────────────────────────────────
+
+describe("renderRivalFramings", () => {
+  const makeObjective = (label: string) => ({
+    id: `obj-${label}`,
+    label,
+    statement: `Statement for ${label}.`,
+  });
+
+  const makeFactorRaised = (factor: string, placement: string): FactorPlacementEntry => ({
+    factor,
+    raisedBy: "MN Provider Association",
+    placement,
+    reason: `Reason for ${factor}.`,
+  });
+
+  const makePartyView = (partyId: string, overrides: Partial<FramingPartyView> = {}): FramingPartyView => ({
+    partyId,
+    partyRole: "provider_association",
+    questionRestated: "Under which conditions does closing the wage gap reduce the shortage within three years?",
+    causalAccountLabel: "compensation",
+    causalAccountAdmitted: true,
+    objectives: [makeObjective("provider_viability"), makeObjective("compensation")],
+    factorsRaised: [
+      { factor: "Regulatory burden", placement: "held_fixed_and_screened", reason: "Held fixed." },
+    ],
+    ratifiedBy: "Tim Rochford",
+    ...overrides,
+  });
+
+  const makeDispute = (overrides: Partial<DisputeEntry> = {}): DisputeEntry => ({
+    disputeId: "D-1",
+    kind: "causal",
+    label: "take_up_vs_compensation",
+    parties: ["MN Provider Association", "MN DHS"],
+    description: "Both accounts are live.",
+    currentState: "live",
+    researchOpportunity: "RO-1",
+    ...overrides,
+  });
+
+  const makeFraming = (): FramingResult => ({
+    commonGround: {
+      description: "The staffing exclusion holds under every framing.",
+      warrantClass: "CapacityBounded",
+      holdsUnder: ["MN Provider Association", "MN DHS", "MN Families United"],
+      sourceScenario: "S2",
+    },
+    partyViews: [
+      makePartyView("MN Provider Association"),
+      makePartyView("MN DHS", {
+        partyRole: "state_agency",
+        questionRestated: "Under which conditions does CCAP take-up rise above 25 percent within three years?",
+        causalAccountLabel: "take_up",
+        factorsRaised: [],
+      }),
+      makePartyView("MN Families United", {
+        partyRole: "family_advocacy",
+        questionRestated: "Under which conditions does schedule fit exceed 70 percent within three years?",
+        causalAccountLabel: "fit_and_durability",
+        factorsRaised: [],
+      }),
+    ],
+    disputes: [makeDispute(), makeDispute({ disputeId: "D-3", kind: "value", label: "provider_viability_vs_family_access", currentState: "swept_not_arbitrated", researchOpportunity: null })],
+    factorPlacements: [makeFactorRaised("Regulatory burden", "held_fixed_and_screened")],
+    ratifiedBy: "Tim Rochford",
+  });
+
+  it("contains watermark", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("SYNTHETIC DATA");
+  });
+
+  it("contains standing line", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain(STANDING_LINE);
+  });
+
+  // L-6: common ground shown first
+  it("L-6 renders common ground section", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("Common ground");
+    expect(html).toContain("The staffing exclusion holds under every framing.");
+  });
+
+  // L-6: common ground lists all parties
+  it("L-6 common ground holdsUnder lists all three parties", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("MN Provider Association");
+    expect(html).toContain("MN DHS");
+    expect(html).toContain("MN Families United");
+  });
+
+  // L-2: each party's question is a conditional
+  it("L-2 renders each party's restated question", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("Under which conditions does closing the wage gap");
+    expect(html).toContain("Under which conditions does CCAP take-up");
+  });
+
+  // L-3: causal account label shown with admission status
+  it("L-3 renders causal account label and admission status", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("compensation");
+    expect(html).toContain("admitted");
+  });
+
+  // L-4: objective labels shown
+  it("L-4 renders party objective labels", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("provider_viability");
+  });
+
+  // L-7: factor placement shown per party
+  it("L-7 renders factor placement for factors raised by party", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("Regulatory burden");
+    expect(html).toContain("held_fixed_and_screened");
+  });
+
+  // L-8: causal dispute shown with research opportunity
+  it("L-8 renders causal dispute with research opportunity link", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("take_up_vs_compensation");
+    expect(html).toContain("causal");
+    expect(html).toContain("RO-1");
+  });
+
+  // L-8: value dispute shown as swept, not arbitrated
+  it("L-8 renders value dispute as swept_not_arbitrated", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("provider_viability_vs_family_access");
+    expect(html).toContain("value");
+    expect(html).toContain("swept_not_arbitrated");
+  });
+
+  // I-5: throws when question contains forbidden term
+  it("I-5 throws when party question contains forbidden forecast term", () => {
+    expect(() =>
+      renderRivalFramings({
+        framing: {
+          ...makeFraming(),
+          partyViews: [makePartyView("MN DHS", { questionRestated: "Will the shortage end by 2027?" })],
+        },
+        watermark: W,
+      })
+    ).toThrow(/check_render/);
+  });
+
+  // S11: all three parties visible in one render
+  it("S11 renders all three parties' views with common ground and disputes", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("What each party sees");
+    expect(html).toContain("Disputes between framings");
+    expect(html).toContain("MN Provider Association");
+    expect(html).toContain("MN Families United");
   });
 });

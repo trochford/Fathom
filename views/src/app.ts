@@ -11,6 +11,7 @@ import { renderAnalystPanel, renderRerunResult } from "./components/AnalystPanel
 import { renderChangeEventPanel, renderEventFireResult } from "./components/ChangeEventPanel.js";
 import { renderConnectedSectors, type ConnectedSectorsData } from "./components/ConnectedSectors.js";
 import { renderConstraintInventory, type ConstraintInventoryData } from "./components/ConstraintInventory.js";
+import { renderRivalFramings, type RivalFramingsData } from "./components/RivalFramings.js";
 import type {
   MeasurementDefResult,
   SharedWorkerPoolInfo,
@@ -18,6 +19,7 @@ import type {
   RerunResult,
   EventFireResult,
   ResearchMenuEntry,
+  FramingResult,
 } from "./lib/types.js";
 
 const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
@@ -39,6 +41,7 @@ interface DemoSnapshot extends LedgerSnapshot {
   researchMenu: { opportunities: ResearchMenuEntry[] };
   connectedSectors?: SharedWorkerPoolInfo;        // S7: F-1, F-3
   constraintInventory?: ConstraintInventoryEntry[]; // S8: D-1, D-5
+  framingResult?: FramingResult | null;            // S11: FR-L
 }
 
 async function main(): Promise<void> {
@@ -131,6 +134,11 @@ async function main(): Promise<void> {
     watermark,
   } as ConstraintInventoryData);
 
+  // S11: rival framings (FR-L, L-1–L-10)
+  const rfHtml = data.framingResult
+    ? renderRivalFramings({ framing: data.framingResult, watermark } as RivalFramingsData)
+    : "";
+
   // C-3/S5: analyst panel (interactive — wired after render)
   const apHtml = renderAnalystPanel({ watermark, apiBase: API_BASE });
 
@@ -144,6 +152,7 @@ async function main(): Promise<void> {
     csHtml,
     ciHtml,
     renderResearchMenu(rmData),
+    rfHtml,
     apHtml,
     cepHtml,
     renderGlossary(GLOSSARY_TERMS),

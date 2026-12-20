@@ -154,6 +154,7 @@ object Json:
     val csiJson    = encodeSharedWorkerPoolInfo(r.connectedSectorInfo)
     val constrJson = r.constraintInventory.map(encodeConstraintRecord).mkString("[", ",\n    ", "]")
     val menuJson   = r.researchMenu.map(encodeResearchMenuEntry).mkString("[", ",\n    ", "]")
+    val framingJson = r.framingResult.map(encodeFramingResult).getOrElse("null")
     s"""{
        |  "watermark": {
        |    "syntheticFlag": ${r.syntheticFlag},
@@ -186,7 +187,8 @@ object Json:
        |  "constraintInventory": $constrJson,
        |  "researchMenu": {
        |    "opportunities": $menuJson
-       |  }
+       |  },
+       |  "framingResult": $framingJson
        |}""".stripMargin
 
   private def encodeVerdict(v: Verdict): String = v match
@@ -388,6 +390,73 @@ object Json:
        |    "linkedClaimIds": $linkIds,
        |    "ratifiedBy": "${escape(e.ratifiedBy)}"
        |  }""".stripMargin
+
+  // ── FR-L, S11: Rival framings ─────────────────────────────────────────────
+
+  private def encodeFramingObjective(o: FramingObjective): String =
+    s"""{"id": "${escape(o.id)}", "label": "${escape(o.label)}", "statement": "${escape(
+        o.statement
+      )}"}"""
+
+  private def encodeFramingFactorRaised(f: FramingFactorRaised): String =
+    s"""{"factor": "${escape(f.factor)}", "placement": "${escape(
+        f.placement
+      )}", "reason": "${escape(f.reason)}"}"""
+
+  private def encodeFramingPartyView(p: FramingPartyView): String =
+    val objs    = p.objectives.map(encodeFramingObjective).mkString("[", ", ", "]")
+    val factors = p.factorsRaised.map(encodeFramingFactorRaised).mkString("[", ", ", "]")
+    s"""{
+       |    "partyId": "${escape(p.partyId)}",
+       |    "partyRole": "${escape(p.partyRole)}",
+       |    "questionRestated": "${escape(p.questionRestated)}",
+       |    "causalAccountLabel": "${escape(p.causalAccountLabel)}",
+       |    "causalAccountAdmitted": ${p.causalAccountAdmitted},
+       |    "objectives": $objs,
+       |    "factorsRaised": $factors,
+       |    "ratifiedBy": "${escape(p.ratifiedBy)}"
+       |  }""".stripMargin
+
+  private def encodeDisputeEntry(d: DisputeEntry): String =
+    val parties = d.parties.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+    val ro      = d.researchOpportunity.map(s => s""""${escape(s)}"""").getOrElse("null")
+    s"""{
+       |    "disputeId": "${escape(d.disputeId)}",
+       |    "kind": "${escape(d.kind)}",
+       |    "label": "${escape(d.label)}",
+       |    "parties": $parties,
+       |    "description": "${escape(d.description)}",
+       |    "currentState": "${escape(d.currentState)}",
+       |    "researchOpportunity": $ro
+       |  }""".stripMargin
+
+  private def encodeFactorPlacementEntry(fp: FactorPlacementEntry): String =
+    s"""{
+       |    "factor": "${escape(fp.factor)}",
+       |    "raisedBy": "${escape(fp.raisedBy)}",
+       |    "placement": "${escape(fp.placement)}",
+       |    "reason": "${escape(fp.reason)}"
+       |  }""".stripMargin
+
+  private def encodeFramingResult(fr: FramingResult): String =
+    val cg         = fr.commonGround
+    val holdsUnder = cg.holdsUnder.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+    val partyViews = fr.partyViews.map(encodeFramingPartyView).mkString("[", ",\n    ", "]")
+    val disputes   = fr.disputes.map(encodeDisputeEntry).mkString("[", ",\n    ", "]")
+    val placements =
+      fr.factorPlacements.map(encodeFactorPlacementEntry).mkString("[", ",\n    ", "]")
+    s"""{
+       |  "commonGround": {
+       |    "description": "${escape(cg.description)}",
+       |    "warrantClass": "${escape(cg.warrantClass)}",
+       |    "holdsUnder": $holdsUnder,
+       |    "sourceScenario": "${escape(cg.sourceScenario)}"
+       |  },
+       |  "partyViews": $partyViews,
+       |  "disputes": $disputes,
+       |  "factorPlacements": $placements,
+       |  "ratifiedBy": "${escape(fr.ratifiedBy)}"
+       |}""".stripMargin
 
   // ── C-4, S5: Rerun result ─────────────────────────────────────────────────
 

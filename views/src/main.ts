@@ -15,6 +15,9 @@ export type { TriggerCardsData } from "./components/TriggerCards.js";
 export { renderResearchMenu } from "./components/ResearchMenu.js";
 export type { ResearchMenuData } from "./components/ResearchMenu.js";
 
+export { renderRivalFramings } from "./components/RivalFramings.js";
+export type { RivalFramingsData } from "./components/RivalFramings.js";
+
 export { renderGlossary, GLOSSARY_TERMS } from "./components/Glossary.js";
 export type { GlossaryTerm } from "./components/Glossary.js";
 
