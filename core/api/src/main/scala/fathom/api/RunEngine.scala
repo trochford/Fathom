@@ -49,10 +49,8 @@ import java.time.{Instant, LocalDate}
 // Four plans, two accounts, two measurement definitions, one weight range.
 // Inputs are pre-computed from delivery-01 (SYN_SEC_LABOR_QTR.txt + SYN_OCC_WAGE_YR.txt).
 //
-// Target: 2,500 net new staffed slots (PENDING ratification — revised from 8,400
-// to match practice-delivery workforce scale; delivery-01 has ~1,700 total care
-// workers statewide; floor=359, ceiling at sector-switching θ=0.8 gives 391 for
-// DependsOn on P-PARITY). See fixtures/syn-state/plans.yaml.
+// Target: 2,500 net new staffed slots (ratified 2026-12-20 by Tim Rochford).
+// See fixtures/syn-state/plans.yaml.
 
 object RunEngine:
 
@@ -107,11 +105,11 @@ object RunEngine:
     effectiveDate = LocalDate.of(2018, 1, 1)
   )
 
-  // DEF-LICENSED: opening staffing ratio 1:10 for all age bands (stipulated, PENDING).
+  // DEF-LICENSED: opening staffing ratio 1:10 for all age bands (stipulated, ratified 2026-12-20).
   // Represents the minimum workers needed to open slots to licensed status.
   private val LICENSED_RATIO_RULES = RatioRules(
     ratioByAgeBand = Map("INF" -> 10.0, "TOD" -> 10.0, "PRE" -> 10.0, "SCH" -> 10.0),
-    source = "stipulated opening ratio 1:10 (all bands, PENDING ratification)",
+    source = "stipulated opening ratio 1:10 (all bands, ratified 2026-12-20 by Tim Rochford)",
     effectiveDate = LocalDate.of(2024, 1, 1)
   )
 
@@ -278,19 +276,19 @@ object RunEngine:
     outcomeLabel = "staffed child-care slot",
     description = "Slot staffed to MN Rules 9502 ratios (primary definition). DC-08.",
     choiceRationale = "Preferred over licensed count; reflects operational capacity.",
-    ratifiedBy = "PENDING",
-    ratifiedAt = LocalDate.of(2026, 12, 15)
+    ratifiedBy = "Tim Rochford",
+    ratifiedAt = LocalDate.of(2026, 12, 20)
   )
 
   private val DEFINITION_LICENSED = MeasurementDefinition(
     definitionId = "DEF-LICENSED",
     outcomeLabel = "licensed child-care slot",
     description =
-      "Slot licensed regardless of staffing status. Opening staffing ratio 1:10 for all age bands (stipulated, PENDING).",
+      "Slot licensed regardless of staffing status. Opening staffing ratio 1:10 for all age bands (stipulated, ratified 2026-12-20).",
     choiceRationale =
       "Alternative to DEF-STAFFED; gap between definitions = rooms closed for staffing.",
-    ratifiedBy = "PENDING",
-    ratifiedAt = LocalDate.of(2026, 12, 15)
+    ratifiedBy = "Tim Rochford",
+    ratifiedAt = LocalDate.of(2026, 12, 20)
   )
 
   // ── Weight range (K-7) ───────────────────────────────────────────────────
@@ -366,7 +364,7 @@ object RunEngine:
         "No direct cost — the constraint relaxes when supply-side conditions change. " +
           "Preference is not inferred before slots exist (DR-6, D-5).",
       isCannotOrWont = "wont",
-      ratifiedBy = "PENDING",
+      ratifiedBy = "Tim Rochford",
       provenance = "Measured (SYN_HH_SURVEY 2022–2023)"
     ),
     ConstraintInventoryEntry(
@@ -387,11 +385,11 @@ object RunEngine:
           "Provider non-expansion is traced to this throughput limit, not to unwillingness.",
       relaxationCost =
         "$200,000–$500,000 annually per additional inspector FTE + digital intake; " +
-          "stipulated, PENDING ratification (J-1)",
+          "stipulated, ratified 2026-12-20 by Tim Rochford (J-1)",
       isCannotOrWont = "cannot",
-      ratifiedBy = "PENDING",
+      ratifiedBy = "Tim Rochford",
       provenance =
-        "Measured (SYN_LIC_APPLICATION.txt 2010–2024) + Stipulated (cost estimate, PENDING)"
+        "Measured (SYN_LIC_APPLICATION.txt 2010–2024) + Stipulated (cost estimate, ratified 2026-12-20)"
     )
   )
 

@@ -9,7 +9,7 @@
       "eligibleSectors": ["CCARE"],
       "includesPipeline": false,
       "provenance": "Stipulated",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "notes": "Baseline for E-5 cost-of-waiting calculation. Proposed wage = 2024 median to reflect no policy change."
     },
     {
@@ -24,7 +24,7 @@
       "eligibleSectors": ["CCARE"],
       "includesPipeline": false,
       "provenance": "Stipulated",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "notes": "Proposed wage held at 2023 median (no wage supplement). Adjacent sectors not drawn in (no wage incentive to switch). S2 scenario."
     },
     {
@@ -40,7 +40,7 @@
       "eligibleSectors": ["CCARE", "ELDER", "DISABILITY"],
       "includesPipeline": true,
       "provenance": "Stipulated",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "notes": "Proposed wage $17.00 = 2023 median $14.78 + 15% ≈ $17.00. At this wage, elder care (NAICS 623110, wage $14.58) and disability care (NAICS 624120, wage $14.58) workers are wage-eligible. Pipeline component creates open limit on completion rate."
     },
     {
@@ -56,7 +56,7 @@
       "eligibleSectors": ["CCARE", "ELDER", "DISABILITY", "K12"],
       "includesPipeline": false,
       "provenance": "Stipulated",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "notes": "Proposed wage $21.45 = SOC 25-2011 2024 median (SYN_OCC_WAGE_YR.txt). At this wage all care sectors including K-12 (NAICS 611110, wage $21.45) are wage-eligible. S3 DependsOn scenario (sector-switching-fraction)."
     }
   ],
@@ -64,8 +64,9 @@
     "count": 2500,
     "unit": "net new staffed slots",
     "provenance": "Stipulated",
-    "ratifiedBy": "PENDING",
-    "notes": "Revised from 8,400 to 2,500 to match practice-delivery workforce scale (delivery-01 has ~1,700 total care workers statewide; floor=359, ceiling at sector-switching θ=0.8 gives 391 for DependsOn). Alternatives: 1,000; 1,500; 4,000; 8,400 (original). Adjust if larger fixture is generated."
+    "ratifiedBy": "Tim Rochford",
+    "ratifiedDate": "2026-12-20",
+    "notes": "Ratified 2026-12-20. Revised from 8,400 to 2,500 to match practice-delivery workforce scale (delivery-01 has ~1,700 total care workers statewide; floor=359, ceiling at sector-switching θ=0.8 gives 391 for DependsOn). Alternatives considered: 1,000; 1,500; 4,000; 8,400."
   },
   "measurementDefinitions": [
     {
@@ -73,15 +74,15 @@
       "outcomeLabel": "staffed child-care slot",
       "description": "Slot staffed to MN Rules 9502 ratios (infant 1:4, toddler 1:7, preschool 1:10, school-age 1:15). Primary definition.",
       "choiceRationale": "Preferred over licensed count; reflects operational capacity. See DC-08.",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "source": "SYN_RULE_RATIO R000006 v2"
     },
     {
       "definitionId": "DEF-LICENSED",
       "outcomeLabel": "licensed child-care slot",
-      "description": "Slot licensed regardless of staffing status. Uses minimum opening staffing ratio of 1:10 for all age bands (stipulated placeholder; actual MN minimum-staffing-to-open rule pending ratification).",
+      "description": "Slot licensed regardless of staffing status. Uses minimum opening staffing ratio of 1:10 for all age bands (stipulated, ratified 2026-12-20).",
       "choiceRationale": "Alternative to DEF-STAFFED; reflects providers that have a license but have not yet reached full ratio staffing. Gap between DEF-STAFFED and DEF-LICENSED represents rooms closed for staffing.",
-      "ratifiedBy": "PENDING",
+      "ratifiedBy": "Tim Rochford",
       "openingRatio": 10.0,
       "source": "SYN_LIC_CAPACITY.txt + stipulated opening ratio"
     }
