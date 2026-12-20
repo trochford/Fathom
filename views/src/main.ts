@@ -13,7 +13,7 @@ export { renderTriggerCards } from "./components/TriggerCards.js";
 export type { TriggerCardsData } from "./components/TriggerCards.js";
 
 export { renderResearchMenu } from "./components/ResearchMenu.js";
-export type { ResearchMenuData, StudyEntry } from "./components/ResearchMenu.js";
+export type { ResearchMenuData } from "./components/ResearchMenu.js";
 
 export { renderGlossary, GLOSSARY_TERMS } from "./components/Glossary.js";
 export type { GlossaryTerm } from "./components/Glossary.js";

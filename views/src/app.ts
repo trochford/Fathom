@@ -5,7 +5,7 @@ import type { LedgerSnapshot } from "./lib/ledger.js";
 import { renderPossibilityMap, type PossibilityMapData } from "./components/PossibilityMap.js";
 import { renderOptionScreen, type PlanRow, type OptionScreenData } from "./components/OptionScreen.js";
 import { renderTriggerCards, type TriggerCardsData, type PlanTriggerCard } from "./components/TriggerCards.js";
-import { renderResearchMenu, type StudyEntry, type ResearchMenuData } from "./components/ResearchMenu.js";
+import { renderResearchMenu, type ResearchMenuData } from "./components/ResearchMenu.js";
 import { renderGlossary, GLOSSARY_TERMS } from "./components/Glossary.js";
 import { renderAnalystPanel, renderRerunResult } from "./components/AnalystPanel.js";
 import { renderChangeEventPanel, renderEventFireResult } from "./components/ChangeEventPanel.js";
@@ -17,6 +17,7 @@ import type {
   ConstraintInventoryEntry,
   RerunResult,
   EventFireResult,
+  ResearchMenuEntry,
 } from "./lib/types.js";
 
 const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
@@ -35,7 +36,7 @@ interface DemoSnapshot extends LedgerSnapshot {
   measurementDefinitions?: MeasurementDefResult[];
   // claims is inherited as ClaimRecord[] (non-optional) from LedgerSnapshot
   optionScreen: { plans: PlanRow[] };
-  researchMenu: { studies: StudyEntry[] };
+  researchMenu: { opportunities: ResearchMenuEntry[] };
   connectedSectors?: SharedWorkerPoolInfo;        // S7: F-1, F-3
   constraintInventory?: ConstraintInventoryEntry[]; // S8: D-1, D-5
 }
@@ -115,7 +116,7 @@ async function main(): Promise<void> {
   };
 
   const rmData: ResearchMenuData = {
-    studies: researchMenu.studies,
+    opportunities: researchMenu.opportunities,
     watermark,
   };
 

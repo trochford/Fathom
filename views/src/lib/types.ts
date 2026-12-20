@@ -103,13 +103,27 @@ export interface Watermark {
   coreVersion: string;
 }
 
-// Research opportunity (FR-H, H-3)
-export interface ResearchOpportunity {
-  gapId: string;
+// H-1, H-2, H-3, S9: Research menu
+export interface VerdictMove {
+  planId: string;
+  from: string;
+  to: string;
+  condition: string;
+}
+
+export interface ResearchMenuEntry {
+  id: string;
+  rank: number;
+  awarenessOrFit: string | null; // "awareness" | "fit" | null
   concept: string;
-  expectedTable: string | null;
-  expectedColumn: string | null;
-  reason: string | null;
+  question: string;
+  discriminatingDesign: string;
+  indicativeCostRange: string | null;
+  durationMonths: number;
+  isMeasurementGap: boolean;
+  verdicsCouldMove: VerdictMove[];
+  linkedClaimIds: string[];
+  ratifiedBy: string;
 }
 
 // S7: shared worker pool (F-1, F-2, F-3)

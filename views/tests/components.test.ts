@@ -18,7 +18,8 @@ import type {
   Verdict,
   FathomWarning,
   TriggerCard,
-  ResearchOpportunity,
+  ResearchMenuEntry,
+  VerdictMove,
   AccountResult,
   MeasurementDefResult,
   ClaimRecord,
@@ -227,67 +228,125 @@ describe("renderTriggerCards", () => {
 // ── ResearchMenu ────────────────────────────────────────────────────────────
 
 describe("renderResearchMenu", () => {
-  const gap: ResearchOpportunity = {
-    gapId: "GAP-01",
+  const makeEntry = (overrides: Partial<ResearchMenuEntry> = {}): ResearchMenuEntry => ({
+    id: "RO-TEST",
+    rank: 1,
+    awarenessOrFit: "fit",
     concept: "Direct care worker retention rate",
-    expectedTable: "WFR_EMPLOYMENT",
-    expectedColumn: "retention_flag",
-    reason: "Needed for the shared-pool capacity bound.",
-  };
+    question: "What share of workers remain employed in child care after one year?",
+    discriminatingDesign: "Linked employment records. Data: SYN_WFR_EMPLOYMENT.",
+    indicativeCostRange: null,
+    durationMonths: 12,
+    isMeasurementGap: false,
+    verdicsCouldMove: [],
+    linkedClaimIds: [],
+    ratifiedBy: "PENDING",
+    ...overrides,
+  });
+
+  const makeMove = (overrides: Partial<VerdictMove> = {}): VerdictMove => ({
+    planId: "P-PARITY",
+    from: "DependsOn",
+    to: "HoldsUp",
+    condition: "If retention rate confirmed above threshold.",
+    ...overrides,
+  });
 
   it("contains watermark", () => {
-    const html = renderResearchMenu({
-      studies: [{ opportunity: gap, indicativeCostRange: null, linkedClaimIds: [] }],
-      watermark: W,
-    });
+    const html = renderResearchMenu({ opportunities: [makeEntry()], watermark: W });
     expect(html).toContain("SYNTHETIC DATA");
   });
 
   it("contains standing line", () => {
-    const html = renderResearchMenu({
-      studies: [{ opportunity: gap, indicativeCostRange: null, linkedClaimIds: [] }],
-      watermark: W,
-    });
+    const html = renderResearchMenu({ opportunities: [makeEntry()], watermark: W });
     expect(html).toContain(STANDING_LINE);
   });
 
-  it("renders gap concept", () => {
-    const html = renderResearchMenu({
-      studies: [{ opportunity: gap, indicativeCostRange: null, linkedClaimIds: [] }],
-      watermark: W,
-    });
+  it("renders entry concept", () => {
+    const html = renderResearchMenu({ opportunities: [makeEntry()], watermark: W });
     expect(html).toContain("Direct care worker retention rate");
   });
 
   it("shows 'Not yet costed' when indicativeCostRange is null", () => {
-    const html = renderResearchMenu({
-      studies: [{ opportunity: gap, indicativeCostRange: null, linkedClaimIds: [] }],
-      watermark: W,
-    });
+    const html = renderResearchMenu({ opportunities: [makeEntry()], watermark: W });
     expect(html).toContain("Not yet costed");
   });
 
-  it("shows cost when provided", () => {
+  it("shows cost when indicativeCostRange is provided", () => {
     const html = renderResearchMenu({
-      studies: [{ opportunity: gap, indicativeCostRange: "$200k–$400k", linkedClaimIds: [] }],
+      opportunities: [makeEntry({ indicativeCostRange: "$200k–$400k" })],
       watermark: W,
     });
     expect(html).toContain("$200k–$400k");
   });
 
-  it("renders empty-state when no studies", () => {
-    const html = renderResearchMenu({ studies: [], watermark: W });
-    expect(html).toContain("No measurement gaps recorded");
+  it("renders empty-state when no opportunities", () => {
+    const html = renderResearchMenu({ opportunities: [], watermark: W });
+    expect(html).toContain("No research opportunities recorded");
   });
 
   it("throws when concept contains forbidden term (I-5)", () => {
-    const bad: ResearchOpportunity = { ...gap, concept: "Forecast entry-rate trend." };
     expect(() =>
       renderResearchMenu({
-        studies: [{ opportunity: bad, indicativeCostRange: null, linkedClaimIds: [] }],
+        opportunities: [makeEntry({ concept: "Forecast entry-rate trend." })],
         watermark: W,
       })
     ).toThrow(/check_render/);
+  });
+
+  // H-2: awareness and fit type labels are shown
+  it("H-2 renders awareness type label", () => {
+    const html = renderResearchMenu({
+      opportunities: [makeEntry({ awarenessOrFit: "awareness" })],
+      watermark: W,
+    });
+    expect(html).toContain("awareness");
+  });
+
+  it("H-2 renders fit type label", () => {
+    const html = renderResearchMenu({
+      opportunities: [makeEntry({ awarenessOrFit: "fit" })],
+      watermark: W,
+    });
+    expect(html).toContain("fit");
+  });
+
+  // H-1: verdicts that could move are shown
+  it("H-1 renders verdicts that could move", () => {
+    const html = renderResearchMenu({
+      opportunities: [makeEntry({ verdicsCouldMove: [makeMove()] })],
+      watermark: W,
+    });
+    expect(html).toContain("P-PARITY");
+    expect(html).toContain("DependsOn");
+    expect(html).toContain("HoldsUp");
+  });
+
+  // H-3: measurement gaps appear in separate section
+  it("H-3 measurement gap entry renders in measurement gaps section", () => {
+    const html = renderResearchMenu({
+      opportunities: [makeEntry({ isMeasurementGap: true })],
+      watermark: W,
+    });
+    expect(html).toContain("Measurement gaps");
+    expect(html).toContain("measurement gap");
+  });
+
+  // S9: ranked list with both study types and measurement gap
+  it("S9 renders ranked study list with awareness and fit studies and measurement gap", () => {
+    const html = renderResearchMenu({
+      opportunities: [
+        makeEntry({ id: "RO-1", rank: 1, awarenessOrFit: "fit", concept: "Sector switching study" }),
+        makeEntry({ id: "RO-2", rank: 2, awarenessOrFit: "awareness", concept: "Pipeline completion study" }),
+        makeEntry({ id: "RO-3", rank: 3, isMeasurementGap: true, concept: "Schedule fit gap" }),
+      ],
+      watermark: W,
+    });
+    expect(html).toContain("Study designs ranked by decision relevance");
+    expect(html).toContain("Measurement gaps");
+    expect(html).toContain("Sector switching study");
+    expect(html).toContain("Pipeline completion study");
+    expect(html).toContain("Schedule fit gap");
   });
 });
 

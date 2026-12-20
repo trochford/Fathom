@@ -153,6 +153,7 @@ object Json:
     val defResults = r.measurementDefs.map(encodeMeasurementDefResult).mkString("[", ",\n    ", "]")
     val csiJson    = encodeSharedWorkerPoolInfo(r.connectedSectorInfo)
     val constrJson = r.constraintInventory.map(encodeConstraintRecord).mkString("[", ",\n    ", "]")
+    val menuJson   = r.researchMenu.map(encodeResearchMenuEntry).mkString("[", ",\n    ", "]")
     s"""{
        |  "watermark": {
        |    "syntheticFlag": ${r.syntheticFlag},
@@ -184,7 +185,7 @@ object Json:
        |  "connectedSectors": $csiJson,
        |  "constraintInventory": $constrJson,
        |  "researchMenu": {
-       |    "studies": []
+       |    "opportunities": $menuJson
        |  }
        |}""".stripMargin
 
@@ -356,6 +357,36 @@ object Json:
        |    "isCannotOrWont": "${escape(c.isCannotOrWont)}",
        |    "ratifiedBy": "${escape(c.ratifiedBy)}",
        |    "provenance": "${escape(c.provenance)}"
+       |  }""".stripMargin
+
+  // ── H-1, H-2, H-3, S9: Research menu ────────────────────────────────────
+
+  private def encodeVerdictMove(vm: VerdictMove): String =
+    s"""{
+       |    "planId": "${escape(vm.planId)}",
+       |    "from": "${escape(vm.from)}",
+       |    "to": "${escape(vm.to)}",
+       |    "condition": "${escape(vm.condition)}"
+       |  }""".stripMargin
+
+  private def encodeResearchMenuEntry(e: ResearchMenuEntry): String =
+    val aof     = e.awarenessOrFit.map(s => s""""${escape(s)}"""").getOrElse("null")
+    val costR   = e.indicativeCostRange.map(s => s""""${escape(s)}"""").getOrElse("null")
+    val moves   = e.verdicsCouldMove.map(encodeVerdictMove).mkString("[", ",\n    ", "]")
+    val linkIds = e.linkedClaimIds.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+    s"""{
+       |    "id": "${escape(e.id)}",
+       |    "rank": ${e.rank},
+       |    "awarenessOrFit": $aof,
+       |    "concept": "${escape(e.concept)}",
+       |    "question": "${escape(e.question)}",
+       |    "discriminatingDesign": "${escape(e.discriminatingDesign)}",
+       |    "indicativeCostRange": $costR,
+       |    "durationMonths": ${e.durationMonths},
+       |    "isMeasurementGap": ${e.isMeasurementGap},
+       |    "verdicsCouldMove": $moves,
+       |    "linkedClaimIds": $linkIds,
+       |    "ratifiedBy": "${escape(e.ratifiedBy)}"
        |  }""".stripMargin
 
   // ── C-4, S5: Rerun result ─────────────────────────────────────────────────
