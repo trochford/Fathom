@@ -1,0 +1,184 @@
+// View 5: Rival framings — per-party views, common ground, disputes (FR-L, S11).
+// Every party's view opens on common ground (L-6).
+// Causal disputes show the named discriminating study (L-8).
+// Value disputes show "swept, not arbitrated" (L-8).
+// Each party gets a "where did my factor go" section (L-7).
+// No label differs between parties' views (I-4, L-10).
+
+import { renderWatermark, STANDING_LINE, checkRender } from "../lib/render.js";
+import type {
+  FramingResult,
+  FramingPartyView,
+  DisputeEntry,
+  FactorPlacementEntry,
+  Watermark,
+} from "../lib/types.js";
+
+export interface RivalFramingsData {
+  framing: FramingResult;
+  watermark: Watermark;
+}
+
+export function renderRivalFramings(data: RivalFramingsData): string {
+  const { framing, watermark } = data;
+  const watermarkText = renderWatermark(watermark);
+
+  const commonGroundSection = renderCommonGround(framing);
+  const partySections = framing.partyViews.map((pv) => renderPartyView(pv, framing)).join("\n\n");
+  const disputeSection = renderDisputes(framing.disputes);
+
+  return `
+<article class="view rival-framings" aria-label="Rival framings">
+  <header class="watermark-bar" aria-label="Data provenance">
+    <span>${escHtml(watermarkText)}</span>
+  </header>
+
+  ${commonGroundSection}
+
+  <section aria-label="Per-party views">
+    <h2>What each party sees</h2>
+    ${partySections}
+  </section>
+
+  ${disputeSection}
+
+  <footer class="standing-line" role="note">
+    <p>${escHtml(STANDING_LINE)}</p>
+  </footer>
+</article>`.trim();
+}
+
+function renderCommonGround(fr: FramingResult): string {
+  const cg          = fr.commonGround;
+  const holdsUnder  = cg.holdsUnder.map(escHtml).join(", ");
+  return `
+  <section class="common-ground" aria-label="Common ground">
+    <h2>Common ground — what holds under every framing</h2>
+    <p>${escHtml(cg.description)}</p>
+    <dl class="common-ground-meta">
+      <dt>Warrant</dt><dd>${escHtml(cg.warrantClass)}</dd>
+      <dt>Holds under</dt><dd>${holdsUnder}</dd>
+      <dt>Source scenario</dt><dd>${escHtml(cg.sourceScenario)}</dd>
+    </dl>
+  </section>`;
+}
+
+function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
+  const qCheck = checkRender(pv.questionRestated);
+  if (!qCheck.ok) {
+    throw new Error(`check_render on party ${pv.partyId} question: ${qCheck.detail}`);
+  }
+
+  const objRows = pv.objectives
+    .map(
+      (o) =>
+        `<tr><td>${escHtml(o.label)}</td><td>${escHtml(o.statement)}</td></tr>`
+    )
+    .join("\n");
+
+  const myPlacements = fr.factorPlacements.filter((fp) => fp.raisedBy === pv.partyId);
+  const placementRows = myPlacements
+    .map(
+      (fp) =>
+        `<tr><td>${escHtml(fp.factor)}</td><td class="placement-tag">${escHtml(fp.placement)}</td><td>${escHtml(fp.reason)}</td></tr>`
+    )
+    .join("\n");
+
+  const myDisputes = fr.disputes.filter((d) => d.parties.includes(pv.partyId));
+  const disputeLinks = myDisputes
+    .map(
+      (d) =>
+        `<li class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.label)} (${escHtml(d.kind)} dispute, state: ${escHtml(d.currentState)})</li>`
+    )
+    .join("\n");
+
+  return `
+    <section class="party-view" aria-label="View: ${escHtml(pv.partyId)}">
+      <h3>${escHtml(pv.partyId)} <span class="party-role">${escHtml(pv.partyRole)}</span></h3>
+
+      <section aria-label="Question">
+        <h4>Question</h4>
+        <p>${escHtml(pv.questionRestated)}</p>
+      </section>
+
+      <section aria-label="Causal account">
+        <h4>Causal account</h4>
+        <p><strong>${escHtml(pv.causalAccountLabel)}</strong>
+        ${pv.causalAccountAdmitted ? '<span class="admitted">admitted</span>' : '<span class="not-admitted">pending admission</span>'}</p>
+      </section>
+
+      <section aria-label="Objectives">
+        <h4>Objectives</h4>
+        <table>
+          <thead><tr><th scope="col">Label</th><th scope="col">Statement</th></tr></thead>
+          <tbody>${objRows}</tbody>
+        </table>
+      </section>
+
+      <section aria-label="Where did my factor go (L-7)">
+        <h4>Where did my factors go?</h4>
+        ${
+          myPlacements.length > 0
+            ? `<table>
+          <thead><tr><th scope="col">Factor</th><th scope="col">Placement</th><th scope="col">Reason</th></tr></thead>
+          <tbody>${placementRows}</tbody>
+        </table>`
+            : `<p class="no-factors">No factors raised by this party.</p>`
+        }
+      </section>
+
+      ${
+        myDisputes.length > 0
+          ? `<section aria-label="Disputes involving this party">
+        <h4>Disputes involving this party</h4>
+        <ul>${disputeLinks}</ul>
+      </section>`
+          : ""
+      }
+    </section>`;
+}
+
+function renderDisputes(disputes: DisputeEntry[]): string {
+  if (disputes.length === 0) return "";
+  const rows = disputes.map((d) => {
+    const parties = d.parties.map(escHtml).join(", ");
+    const ro      = d.researchOpportunity
+      ? `<span class="ro-link">${escHtml(d.researchOpportunity)}</span>`
+      : "—";
+    return `
+    <tr>
+      <td class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.kind)}</td>
+      <td>${escHtml(d.label)}</td>
+      <td>${escHtml(parties)}</td>
+      <td>${escHtml(d.description)}</td>
+      <td class="dispute-state">${escHtml(d.currentState)}</td>
+      <td>${ro}</td>
+    </tr>`;
+  });
+  return `
+  <section class="disputes" aria-label="Disputes between framings">
+    <h2>Disputes between framings</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Kind</th>
+          <th scope="col">Label</th>
+          <th scope="col">Parties</th>
+          <th scope="col">Description</th>
+          <th scope="col">State</th>
+          <th scope="col">Research opportunity</th>
+        </tr>
+      </thead>
+      <tbody>${rows.join("\n")}</tbody>
+    </table>
+  </section>`;
+}
+
+function escHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}

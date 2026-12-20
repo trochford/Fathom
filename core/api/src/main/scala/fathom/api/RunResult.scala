@@ -138,6 +138,63 @@ final case class ResearchMenuEntry(
     ratifiedBy: String
 )
 
+// ─── S11: Rival framings (FR-L, A-5, L-1 to L-10, RFA) ──────────────────────
+
+final case class FramingObjective(
+    id: String,
+    label: String,
+    statement: String
+)
+
+final case class FramingFactorRaised(
+    factor: String,
+    placement: String, // "core" | "connected_system" | "held_fixed_and_screened" | "out_of_scope" | "measurement_gap" | "core_constraint"
+    reason: String
+)
+
+final case class FramingPartyView(
+    partyId: String,
+    partyRole: String,
+    questionRestated: String,
+    causalAccountLabel: String,
+    causalAccountAdmitted: Boolean,
+    objectives: Vector[FramingObjective],
+    factorsRaised: Vector[FramingFactorRaised],
+    ratifiedBy: String
+)
+
+final case class DisputeEntry(
+    disputeId: String,
+    kind: String, // "causal" | "value" | "measurement" | "position" | "scope"
+    label: String,
+    parties: Vector[String],
+    description: String,
+    currentState: String,               // "live" | "swept_not_arbitrated" | "resolved"
+    researchOpportunity: Option[String] // links to RO-* id
+)
+
+final case class FactorPlacementEntry(
+    factor: String,
+    raisedBy: String,
+    placement: String,
+    reason: String
+)
+
+final case class FramingCommonGround(
+    description: String,
+    warrantClass: String, // must match the S2 exclusion warrant
+    holdsUnder: Vector[String],
+    sourceScenario: String
+)
+
+final case class FramingResult(
+    commonGround: FramingCommonGround,
+    partyViews: Vector[FramingPartyView],
+    disputes: Vector[DisputeEntry],
+    factorPlacements: Vector[FactorPlacementEntry],
+    ratifiedBy: String
+)
+
 // ─── Main run result ──────────────────────────────────────────────────────────
 
 final case class RunResult(
@@ -158,5 +215,6 @@ final case class RunResult(
     measurementDefs: Vector[MeasurementDefResult],         // S1: licensed vs staffed side by side
     connectedSectorInfo: SharedWorkerPoolInfo,             // S7: shared worker pool (F-1, F-3)
     constraintInventory: Vector[ConstraintInventoryEntry], // S8: constraint inventory (D-1, D-5)
-    researchMenu: Vector[ResearchMenuEntry]                // S9: research menu (H-1, H-2, H-3)
+    researchMenu: Vector[ResearchMenuEntry],               // S9: research menu (H-1, H-2, H-3)
+    framingResult: Option[FramingResult]                   // S11: rival framings (FR-L, L-1–L-10)
 )

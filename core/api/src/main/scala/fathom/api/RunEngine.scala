@@ -519,19 +519,21 @@ object RunEngine:
 
   def demoRun(
       manifestJson: String,
-      researchOpportunitiesJson: String = "{}"
+      researchOpportunitiesJson: String = "{}",
+      framingRegisterJson: String = ""
   ): Either[String, RunResult] =
     loadManifest(manifestJson).left.map(_.toString).map { manifest =>
-      runWithManifest(manifest, Instant.now(), researchOpportunitiesJson)
+      runWithManifest(manifest, Instant.now(), researchOpportunitiesJson, framingRegisterJson)
     }
 
   def demoRunAt(
       manifestJson: String,
       now: Instant,
-      researchOpportunitiesJson: String = "{}"
+      researchOpportunitiesJson: String = "{}",
+      framingRegisterJson: String = ""
   ): Either[String, RunResult] =
     loadManifest(manifestJson).left.map(_.toString).map { manifest =>
-      runWithManifest(manifest, now, researchOpportunitiesJson)
+      runWithManifest(manifest, now, researchOpportunitiesJson, framingRegisterJson)
     }
 
   // ── C-3, C-4, S5: rerun with an analyst-added account ────────────────────
@@ -696,7 +698,8 @@ object RunEngine:
   private def runWithManifest(
       manifest: BindingManifest,
       now: Instant,
-      researchOpportunitiesJson: String = "{}"
+      researchOpportunitiesJson: String = "{}",
+      framingRegisterJson: String = ""
   ): RunResult =
 
     // ── 1. Floors ────────────────────────────────────────────────────────
@@ -1150,7 +1153,10 @@ object RunEngine:
     // ── 9. Research menu (H-1, H-2, H-3, S9) ────────────────────────────────
     val researchMenu = ResearchMenuLoader.load(researchOpportunitiesJson)
 
-    // ── 10. Assemble RunResult ─────────────────────────────────────────────
+    // ── 10. Rival framings (FR-L, L-1–L-10, S11) ─────────────────────────
+    val framingResult = FramingRegisterLoader.load(framingRegisterJson)
+
+    // ── 11. Assemble RunResult ────────────────────────────────────────────
     RunResult(
       syntheticFlag = true,
       coreVersion = CORE_VERSION,
@@ -1169,5 +1175,6 @@ object RunEngine:
       measurementDefs = measurementDefs,
       connectedSectorInfo = CONNECTED_SECTOR_INFO,
       constraintInventory = CONSTRAINT_INVENTORY,
-      researchMenu = researchMenu
+      researchMenu = researchMenu,
+      framingResult = framingResult
     )
