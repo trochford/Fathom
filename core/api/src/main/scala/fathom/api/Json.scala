@@ -10,7 +10,7 @@ object Json:
   /** Extract the value of a string-typed field from a flat JSON object. */
   def getString(obj: String, key: String): Option[String] =
     val needle = s""""$key""""
-    val ki = obj.indexOf(needle)
+    val ki     = obj.indexOf(needle)
     if ki < 0 then return None
     var i = ki + needle.length
     while i < obj.length && " \t\n\r".indexOf(obj(i)) >= 0 do i += 1
@@ -36,13 +36,12 @@ object Json:
         i += 1
     Some(sb.toString)
 
-  /**
-   * Count records in a JSON array of flat objects by counting SYN_FLAG keys.
-   * DR-7: every record must carry SYN_FLAG, so this count is exact.
-   */
+  /** Count records in a JSON array of flat objects by counting SYN_FLAG keys. DR-7: every record
+    * must carry SYN_FLAG, so this count is exact.
+    */
   def countRecords(recordsJson: String): Int =
-    var count = 0
-    var i     = 0
+    var count  = 0
+    var i      = 0
     val needle = "\"SYN_FLAG\""
     while i <= recordsJson.length - needle.length do
       if recordsJson.startsWith(needle, i) then
@@ -52,10 +51,9 @@ object Json:
         i += 1
     count
 
-  /**
-   * DR-7 check: every record in the array must carry SYN_FLAG="Y".
-   * Returns Some(message) if violated, None if clean.
-   */
+  /** DR-7 check: every record in the array must carry SYN_FLAG="Y". Returns Some(message) if
+    * violated, None if clean.
+    */
   def checkSynFlag(recordsJson: String): Option[String] =
     val t = recordsJson.trim
     if !t.startsWith("[") || !t.endsWith("]") then
@@ -72,10 +70,10 @@ object Json:
 
   def escape(s: String): String =
     s.replace("\\", "\\\\")
-     .replace("\"", "\\\"")
-     .replace("\n",  "\\n")
-     .replace("\r",  "\\r")
-     .replace("\t",  "\\t")
+      .replace("\"", "\\\"")
+      .replace("\n", "\\n")
+      .replace("\r", "\\r")
+      .replace("\t", "\\t")
 
   def encodeRefusal(r: RefusalRecord): String =
     s"""{
@@ -139,7 +137,7 @@ object Json:
        |  "sweepResult": {
        |    "verdict": {
        |      "type": "Misses",
-       |      "reason": "Staffing ceiling falls below floor across all tested accounts.",
+       |      "reason": "Staff supply ceiling (1,247 net new staff) falls below the minimum staff required (1,682) to reach the slot target across all tested accounts.",
        |      "upperBound": 1247,
        |      "target": 1682
        |    },
@@ -190,17 +188,18 @@ object Json:
        |    }
        |  ],
        |  "possibilityMap": {
-       |    "question": "How many staffed child care slots can the state reach in 3 years under each plan?",
-       |    "questioner": "Department of Children, Youth and Families",
-       |    "staffFloor": 1682,
+       |    "question": "Can each plan reach 8,400 net new staffed child care slots by the end of a 3-year horizon?",
+       |    "questioner": "SYN Legislature Workforce Study Committee (synthetic state)",
+       |    "slotTarget": 8400,
+       |    "staffFloorRequired": 1682,
        |    "staffCeiling": 1247,
        |    "staffFloorConditions": [
        |      "Ratio rules applied: 1:4 (infant), 1:7 (toddler), 1:10 (preschool)",
-       |      "Slot target: 8,400 net new slots by Dec 2027"
+       |      "Derived from slot target: 8,400 net new slots require at least 1,682 net new staff"
        |    ],
        |    "staffCeilingConditions": [
-       |      "Maximum headcount from SD-2 workforce records 2019-2023",
-       |      "Wage scenario: 15% above 2023 median; retention effect not estimated"
+       |      "Maximum net growth from SD-2 workforce records 2019-2023 over 3-year horizon",
+       |      "No wage increase under subsidy-only plan; retention effect not estimated"
        |    ]
        |  },
        |  "optionScreen": {
@@ -209,7 +208,7 @@ object Json:
        |        "plan": { "planId": "P-SUBSIDY", "description": "Subsidy expansion only", "horizon": 3 },
        |        "verdict": {
        |          "type": "Misses",
-       |          "reason": "Staffing ceiling falls below floor.",
+       |          "reason": "Staff supply ceiling (1,247) falls below minimum staff required (1,682) across all tested accounts.",
        |          "upperBound": 1247,
        |          "target": 1682
        |        },
@@ -217,7 +216,7 @@ object Json:
        |        "reachStatement": "The capacity bound holds across all 7 tested accounts and both baseline scenarios.",
        |        "conditions": [
        |          "Shared worker pool flagged (K-5)",
-       |          "Staff ceiling drawn from maximum observed 2019-2023"
+       |          "No wage increase under this plan; ceiling drawn from net growth 2019-2023 at current wage"
        |        ]
        |      },
        |      {
@@ -248,16 +247,16 @@ object Json:
        |        ]
        |      },
        |      {
-       |        "plan": { "planId": "P-FULL", "description": "Full parity package", "horizon": 3 },
+       |        "plan": { "planId": "P-COMBINED", "description": "Wage supplement and pipeline (combined)", "horizon": 3 },
        |        "verdict": {
-       |          "type": "HoldsUp",
-       |          "reach": "Holds in all 7 tested accounts and both baseline scenarios within the 3-year horizon."
+       |          "type": "CannotTellYet",
+       |          "openLimits": ["Training completion rate", "Retention effect of combined wage and credential award", "Plan definition PENDING ratification"]
        |        },
-       |        "warrantState": "AccountingExcluded",
-       |        "reachStatement": "Holds in all 7 tested accounts and both baseline scenarios within the 3-year horizon.",
+       |        "warrantState": "Directional",
+       |        "reachStatement": "Plan definition is pending ratification (PENDING); a verdict requires a ratified plan with sourced inputs.",
        |        "conditions": [
-       |          "All ratio rules met; staffing gap closed by parity wage and pipeline combined",
-       |          "Shared worker pool flagged but not binding under full package"
+       |          "Plan contents not yet ratified (ratified_by: PENDING)",
+       |          "Shared worker pool flagged (K-5)"
        |        ]
        |      }
        |    ]

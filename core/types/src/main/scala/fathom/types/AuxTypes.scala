@@ -7,25 +7,25 @@ opaque type PersonId     = String
 opaque type MotiveDomain = String
 
 object OptionId:
-  def apply(s: String): OptionId = s
+  def apply(s: String): OptionId             = s
   extension (id: OptionId) def value: String = id
 
 object PersonId:
-  def apply(s: String): PersonId = s
+  def apply(s: String): PersonId             = s
   extension (id: PersonId) def value: String = id
 
 object MotiveDomain:
-  def apply(s: String): MotiveDomain = s
+  def apply(s: String): MotiveDomain            = s
   extension (d: MotiveDomain) def value: String = d
 
 // ─── Measurement scalars ──────────────────────────────────────────────────────
 
-opaque type Reliability  = Double   // ∈ [0, 1]
-opaque type Discount     = Double   // ∈ (0, 1]
-opaque type Precision    = Double   // > 0, inverse variance
-opaque type Probability  = Double   // ∈ [0, 1]
-opaque type Investment   = Double   // ≥ 0
-opaque type ShadowPrice  = Double
+opaque type Reliability = Double // ∈ [0, 1]
+opaque type Discount    = Double // ∈ (0, 1]
+opaque type Precision   = Double // > 0, inverse variance
+opaque type Probability = Double // ∈ [0, 1]
+opaque type Investment  = Double // ≥ 0
+opaque type ShadowPrice = Double
 
 object Reliability:
   def apply(d: Double): Reliability = d
@@ -76,7 +76,8 @@ enum AttemptResult:
 final case class RecoveryReport(
     recovered: Boolean,
     maxParamCorr: Double,
-    diagnostic: String)
+    diagnostic: String
+)
 
 final case class RecoveryFailure(message: String)
 
@@ -104,12 +105,15 @@ trait Attributes[A, U <: RewardUnit]:
 // Private constructor: only buildable via EvidenceFor.apply, which requires
 // a Slower[Slow, Fast] witness (§14 EvidenceFor block).
 final class EvidenceFor[Slow <: Timescale, Fast <: Timescale, Obs, St] private[types] (
-    val f: Obs => Likelihood[St])
+    val f: Obs => Likelihood[St]
+)
 
 object EvidenceFor:
   def apply[Slow <: Timescale, Fast <: Timescale, Obs, St](
-      f: Obs => Likelihood[St])(
-      using Slower[Slow, Fast]): EvidenceFor[Slow, Fast, Obs, St] =
+      f: Obs => Likelihood[St]
+  )(
+      using Slower[Slow, Fast]
+  ): EvidenceFor[Slow, Fast, Obs, St] =
     new EvidenceFor(f)
 
 // ─── Distribution over A (used for category models) ──────────────────────────
@@ -124,4 +128,5 @@ trait Distribution[A]:
 final case class Outcome[U <: RewardUnit](
     option: OptionId,
     reward: Units.Value[U],
-    nextEnv: Environment)
+    nextEnv: Environment
+)

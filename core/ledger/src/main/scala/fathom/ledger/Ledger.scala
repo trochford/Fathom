@@ -11,11 +11,12 @@ import java.time.Instant
 
 final case class Ledger(
     entries: Vector[LedgerEntry],
-    claimRecords: Map[String, ClaimRecord]):
+    claimRecords: Map[String, ClaimRecord]
+):
 
-  def lastHash: String     = entries.lastOption.map(_.entryHash).getOrElse(Ledger.GENESIS_HASH)
-  def nextPosition: Long   = entries.length.toLong + 1L
-  def size: Int            = entries.length
+  def lastHash: String   = entries.lastOption.map(_.entryHash).getOrElse(Ledger.GENESIS_HASH)
+  def nextPosition: Long = entries.length.toLong + 1L
+  def size: Int          = entries.length
 
 object Ledger:
   /** Sentinel previous-hash for the first entry. */
@@ -26,11 +27,20 @@ object Ledger:
 // ─── Hash computation (NF-5) ──────────────────────────────────────────────────
 // The hash covers all entry fields except entryHash itself, using a
 // pipe-delimited canonical encoding deterministic over the fixed scalar fields.
+// NF-5: payload is included so content changes break the chain (defect 7 fix).
+
+private def payloadCanonical(p: LedgerPayload): String = p match
+  case ClaimPayload(r) =>
+    s"claim:${r.claimId}|${r.warrantState}|${r.validityState}|${r.evidenceCutoff}|${r.registeredAt}"
+  case EventPayload(ev) =>
+    s"event:${ev.eventId}|${ev.eventType}|${ev.sourceDatasetId}|${ev.effectiveDate}"
+  case FramingPayload(party, fid) => s"framing:$party|$fid"
+  case EmptyPayload               => "empty"
 
 def computeHash(e: LedgerEntry): String =
   val canonical = s"${e.entryId}|${e.chainPosition}|${e.previousHash}|" +
-                  s"${e.gateSignature}|${e.policyVersion}|${e.requesterId}|" +
-                  s"${e.entryType}|${e.recordedAt}"
+    s"${e.gateSignature}|${e.policyVersion}|${e.requesterId}|" +
+    s"${e.entryType}|${payloadCanonical(e.payload)}|${e.recordedAt}"
   val md    = MessageDigest.getInstance("SHA-256")
   val bytes = md.digest(canonical.getBytes(StandardCharsets.UTF_8))
   bytes.map(b => "%02x".format(b & 0xff)).mkString
@@ -48,25 +58,29 @@ def newEntry(
     requesterId: String,
     entryType: EntryType,
     payload: LedgerPayload,
-    recordedAt: Instant = Instant.now()): LedgerEntry =
+    recordedAt: Instant = Instant.now()
+): LedgerEntry =
   val partial = LedgerEntry(
-    entryId       = entryId,
+    entryId = entryId,
     chainPosition = chainPosition,
-    previousHash  = previousHash,
-    entryHash     = "",           // placeholder; filled below
+    previousHash = previousHash,
+    entryHash = "", // placeholder; filled below
     gateSignature = gateSignature,
     policyVersion = policyVersion,
-    requesterId   = requesterId,
-    entryType     = entryType,
-    payload       = payload,
-    recordedAt    = recordedAt)
+    requesterId = requesterId,
+    entryType = entryType,
+    payload = payload,
+    recordedAt = recordedAt
+  )
   partial.copy(entryHash = computeHash(partial))
 
 // ─── appendEntry (C13) ────────────────────────────────────────────────────────
 // Validates chain continuity and appends the entry.
 
 def appendEntry(
-    ledger: Ledger, entry: LedgerEntry): Either[LedgerError, Ledger] =
+    ledger: Ledger,
+    entry: LedgerEntry
+): Either[LedgerError, Ledger] =
   val expectedPosition = ledger.nextPosition
   if entry.chainPosition != expectedPosition then
     Left(PositionGap(expectedPosition, entry.chainPosition))
@@ -79,7 +93,9 @@ def appendEntry(
 // Adds a ClaimRecord to the index; refuses duplicates.
 
 def registerClaim(
-    ledger: Ledger, record: ClaimRecord): Either[LedgerError, Ledger] =
+    ledger: Ledger,
+    record: ClaimRecord
+): Either[LedgerError, Ledger] =
   if ledger.claimRecords.contains(record.claimId) then
     Left(DuplicateClaimId(record.claimId))
   else
@@ -96,7 +112,9 @@ def claimState(ledger: Ledger, claimId: String): Option[ClaimRecord] =
 // Returns (updated ledger, affected claimIds).
 
 def notifyEvent(
-    ledger: Ledger, event: ChangeEvent): (Ledger, Vector[String]) =
+    ledger: Ledger,
+    event: ChangeEvent
+): (Ledger, Vector[String]) =
   val affected = ledger.claimRecords.values
     .filter(_.subscriptions.subscribedEvents.contains(event.eventType))
     .map(_.claimId)
@@ -113,7 +131,8 @@ def notifyEvent(
 
 def verifyChain(ledger: Ledger): Either[LedgerError, Unit] =
   ledger.entries.zipWithIndex.foldLeft[Either[LedgerError, String]](
-      Right(Ledger.GENESIS_HASH)) {
+    Right(Ledger.GENESIS_HASH)
+  ) {
     case (Left(err), _) => Left(err)
     case (Right(prevHash), (entry, i)) =>
       val expected = i.toLong + 1L

@@ -13,12 +13,14 @@ final case class HoldsUp(reach: String) extends Verdict
 final case class Misses(
     reason: String,
     upperBound: Double,
-    target: Double) extends Verdict
+    target: Double
+) extends Verdict
 
 /** Some cells hold up, some miss; variable v separates them (FR-E-4). */
 final case class DependsOn(
     variable: String,
-    range: (Double, Double)) extends Verdict
+    range: (Double, Double)
+) extends Verdict
 
 /** Bounds straddle T, or a required limit is unexamined. */
 final case class CannotTellYet(openLimits: Vector[String]) extends Verdict

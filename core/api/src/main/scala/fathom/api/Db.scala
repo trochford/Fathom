@@ -21,17 +21,17 @@ object Db:
       DriverManager.getConnection(url, user, pass)
     }
 
-  /**
-   * Write validated records into the staging table for tableId.
-   * Returns the number of rows written.
-   *
-   * Stub: actual INSERT statements require generated DDL (Phase 3).
-   */
+  /** Write validated records into the staging table for tableId. Returns the number of rows
+    * written.
+    *
+    * Stub: actual INSERT statements require generated DDL (Phase 3).
+    */
   def writeValidated(
       conn: Connection,
       tableId: String,
       records: String,
-      rowCount: Int): Int =
+      rowCount: Int
+  ): Int =
     // Phase 3 will replace this with generated INSERT statements.
     // The connection is accepted so callers can tell DB presence from absence.
     rowCount

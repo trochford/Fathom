@@ -13,9 +13,8 @@ import fathom.types.*
 
 /** load_manifest (C0 contract name: `load_manifest`).
   *
-  * Parse and validate a binding manifest from its JSON string.
-  * Returns the parsed BindingManifest or the first ManifestError.
-  * Does not open files or make network calls.
+  * Parse and validate a binding manifest from its JSON string. Returns the parsed BindingManifest
+  * or the first ManifestError. Does not open files or make network calls.
   *
   * Refuses if:
   *   - JSON is blank or structurally invalid (ParseError)
@@ -34,7 +33,8 @@ def loadManifest(json: String): Either[ManifestError, BindingManifest] =
 // ─── Validation rules (pure, no I/O) ─────────────────────────────────────────
 
 private[manifest] def validateManifest(
-    m: BindingManifest): Either[ManifestError, BindingManifest] =
+    m: BindingManifest
+): Either[ManifestError, BindingManifest] =
   for
     _ <- validateTargetUnit(m.targetUnit)
     _ <- validateActors(m.actors)
@@ -63,7 +63,8 @@ private def validateHeldFixed(hf: Vector[HeldFixed]): Either[ManifestError, Unit
   }
 
 private def validateInterfaceVariables(
-    ivs: Vector[InterfaceVariable]): Either[ManifestError, Unit] =
+    ivs: Vector[InterfaceVariable]
+): Either[ManifestError, Unit] =
   ivs.foldLeft[Either[ManifestError, Unit]](Right(())) { (acc, iv) =>
     acc.flatMap { _ =>
       if iv.scope.isBlank then Left(MissingScope(s"interfaceVariable:${iv.variableId}"))

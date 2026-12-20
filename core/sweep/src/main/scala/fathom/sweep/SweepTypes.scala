@@ -15,15 +15,17 @@ final case class Account(
     description: String,
     units: String,
     scope: String,
-    provenance: Provenance)
+    provenance: Provenance
+)
 
 // ─── Scenario dimension ───────────────────────────────────────────────────────
 
 final case class Scenario(
-    scenarioId: String,         // S1–S12
+    scenarioId: String, // S1–S12
     description: String,
     assumptions: Vector[String],
-    heldFixed: Vector[String])
+    heldFixed: Vector[String]
+)
 
 // ─── Measurement definition dimension (FR-A-2) ────────────────────────────────
 // Alternative definitions per outcome; each records the definition choice.
@@ -34,7 +36,8 @@ final case class MeasurementDefinition(
     description: String,
     choiceRationale: String,
     ratifiedBy: String,
-    ratifiedAt: java.time.LocalDate)
+    ratifiedAt: java.time.LocalDate
+)
 
 // ─── Unidentified weight dimension (K-7) ──────────────────────────────────────
 // Swept over a range; never estimated. The range itself must be traceable.
@@ -44,7 +47,8 @@ final case class WeightRange(
     low: Double,
     high: Double,
     source: String,
-    provenance: Provenance)
+    provenance: Provenance
+)
 
 final case class WeightPoint(variableId: String, value: Double)
 
@@ -53,9 +57,10 @@ final case class WeightPoint(variableId: String, value: Double)
 
 final case class ObjectiveWeighting(
     party: String,
-    weights: Map[MotiveDomain, Double],  // party's objective weights
+    weights: Map[MotiveDomain, Double], // party's objective weights
     source: String,
-    provenance: Provenance)
+    provenance: Provenance
+)
 
 // ─── Plan ─────────────────────────────────────────────────────────────────────
 
@@ -63,7 +68,8 @@ final case class Plan(
     planId: String,
     description: String,
     interventions: Vector[String],
-    horizon: Int)                        // years
+    horizon: Int
+) // years
 
 // ─── Cell: one intersection of all sweep dimensions ──────────────────────────
 
@@ -74,15 +80,17 @@ final case class SweepCell(
     definition: MeasurementDefinition,
     weightPoint: WeightPoint,
     weighting: ObjectiveWeighting,
-    result: CellResult)
+    result: CellResult
+)
 
 final case class CellResult(
     value: Double,
     target: Double,
     upperBound: Double,
-    openLimits: Vector[String],          // factors whose weight the records cannot identify
+    openLimits: Vector[String], // factors whose weight the records cannot identify
     warrantState: WarrantState,
-    conditions: Vector[String])
+    conditions: Vector[String]
+)
 
 // ─── Sweep result ─────────────────────────────────────────────────────────────
 
@@ -91,4 +99,5 @@ final case class SweepResult(
     verdict: Verdict,
     coreVersion: String,
     manifestVersion: String,
-    dataVersion: String)
+    dataVersion: String
+)

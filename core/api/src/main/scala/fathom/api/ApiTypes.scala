@@ -13,10 +13,11 @@ final case class RefusalRecord(
     contract: String,
     rule: String,
     detail: String,
-    where: String,          // field path, never data
+    where: String, // field path, never data
     retryable: Boolean,
     requestId: String,
-    refusedAt: java.time.Instant)
+    refusedAt: java.time.Instant
+)
 
 // ─── Fingerprint (NF-1) ───────────────────────────────────────────────────────
 // Records release tag, image digest, manifest version, data version.
@@ -26,29 +27,33 @@ final case class Fingerprint(
     imageDigest: String,
     manifestVersion: String,
     dataVersion: String,
-    recordedAt: java.time.Instant)
+    recordedAt: java.time.Instant
+)
 
 // ─── Validate request (POST /validate) ───────────────────────────────────────
 
 final case class ValidateRequest(
     tableId: String,
     schemaVersion: String,
-    records: String)         // JSON array of records
+    records: String
+) // JSON array of records
 
 sealed trait ValidationResult
 final case class ValidationOk(rowCount: Int, tableId: String) extends ValidationResult
 final case class ValidationFailed(
     tableId: String,
     violations: Vector[String],
-    refusal: RefusalRecord) extends ValidationResult
+    refusal: RefusalRecord
+) extends ValidationResult
 
 // ─── Call request (POST /call) ────────────────────────────────────────────────
 
 final case class CallRequest(
-    function: String,       // snake_case C0 function name
-    arguments: String,      // JSON object of named arguments
+    function: String,  // snake_case C0 function name
+    arguments: String, // JSON object of named arguments
     requestId: String,
-    requestedAt: java.time.Instant)
+    requestedAt: java.time.Instant
+)
 
 sealed trait CallResult
 final case class CallOk(result: String, fingerprint: Fingerprint) extends CallResult
