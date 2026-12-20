@@ -1,5 +1,17 @@
 package fathom.api
 
+import fathom.types.*
+import fathom.warnings.{
+  FathomWarning,
+  SharedPool,
+  ChoiceSetChange,
+  HiddenAttribute,
+  OutOfRange,
+  ResponderHeldFixed,
+  TriggerCard
+}
+import fathom.ledger.ClaimRecord
+
 // ─── Minimal JSON utilities for C0a request/response shapes ─────────────────
 // No external library. Shapes are flat and fixed by contract C0a.
 
@@ -118,184 +130,119 @@ object Json:
   def encodeCallFailed(f: CallFailed): String =
     s"""{"ok": false, "refusal": ${encodeRefusal(f.refusal)}}"""
 
-  // ── /snapshot — S2 scenario fixture (subsidy-only → Misses) ─────────────────
-  // Pre-computed fixture data for pedagogical demonstration.
-  // syntheticFlag is set unconditionally; no real data is ever used (DR-7).
+  // ── /snapshot — C16: serialise RunResult to JSON (I-1, NF-1) ─────────────────
 
-  def encodeSnapshot(coreVersion: String, manifestVersion: String, dataVersion: String): String =
-    val cv = escape(coreVersion)
-    val mv = escape(manifestVersion)
-    val dv = escape(dataVersion)
+  def encodeRunResult(r: RunResult): String =
+    val cv           = escape(r.coreVersion)
+    val mv           = escape(r.manifestVersion)
+    val dv           = escape(r.dataVersion)
+    val verdictJson  = encodeVerdict(r.sweepResult.verdict)
+    val claimsJson   = r.claims.map(encodeClaim).mkString("[", ",\n    ", "]")
+    val warningsJson = r.warnings.map(encodeWarning).mkString("[", ",\n    ", "]")
+    val plansJson    = r.plans.map(encodePlanRow).mkString("[", ",\n    ", "]")
+    val floorConds   = r.floor.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    val ceilConds    = r.ceiling.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
     s"""{
        |  "watermark": {
-       |    "syntheticFlag": true,
+       |    "syntheticFlag": ${r.syntheticFlag},
        |    "assumptionsVersion": "$mv",
        |    "dataVersion": "$dv",
-       |    "evidenceCutoff": "2024-06-30",
+       |    "evidenceCutoff": "${escape(r.evidenceCutoff)}",
        |    "coreVersion": "$cv"
        |  },
        |  "sweepResult": {
-       |    "verdict": {
-       |      "type": "Misses",
-       |      "reason": "Staff supply ceiling (1,247 net new staff) falls below the minimum staff required (1,682) to reach the slot target across all tested accounts.",
-       |      "upperBound": 1247,
-       |      "target": 1682
-       |    },
+       |    "verdict": $verdictJson,
        |    "coreVersion": "$cv",
        |    "manifestVersion": "$mv",
        |    "dataVersion": "$dv"
        |  },
-       |  "claims": [
-       |    {
-       |      "claimId": "C-001",
-       |      "warrantState": "CapacityBounded",
-       |      "validityState": "Current",
-       |      "evidenceCutoff": "2024-06-30",
-       |      "registeredAt": "2026-12-15T00:00:00Z"
-       |    },
-       |    {
-       |      "claimId": "C-002",
-       |      "warrantState": "AccountingExcluded",
-       |      "validityState": "Current",
-       |      "evidenceCutoff": "2024-06-30",
-       |      "registeredAt": "2026-12-15T00:00:00Z"
-       |    }
-       |  ],
-       |  "warnings": [
-       |    {
-       |      "type": "SharedPool",
-       |      "warningId": "W-001",
-       |      "description": "Child care workers share a workforce with elder care, disability care, and public pre-K.",
-       |      "triggerCard": {
-       |        "indicator": "sector-crossover-rate",
-       |        "threshold": "More than 15% of new hires drawn from adjacent sectors",
-       |        "reviewDate": "2027-06-30",
-       |        "linkedClaimIds": ["C-001"],
-       |        "rationale": "A plan drawing workers from multiple care sectors reduces supply available to child care."
-       |      }
-       |    },
-       |    {
-       |      "type": "ChoiceSetChange",
-       |      "warningId": "W-002",
-       |      "description": "Subsidy expansion changes the financial constraint on families; the number able to access licensed care shifts.",
-       |      "triggerCard": {
-       |        "indicator": "subsidy-eligible-families",
-       |        "threshold": "More than 20% change in eligible family count",
-       |        "reviewDate": "2027-06-30",
-       |        "linkedClaimIds": ["C-002"],
-       |        "rationale": "Choice-set changes alter demand-side counts; computed before testing the plan."
-       |      }
-       |    }
-       |  ],
+       |  "claims": $claimsJson,
+       |  "warnings": $warningsJson,
        |  "possibilityMap": {
-       |    "question": "Can each plan reach 8,400 net new staffed child care slots by the end of a 3-year horizon?",
-       |    "questioner": "SYN Legislature Workforce Study Committee (synthetic state)",
-       |    "slotTarget": 8400,
-       |    "staffFloorRequired": 1682,
-       |    "staffCeiling": 1247,
-       |    "staffFloorConditions": [
-       |      "Ratio rules applied: 1:4 (infant), 1:7 (toddler), 1:10 (preschool)",
-       |      "Derived from slot target: 8,400 net new slots require at least 1,682 net new staff"
-       |    ],
-       |    "staffCeilingConditions": [
-       |      "Maximum net growth from SD-2 workforce records 2019-2023 over 3-year horizon",
-       |      "No wage increase under subsidy-only plan; retention effect not estimated"
-       |    ]
+       |    "question": "${escape(r.question)}",
+       |    "questioner": "${escape(r.questioner)}",
+       |    "staffFloor": ${r.floor.value},
+       |    "staffCeiling": ${r.ceiling.value},
+       |    "staffFloorConditions": $floorConds,
+       |    "staffCeilingConditions": $ceilConds
        |  },
        |  "optionScreen": {
-       |    "plans": [
-       |      {
-       |        "plan": { "planId": "P-SUBSIDY", "description": "Subsidy expansion only", "horizon": 3 },
-       |        "verdict": {
-       |          "type": "Misses",
-       |          "reason": "Staff supply ceiling (1,247) falls below minimum staff required (1,682) across all tested accounts.",
-       |          "upperBound": 1247,
-       |          "target": 1682
-       |        },
-       |        "warrantState": "CapacityBounded",
-       |        "reachStatement": "The capacity bound holds across all 7 tested accounts and both baseline scenarios.",
-       |        "conditions": [
-       |          "Shared worker pool flagged (K-5)",
-       |          "No wage increase under this plan; ceiling drawn from net growth 2019-2023 at current wage"
-       |        ]
-       |      },
-       |      {
-       |        "plan": { "planId": "P-WAGE", "description": "Wage parity (15% above 2023 median)", "horizon": 3 },
-       |        "verdict": {
-       |          "type": "DependsOn",
-       |          "variable": "wage elasticity of retention",
-       |          "range": [0.3, 0.8]
-       |        },
-       |        "warrantState": "Bounds",
-       |        "reachStatement": "Whether the ceiling clears the floor depends on the retention response to the wage increase.",
-       |        "conditions": [
-       |          "Wage elasticity range [0.30, 0.80] swept; not estimated",
-       |          "Shared worker pool flagged (K-5)"
-       |        ]
-       |      },
-       |      {
-       |        "plan": { "planId": "P-PIPELINE", "description": "Training pipeline and subsidy", "horizon": 3 },
-       |        "verdict": {
-       |          "type": "CannotTellYet",
-       |          "openLimits": ["Training completion rate", "Retention effect of credential award"]
-       |        },
-       |        "warrantState": "Directional",
-       |        "reachStatement": "Open measurement gaps prevent a verdict within the 3-year horizon.",
-       |        "conditions": [
-       |          "Training completion rate not in SD-2",
-       |          "Credential retention effect not estimated"
-       |        ]
-       |      },
-       |      {
-       |        "plan": { "planId": "P-COMBINED", "description": "Wage supplement and pipeline (combined)", "horizon": 3 },
-       |        "verdict": {
-       |          "type": "CannotTellYet",
-       |          "openLimits": ["Training completion rate", "Retention effect of combined wage and credential award", "Plan definition PENDING ratification"]
-       |        },
-       |        "warrantState": "Directional",
-       |        "reachStatement": "Plan definition is pending ratification (PENDING); a verdict requires a ratified plan with sourced inputs.",
-       |        "conditions": [
-       |          "Plan contents not yet ratified (ratified_by: PENDING)",
-       |          "Shared worker pool flagged (K-5)"
-       |        ]
-       |      }
-       |    ]
+       |    "plans": $plansJson
        |  },
        |  "researchMenu": {
-       |    "studies": [
-       |      {
-       |        "opportunity": {
-       |          "gapId": "G-01",
-       |          "concept": "Wage elasticity of care worker retention",
-       |          "expectedTable": "SD-2 (workforce)",
-       |          "expectedColumn": "exit_reason",
-       |          "reason": "Bounds the range for the wage-parity verdict; currently swept 0.30 to 0.80."
-       |        },
-       |        "indicativeCostRange": null,
-       |        "linkedClaimIds": ["C-001"]
-       |      },
-       |      {
-       |        "opportunity": {
-       |          "gapId": "G-02",
-       |          "concept": "Training-to-hire conversion rate for new care entrants",
-       |          "expectedTable": "SD-2 (workforce)",
-       |          "expectedColumn": "entry_pathway",
-       |          "reason": "Required to resolve the CannotTellYet verdict on the training-pipeline plan."
-       |        },
-       |        "indicativeCostRange": null,
-       |        "linkedClaimIds": ["C-001", "C-002"]
-       |      },
-       |      {
-       |        "opportunity": {
-       |          "gapId": "G-03",
-       |          "concept": "Provider capacity utilization under subsidy",
-       |          "expectedTable": "SD-1 (licensed provider)",
-       |          "expectedColumn": "capacity_used_pct",
-       |          "reason": "Measurement gap in definition choice DC-04; affects slot-to-staff ratio."
-       |        },
-       |        "indicativeCostRange": null,
-       |        "linkedClaimIds": ["C-002"]
-       |      }
-       |    ]
+       |    "studies": []
        |  }
        |}""".stripMargin
+
+  private def encodeVerdict(v: Verdict): String = v match
+    case HoldsUp(reach) =>
+      s"""{"type": "HoldsUp", "reach": "${escape(reach)}"}"""
+    case Misses(reason, ub, t) =>
+      s"""{"type": "Misses", "reason": "${escape(
+          reason
+        )}", "upperBound": ${ub.toInt}, "target": ${t.toInt}}"""
+    case DependsOn(variable, range) =>
+      s"""{"type": "DependsOn", "variable": "${escape(
+          variable
+        )}", "range": [${range._1}, ${range._2}]}"""
+    case CannotTellYet(limits) =>
+      val ls = limits.map(l => s""""${escape(l)}"""").mkString("[", ", ", "]")
+      s"""{"type": "CannotTellYet", "openLimits": $ls}"""
+
+  private def encodeWarrantState(ws: WarrantState): String = ws match
+    case AccountingExcluded => "AccountingExcluded"
+    case CapacityBounded    => "CapacityBounded"
+    case MechanismExcluded  => "MechanismExcluded"
+    case Bounds             => "Bounds"
+    case Directional        => "Directional"
+    case Contested          => "Contested"
+
+  private def encodeValidityState(vs: ValidityState): String = vs match
+    case Current           => "Current"
+    case Aging             => "Aging"
+    case UnderReassessment => "UnderReassessment"
+    case Stale             => "Stale"
+
+  private def encodeTriggerCard(tc: TriggerCard): String =
+    val ids = tc.linkedClaimIds.map(id => s""""${escape(id)}"""").mkString("[", ", ", "]")
+    s"""{"indicator": "${escape(tc.indicator)}", "threshold": "${escape(
+        tc.threshold
+      )}", "reviewDate": "${tc.reviewDate}", "linkedClaimIds": $ids, "rationale": "${escape(
+        tc.rationale
+      )}"}"""
+
+  private def warningTypeName(w: FathomWarning): String = w match
+    case _: SharedPool         => "SharedPool"
+    case _: ChoiceSetChange    => "ChoiceSetChange"
+    case _: HiddenAttribute    => "HiddenAttribute"
+    case _: OutOfRange         => "OutOfRange"
+    case _: ResponderHeldFixed => "ResponderHeldFixed"
+
+  private def encodeWarning(w: FathomWarning): String =
+    val tpe = warningTypeName(w)
+    val tc  = encodeTriggerCard(w.triggerCard)
+    s"""{"type": "$tpe", "warningId": "${escape(w.warningId)}", "description": "${escape(
+        w.description
+      )}", "triggerCard": $tc}"""
+
+  private def encodeClaim(c: ClaimRecord): String =
+    val ws = encodeWarrantState(c.warrantState)
+    val vs = encodeValidityState(c.validityState)
+    s"""{"claimId": "${escape(
+        c.claimId
+      )}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}"}"""
+
+  private def encodePlanRow(pr: PlanRunResult): String =
+    val p       = pr.plan
+    val verdict = encodeVerdict(pr.verdict)
+    val ws      = encodeWarrantState(pr.warrantState)
+    val conds   = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    s"""{
+       |    "plan": {"planId": "${escape(p.planId)}", "description": "${escape(
+        p.description
+      )}", "horizon": ${p.horizon}},
+       |    "verdict": $verdict,
+       |    "warrantState": "$ws",
+       |    "reachStatement": "${escape(pr.reachStatement)}",
+       |    "conditions": $conds
+       |  }""".stripMargin

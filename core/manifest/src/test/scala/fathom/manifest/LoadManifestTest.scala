@@ -2,6 +2,7 @@ package fathom.manifest
 
 import munit.FunSuite
 import fathom.types.Provenance
+import java.nio.file.{Files, Path}
 
 class LoadManifestTest extends FunSuite:
 
@@ -174,4 +175,21 @@ class LoadManifestTest extends FunSuite:
     loadManifest(json) match
       case Left(ParseError(_)) => ()
       case other               => fail(s"Expected ParseError but got $other")
+  }
+
+  // ─── A-1: practice fixture file ───────────────────────────────────────────
+
+  // A-1: manifest-demo.yaml is the fixture used by the Phase 1 demonstrator run
+  test("A-1 manifest-demo.yaml from fixtures/ is well-formed") {
+    val path = Path.of("../fixtures/syn-state/manifest-demo.yaml")
+    assume(Files.exists(path), s"fixture not found at $path (run sbt from core/)")
+    loadManifest(Files.readString(path)) match
+      case Right(m) =>
+        assertEquals(m.manifestId, "demo-syn-state-v1")
+        assertEquals(m.manifestVersion, "1.0")
+        assertEquals(m.evidenceCutoff.toString, "2024-06-30")
+        assertEquals(m.questioner, "SYN Legislature Workforce Study Committee (synthetic state)")
+        assert(m.objectives.size >= 1)
+        assert(m.actors.size >= 1)
+      case Left(err) => fail(s"loadManifest returned Left: $err")
   }

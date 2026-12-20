@@ -64,7 +64,7 @@ final class SnapshotHttpHandler(
     if ex.getRequestMethod != "GET" then
       Server.methodNotAllowed(ex, "GET")
     else
-      Server.respond(ex, 200, handleSnapshot(manifestVersion, dataVersion))
+      Server.respond(ex, 200, handleSnapshot())
 
 // ─── POST /validate ──────────────────────────────────────────────────────────
 

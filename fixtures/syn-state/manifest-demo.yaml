@@ -1,0 +1,82 @@
+{
+  "manifestId": "demo-syn-state-v1",
+  "manifestVersion": "1.0",
+  "question": "Can each plan reach 8,400 net new staffed child care slots by the end of a 3-year horizon?",
+  "questioner": "SYN Legislature Workforce Study Committee (synthetic state)",
+  "objectives": [
+    {
+      "id": "OBJ-CAPACITY",
+      "description": "Increase net staffed child care capacity. Target: 8,400 net new staffed slots by end of 3-year horizon (PENDING ratification — alternatives: 5,000; 10,000; use licensed count).",
+      "provenance": "Stipulated",
+      "party": "SYN Legislature Workforce Study Committee (synthetic state)"
+    },
+    {
+      "id": "OBJ-ACCESS",
+      "description": "Improve affordability and geographic access to care for low-income families.",
+      "provenance": "Stipulated",
+      "party": "SYN Legislature Workforce Study Committee (synthetic state)"
+    }
+  ],
+  "horizon": {
+    "years": 3.0,
+    "description": "3-year planning horizon from policy enactment",
+    "provenance": "Stipulated"
+  },
+  "targetUnit": {
+    "primaryDefinition": "staffed child-care slot (slot staffed to MN Rules 9502 ratios)",
+    "alternativeDefinitions": [
+      "licensed slot (slot licensed regardless of staffing status)",
+      "subsidy-eligible slot (slot accepting CCAP subsidy)"
+    ],
+    "provenance": "Stipulated",
+    "scope": "SYN synthetic state, 2024-2027"
+  },
+  "actors": [
+    {
+      "actorId": "PROV",
+      "unit": "licensed child care provider",
+      "role": "provider",
+      "scope": "SYN state-wide licensed providers",
+      "provenance": "Measured"
+    },
+    {
+      "actorId": "WORK",
+      "unit": "child care worker",
+      "role": "worker",
+      "scope": "SYN state-wide NAICS 624410 workforce",
+      "provenance": "Measured"
+    },
+    {
+      "actorId": "FAM",
+      "unit": "family seeking child care",
+      "role": "consumer",
+      "scope": "SYN state-wide households with children under 13",
+      "provenance": "Elicited"
+    }
+  ],
+  "heldFixed": [
+    {
+      "systemId": "MN-K12",
+      "description": "K-12 enrollment and public pre-K programs held fixed at 2024 levels",
+      "provenance": "Assumed",
+      "scope": "SYN synthetic state, 2024-2027"
+    },
+    {
+      "systemId": "FED-CCDF",
+      "description": "Federal CCDF funding rules and eligibility thresholds held fixed",
+      "provenance": "Assumed",
+      "scope": "Federal, 2024-2027"
+    }
+  ],
+  "interfaceVariables": [
+    {
+      "variableId": "WORKER_POOL",
+      "description": "Care-worker pool shared across child care, elder care, disability care, and public pre-K sectors",
+      "owner": "engine-collective",
+      "provenance": "Measured",
+      "scope": "SYN state-wide NAICS 624410 + 623110 + 624120 + 611110"
+    }
+  ],
+  "assumptionsListVersion": "demo-v1",
+  "evidenceCutoff": "2024-06-30"
+}

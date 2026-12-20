@@ -3,6 +3,7 @@ package fathom.api
 import fathom.types.*
 import fathom.framing.{checkRender, RenderViolation}
 import java.sql.Connection
+import java.nio.file.{Files, Path}
 
 // ─── Core API — dispatch and validation logic (C0a) ──────────────────────────
 // HTTP transport: Server.scala (Java built-in HttpServer, ADR-0009).
@@ -110,10 +111,38 @@ def handleCall(
 def handleFingerprint(manifestVersion: String, dataVersion: String): Fingerprint =
   currentFingerprint(manifestVersion, dataVersion)
 
-// ─── /snapshot — pre-computed S2 scenario (subsidy-only → Misses) ─────────────
+// ─── /snapshot — live S2 run (subsidy-only → Misses) (C16) ───────────────────
 
-def handleSnapshot(manifestVersion: String, dataVersion: String): String =
-  Json.encodeSnapshot(CORE_VERSION, manifestVersion, dataVersion)
+def handleSnapshot(): String =
+  val manifestPath = sys.env.getOrElse(
+    "FATHOM_MANIFEST_PATH",
+    "../fixtures/syn-state/manifest-demo.yaml"
+  )
+  scala.util.Try(Files.readString(Path.of(manifestPath))) match
+    case scala.util.Failure(ex) =>
+      Json.encodeRefusal(refusal(
+        code = "MANIFEST_NOT_FOUND",
+        contract = "C0a",
+        rule = "manifest-required",
+        detail = s"Cannot read manifest at $manifestPath: ${ex.getMessage}",
+        where = "FATHOM_MANIFEST_PATH",
+        retryable = true,
+        requestId = ""
+      ))
+    case scala.util.Success(manifestJson) =>
+      RunEngine.demoRun(manifestJson) match
+        case Left(err) =>
+          Json.encodeRefusal(refusal(
+            code = "MANIFEST_INVALID",
+            contract = "C0a",
+            rule = "manifest-valid",
+            detail = err,
+            where = "manifest",
+            retryable = false,
+            requestId = ""
+          ))
+        case Right(result) =>
+          Json.encodeRunResult(result)
 
 // ─── Refusal record factory (private) ─────────────────────────────────────────
 
