@@ -142,6 +142,7 @@ object Json:
     val plansJson    = r.plans.map(encodePlanRow).mkString("[", ",\n    ", "]")
     val floorConds   = r.floor.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
     val ceilConds    = r.ceiling.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    val defResults = r.measurementDefs.map(encodeMeasurementDefResult).mkString("[", ",\n    ", "]")
     s"""{
        |  "watermark": {
        |    "syntheticFlag": ${r.syntheticFlag},
@@ -166,6 +167,7 @@ object Json:
        |    "staffFloorConditions": $floorConds,
        |    "staffCeilingConditions": $ceilConds
        |  },
+       |  "measurementDefinitions": $defResults,
        |  "optionScreen": {
        |    "plans": $plansJson
        |  },
@@ -232,11 +234,29 @@ object Json:
         c.claimId
       )}", "warrantState": "$ws", "validityState": "$vs", "evidenceCutoff": "${c.evidenceCutoff}", "registeredAt": "${c.registeredAt}"}"""
 
+  private def encodeAccountResult(ar: AccountResult): String =
+    val verdict = encodeVerdict(ar.verdict)
+    s"""{"accountId": "${escape(ar.accountId)}", "description": "${escape(
+        ar.description
+      )}", "floor": ${ar.floor.value}, "ceiling": ${ar.ceiling.value}, "verdict": $verdict, "isConsensus": ${ar.isConsensus}}"""
+
+  private def encodeMeasurementDefResult(md: MeasurementDefResult): String =
+    val verdict = encodeVerdict(md.verdictForWagePlan)
+    s"""{"definitionId": "${escape(md.definition.definitionId)}", "outcomeLabel": "${escape(
+        md.definition.outcomeLabel
+      )}", "floor": ${md.floor.value}, "verdictForWagePlan": $verdict, "thresholdNote": "${escape(
+        md.thresholdNote
+      )}"}"""
+
   private def encodePlanRow(pr: PlanRunResult): String =
-    val p       = pr.plan
-    val verdict = encodeVerdict(pr.verdict)
-    val ws      = encodeWarrantState(pr.warrantState)
-    val conds   = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    val p           = pr.plan
+    val verdict     = encodeVerdict(pr.verdict)
+    val ws          = encodeWarrantState(pr.warrantState)
+    val conds       = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    val accounts    = pr.accountResults.map(encodeAccountResult).mkString("[", ",\n      ", "]")
+    val actions     = pr.actionItems.map(a => s""""${escape(a)}"""").mkString("[", ", ", "]")
+    val cowJson     = pr.costOfWaiting.map(c => s""""${escape(c)}"""").getOrElse("null")
+    val depCardJson = pr.dependsOnTriggerCard.map(encodeTriggerCard).getOrElse("null")
     s"""{
        |    "plan": {"planId": "${escape(p.planId)}", "description": "${escape(
         p.description
@@ -244,5 +264,9 @@ object Json:
        |    "verdict": $verdict,
        |    "warrantState": "$ws",
        |    "reachStatement": "${escape(pr.reachStatement)}",
-       |    "conditions": $conds
+       |    "conditions": $conds,
+       |    "accountResults": $accounts,
+       |    "costOfWaiting": $cowJson,
+       |    "actionItems": $actions,
+       |    "dependsOnTriggerCard": $depCardJson
        |  }""".stripMargin

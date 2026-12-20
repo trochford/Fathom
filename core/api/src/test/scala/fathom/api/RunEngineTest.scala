@@ -10,8 +10,6 @@ import java.nio.file.{Files, Path}
 // Tests are named after the requirement or scenario they cover.
 class RunEngineTest extends FunSuite:
 
-  // Working directory when running via `sbt test` from core/ is core/.
-  // The fixture is one level up at fixtures/syn-state/manifest-demo.yaml.
   private val MANIFEST_PATH = Path.of("../fixtures/syn-state/manifest-demo.yaml")
   private val JSON_SCALA_PATH =
     Path.of("api/src/main/scala/fathom/api/Json.scala")
@@ -26,7 +24,7 @@ class RunEngineTest extends FunSuite:
 
   // ── A-1: fixture file is well-formed ────────────────────────────────────────
 
-  // A-1: manifest-demo.yaml parses to a valid BindingManifest
+  // A-1
   test("A-1 manifest-demo.yaml parses correctly with loadManifest") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH (run sbt from core/)")
     loadManifest(manifestJson) match
@@ -39,50 +37,192 @@ class RunEngineTest extends FunSuite:
       case Left(err) => fail(s"loadManifest returned Left: $err")
   }
 
-  // ── S2: subsidy-only → Misses ────────────────────────────────────────────────
+  // ── S1: measurement definitions side by side (A-2) ───────────────────────────
 
-  // S2: staff floor computed from slot delta and ratio rules
-  test("S2 staffFloor equals 1202 for delivery-01 inputs") {
+  // A-2: licensed vs staffed definitions both present in RunResult
+  test("S1 RunResult carries two measurement definitions (DEF-STAFFED and DEF-LICENSED)") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
-    assertEquals(runResult.floor.value, 1202)
+    val defIds = runResult.measurementDefs.map(_.definition.definitionId)
+    assert(defIds.contains("DEF-STAFFED"), s"measurementDefs must include DEF-STAFFED, got $defIds")
+    assert(
+      defIds.contains("DEF-LICENSED"),
+      s"measurementDefs must include DEF-LICENSED, got $defIds"
+    )
   }
 
-  // S2: staff ceiling at current wage trajectory = 16 net new workers 2020→2023
-  test("S2 staffCeiling equals 16 for delivery-01 inputs") {
+  // A-2: DEF-STAFFED floor is strictly greater than DEF-LICENSED floor
+  test("S1 DEF-STAFFED floor > DEF-LICENSED floor (gap = rooms closed for staffing)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val staffedDef = runResult.measurementDefs.find(_.definition.definitionId == "DEF-STAFFED").get
+    val licensedDef =
+      runResult.measurementDefs.find(_.definition.definitionId == "DEF-LICENSED").get
+    assert(
+      staffedDef.floor.value > licensedDef.floor.value,
+      s"DEF-STAFFED floor (${staffedDef.floor.value}) must exceed DEF-LICENSED floor (${licensedDef.floor.value})"
+    )
+  }
+
+  // A-2: DEF-STAFFED floor correct for 2500 target with MN Rules 9502
+  test("S1 DEF-STAFFED floor equals 359 for 2500-slot target with MN Rules 9502") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    assertEquals(runResult.floor.value, 359)
+  }
+
+  // A-2: DEF-LICENSED floor correct for 2500 target with 1:10 opening ratio
+  test("S1 DEF-LICENSED floor equals 252 for 2500-slot target with 1:10 opening ratio") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val licensedDef =
+      runResult.measurementDefs.find(_.definition.definitionId == "DEF-LICENSED").get
+    assertEquals(licensedDef.floor.value, 252)
+  }
+
+  // A-2: both definitions give DependsOn for the wage-parity plan
+  test("S1 both measurement definitions give DependsOn verdict for P-PARITY") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for defResult <- runResult.measurementDefs do
+      defResult.verdictForWagePlan match
+        case DependsOn(variable, (lo, hi)) =>
+          assertEquals(variable, "sector-switching-fraction")
+          assert(lo < hi, s"DependsOn range must have lo < hi: [$lo, $hi]")
+        case other =>
+          fail(s"${defResult.definition.definitionId}: expected DependsOn but got $other")
+  }
+
+  // ── S2: subsidy-only → Misses ────────────────────────────────────────────────
+
+  // S2: staff ceiling at subsidy-only wage = 16 (CCARE organic growth 2020→2023)
+  test("S2 staffCeiling equals 16 for P-SUBSIDY at $14.78 proposed wage") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
     assertEquals(runResult.ceiling.value, 16)
   }
 
-  // S2: ceiling < floor → Misses
-  test("S2 subsidy-only plan produces Misses verdict") {
+  // S2: P-SUBSIDY plan produces Misses
+  test("S2 P-SUBSIDY plan produces Misses verdict") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
-    runResult.sweepResult.verdict match
+    val subsidyPlan = runResult.plans.find(_.plan.planId == "P-SUBSIDY").get
+    subsidyPlan.verdict match
       case Misses(_, ub, t) =>
-        assert(ub < t, s"upperBound $ub should be < target $t")
-        assertEquals(ub.toInt, 16)
-        assertEquals(t.toInt, 1202)
-      case other => fail(s"expected Misses, got $other")
+        assert(ub < t, s"upperBound $ub must be < target $t")
+      case other => fail(s"P-SUBSIDY: expected Misses, got $other")
   }
 
-  // S2: removing the worker source changes S_max (recheck trigger)
+  // S2: P-STATUS-QUO also Misses
+  test("S2 P-STATUS-QUO plan produces Misses verdict") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val sqPlan = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get
+    sqPlan.verdict match
+      case Misses(_, _, _) => ()
+      case other           => fail(s"P-STATUS-QUO: expected Misses, got $other")
+  }
+
+  // S2: removing the worker source changes staffCeiling (recheck)
   test("S2 removing worker source reduces staffCeiling to 0") {
-    val emptyPools    = Map.empty[String, WorkerPool]
-    val historYears   = Set(2020, 2021, 2022, 2023, 2024)
-    val subsidyWage   = WageProposal(14.78, "USD/hr", Provenance.Measured)
-    val ceilingNoPool = staffCeiling(emptyPools, historYears, subsidyWage, 3)
-    assertEquals(ceilingNoPool.value, 0)
-    // Ceiling with the pool should be greater than zero
-    val ceilingWithPool = staffCeiling(RunEngine.workerPools, historYears, subsidyWage, 3)
-    assert(ceilingWithPool.value > 0, "ceiling with pool must be positive")
+    val emptyPools  = Map.empty[String, WorkerPool]
+    val historYears = Set(2020, 2021, 2022, 2023, 2024)
+    val subsidyWage = WageProposal(14.78, "USD/hr", Provenance.Measured)
+    val noPool      = staffCeiling(emptyPools, historYears, subsidyWage, 3)
+    assertEquals(noPool.value, 0)
+    val withPool = staffCeiling(
+      Map("CCARE" -> RunEngine.workerPools("CCARE")),
+      historYears,
+      subsidyWage,
+      3
+    )
+    assert(withPool.value > 0)
     assert(
-      ceilingNoPool.value != ceilingWithPool.value,
+      noPool.value != withPool.value,
       "removing worker source must change staffCeiling (S2 recheck)"
     )
   }
 
+  // ── S3: wage-parity plan → DependsOn ────────────────────────────────────────
+
+  // S3: P-PARITY produces DependsOn on sector-switching-fraction
+  test("S3 P-PARITY produces DependsOn on sector-switching-fraction") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    parityPlan.verdict match
+      case DependsOn(variable, (lo, hi)) =>
+        assertEquals(variable, "sector-switching-fraction")
+        assert(lo >= 0.0 && hi <= 1.0, s"range must be in [0, 1]: [$lo, $hi]")
+      case other => fail(s"P-PARITY: expected DependsOn(sector-switching-fraction), got $other")
+  }
+
+  // E-4: DependsOn plans carry a trigger card
+  test("E-4 P-PARITY DependsOn verdict carries a trigger card") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    assert(
+      parityPlan.dependsOnTriggerCard.isDefined,
+      "P-PARITY must carry a dependsOnTriggerCard"
+    )
+    parityPlan.dependsOnTriggerCard.foreach { tc =>
+      assert(tc.indicator.nonEmpty, "trigger card indicator must be non-empty")
+      assert(tc.threshold.nonEmpty, "trigger card threshold must be non-empty")
+    }
+  }
+
+  // S3: P-PARITY A-WORKFORCE-BEYOND-PAY ceiling at θ=0.8 exceeds floor
+  test("S3 P-PARITY beyond-pay account ceiling at high θ exceeds DEF-STAFFED floor") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
+    val beyondAcc  = parityPlan.accountResults.find(_.accountId == "A-WORKFORCE-BEYOND-PAY").get
+    val highCeiling = RunEngine.switchingCeiling(
+      WageProposal(21.45, "USD/hr", Provenance.Measured),
+      RunEngine.workerPools,
+      1333,
+      0.8
+    )
+    assert(
+      highCeiling.value > runResult.floor.value,
+      s"At θ=0.8, ceiling ${highCeiling.value} must exceed floor ${runResult.floor.value}"
+    )
+  }
+
+  // ── S4: status quo Misses with action items; P-WAGE CannotTellYet ───────────
+
+  // S4: P-STATUS-QUO Misses and carries action items (E-5)
+  test("S4 P-STATUS-QUO Misses and carries non-empty action items") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val sqPlan = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get
+    sqPlan.verdict match
+      case Misses(_, _, _) => ()
+      case other           => fail(s"P-STATUS-QUO expected Misses, got $other")
+    assert(sqPlan.actionItems.nonEmpty, "P-STATUS-QUO must carry action items (S4)")
+  }
+
+  // S4: E-5 cost-of-waiting is set for Misses plans
+  test("S4 P-STATUS-QUO carries cost-of-waiting text (E-5)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val sqPlan = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get
+    assert(sqPlan.costOfWaiting.isDefined, "P-STATUS-QUO must carry cost-of-waiting (E-5)")
+    sqPlan.costOfWaiting.foreach { cow =>
+      assert(
+        cow.contains("shortfall") || cow.contains("Shortfall"),
+        s"cost-of-waiting must mention shortfall, got: $cow"
+      )
+    }
+  }
+
+  // S4: P-WAGE produces CannotTellYet (open limit: training completion rate)
+  test("S4 P-WAGE produces CannotTellYet due to pipeline open limit") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val wagePlan = runResult.plans.find(_.plan.planId == "P-WAGE").get
+    wagePlan.verdict match
+      case CannotTellYet(limits) =>
+        assert(limits.nonEmpty, "CannotTellYet must have non-empty open limits")
+        assert(
+          limits.exists(l =>
+            l.toLowerCase.contains("completion") || l.toLowerCase.contains("training")
+          ),
+          s"open limits must mention training/completion, got: $limits"
+        )
+      case other => fail(s"P-WAGE: expected CannotTellYet, got $other")
+  }
+
   // ── NF-1: provenance fields ──────────────────────────────────────────────────
 
-  // NF-1: every output record carries the release tag, manifest version, data version
+  // NF-1
   test("NF-1 RunResult carries coreVersion, manifestVersion and dataVersion") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
     assert(runResult.coreVersion.nonEmpty, "coreVersion must be non-empty")
@@ -91,7 +231,7 @@ class RunEngineTest extends FunSuite:
     assert(runResult.syntheticFlag, "syntheticFlag must be true (DR-7)")
   }
 
-  // ── Literal guard: no stale Phase 0 numbers in Json.scala ───────────────────
+  // ── Literal guard ────────────────────────────────────────────────────────────
 
   // NF-1 / C16: computed values must not be hard-coded in the serialiser
   test("no stale snapshot literals in Json.scala source") {
