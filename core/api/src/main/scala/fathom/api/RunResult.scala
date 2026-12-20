@@ -3,7 +3,15 @@ package fathom.api
 import fathom.types.*
 import fathom.engine.collective.{StaffNeeded, StaffAvailable}
 import fathom.sweep.{SweepResult, Plan, MeasurementDefinition}
-import fathom.warnings.{FathomWarning, TriggerCard}
+import fathom.warnings.{
+  FathomWarning,
+  TriggerCard,
+  ChoiceSetChange,
+  HiddenAttribute,
+  OutOfRange,
+  SharedPool,
+  ResponderHeldFixed
+}
 import fathom.ledger.{Ledger, ClaimRecord}
 
 // ─── Run result types (C16, I-1, NF-1) ───────────────────────────────────────
@@ -26,10 +34,11 @@ final case class PlanRunResult(
     warrantState: WarrantState,
     reachStatement: String,
     conditions: Vector[String],
-    accountResults: Vector[AccountResult],    // C-1: per-account breakdown
-    costOfWaiting: Option[String],            // E-5
-    actionItems: Vector[String],              // S4 / E-5 action items
-    dependsOnTriggerCard: Option[TriggerCard] // E-4
+    accountResults: Vector[AccountResult],     // C-1: per-account breakdown
+    costOfWaiting: Option[String],             // E-5
+    actionItems: Vector[String],               // S4 / E-5 action items
+    dependsOnTriggerCard: Option[TriggerCard], // E-4
+    warnings: Vector[FathomWarning]            // K-1 to K-5: rule-driven per-plan (Phase 5)
 )
 
 final case class MeasurementDefResult(

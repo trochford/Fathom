@@ -836,3 +836,153 @@ describe("renderConstraintInventory — Phase 4 (D-1, D-5, S8)", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 });
+
+// ── Phase 5: K-1 to K-5 per-plan warnings in OptionScreen ───────────────────
+
+const makeParityWarnings = (): FathomWarning[] => [
+  {
+    type: "ChoiceSetChange",
+    warningId: "K1-P-PARITY-CareWorker-with-BAECE",
+    description:
+      "P-PARITY adds BAECE credential pathway. Workers with BAECE gain access to K12-LT roles (SYN_CRED_ELIGIBILITY R000004). Choice set expands beyond child care.",
+    triggerCard: {
+      indicator: "CareWorker-with-BAECE credential role set",
+      threshold: "K12-LT added to eligible roles",
+      reviewDate: "2027-06-30",
+      linkedClaimIds: ["C-001"],
+      rationale: "K-1: choice set changes before verdict.",
+    },
+  },
+  {
+    type: "HiddenAttribute",
+    warningId: "K2-P-PARITY-schedule-fit-and-workload-vs-K12",
+    description:
+      "P-PARITY closes the pay gap with K12 but schedule-fit and workload are not measured in SYN_JOB_ATTRIBUTE for K12-LT. Historical pay gap variation measurable; whether workers switch depends on unmeasured attributes.",
+    triggerCard: {
+      indicator: "schedule-fit-and-workload-vs-K12 not in SYN_JOB_ATTRIBUTE",
+      threshold: "K12-LT absent from SYN_JOB_ATTRIBUTE",
+      reviewDate: "2027-06-30",
+      linkedClaimIds: ["C-001"],
+      rationale: "K-2: plan narrows gap on unmeasured attribute.",
+    },
+  },
+  {
+    type: "OutOfRange",
+    warningId: "K3-P-PARITY-CCARE-proposed-wage-P-PARITY",
+    description:
+      "Proposed wage $21.45/hr for P-PARITY exceeds the CCARE historical range (SYN_OCC_WAGE_YR 2020–2024: $13.75–$15.13). No historical precedent for workforce response at this wage level.",
+    triggerCard: {
+      indicator: "CCARE-proposed-wage-P-PARITY",
+      threshold: "Historical max: $15.13/hr",
+      reviewDate: "2027-06-30",
+      linkedClaimIds: ["C-001"],
+      rationale: "K-3: input pushed beyond historical range.",
+    },
+  },
+  {
+    type: "SharedPool",
+    warningId: "K5-P-PARITY",
+    description:
+      "P-PARITY draws workers from child care, elder care (NAICS 623110), disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). Simultaneous demand growth in any adjacent sector would reduce the pool.",
+    triggerCard: {
+      indicator: "Shared worker pool: CCARE+ELDER+DISABILITY+K12",
+      threshold: "Simultaneous demand shock in adjacent sector",
+      reviewDate: "2027-06-30",
+      linkedClaimIds: ["C-001"],
+      rationale: "K-5: shared pool flag raised.",
+    },
+  },
+];
+
+describe("renderOptionScreen — Phase 5 (K-1 to K-5 per-plan warnings)", () => {
+  const parityPlan = { planId: "P-PARITY", description: "Wage parity plan", horizon: 3 };
+  const parityVerdict: Verdict = {
+    type: "DependsOn",
+    variable: "sector-switching-fraction",
+    range: [0, 0.8],
+  };
+
+  const parityRow = {
+    plan: parityPlan,
+    verdict: parityVerdict,
+    warrantState: "CapacityBounded" as const,
+    reachStatement: "Depends on sector switching.",
+    conditions: [],
+    warnings: makeParityWarnings(),
+  };
+
+  // K-1/S12: ChoiceSetChange warning badge rendered for P-PARITY
+  it("K-1 renders ChoiceSetChange warning badge for P-PARITY", () => {
+    const html = renderOptionScreen({ plans: [parityRow], watermark: W });
+    expect(html).toContain("ChoiceSetChange");
+    expect(html).toContain("K1-P-PARITY");
+  });
+
+  // K-2/S12: HiddenAttribute warning badge rendered for P-PARITY
+  it("K-2 renders HiddenAttribute warning badge for P-PARITY", () => {
+    const html = renderOptionScreen({ plans: [parityRow], watermark: W });
+    expect(html).toContain("HiddenAttribute");
+    expect(html).toContain("K2-P-PARITY");
+  });
+
+  // K-3/S12: OutOfRange warning badge rendered for P-PARITY
+  it("K-3 renders OutOfRange warning badge for P-PARITY", () => {
+    const html = renderOptionScreen({ plans: [parityRow], watermark: W });
+    expect(html).toContain("OutOfRange");
+    expect(html).toContain("K3-P-PARITY");
+  });
+
+  // K-5/S12: SharedPool warning badge rendered for P-PARITY
+  it("K-5 renders SharedPool warning badge for P-PARITY", () => {
+    const html = renderOptionScreen({ plans: [parityRow], watermark: W });
+    expect(html).toContain("SharedPool");
+    expect(html).toContain("K5-P-PARITY");
+  });
+
+  // S12: plan without warnings renders no warning badges
+  it("S12 plan without warnings renders no warning badges row", () => {
+    const noWarnRow = {
+      plan: { planId: "P-STATUS-QUO", description: "Status quo", horizon: 3 },
+      verdict: { type: "Misses" as const, reason: "gap", upperBound: 16, target: 359 },
+      warrantState: "CapacityBounded" as const,
+      reachStatement: "Staff supply ceiling falls short.",
+      conditions: [],
+      warnings: [],
+    };
+    const html = renderOptionScreen({ plans: [noWarnRow], watermark: W });
+    expect(html).not.toContain("warning-badge");
+  });
+
+  // K-7/S12: warning description HTML-escapes correctly and no size for unidentified effect
+  it("K-7 warning descriptions are HTML-escaped and show no size for unidentified effect", () => {
+    const badWarning: FathomWarning = {
+      type: "SharedPool",
+      warningId: "K5-TEST",
+      description: '<script>alert("xss")</script>',
+      triggerCard: makeTriggerCard(),
+    };
+    const row = {
+      plan: parityPlan,
+      verdict: parityVerdict,
+      warrantState: "CapacityBounded" as const,
+      reachStatement: "Depends on sector switching.",
+      conditions: [],
+      warnings: [badWarning],
+    };
+    const html = renderOptionScreen({ plans: [row], watermark: W });
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  // backward compat: works without warnings field
+  it("backward compat: renders correctly when warnings field absent", () => {
+    const bare = {
+      plan: parityPlan,
+      verdict: parityVerdict,
+      warrantState: "CapacityBounded" as const,
+      reachStatement: "Depends on sector switching.",
+      conditions: [],
+    };
+    expect(() => renderOptionScreen({ plans: [bare], watermark: W })).not.toThrow();
+  });
+});

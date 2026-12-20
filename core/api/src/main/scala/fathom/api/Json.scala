@@ -235,9 +235,27 @@ object Json:
   private def encodeWarning(w: FathomWarning): String =
     val tpe = warningTypeName(w)
     val tc  = encodeTriggerCard(w.triggerCard)
-    s"""{"type": "$tpe", "warningId": "${escape(w.warningId)}", "description": "${escape(
-        w.description
-      )}", "triggerCard": $tc}"""
+    val baseJson = s"""{"type": "$tpe", "warningId": "${escape(
+        w.warningId
+      )}", "description": "${escape(w.description)}", "triggerCard": $tc"""
+    val extra = w match
+      case c: ChoiceSetChange =>
+        val added = c.addedOptions.map(o => s""""${escape(o.value)}"""").mkString("[", ", ", "]")
+        val removed =
+          c.removedOptions.map(o => s""""${escape(o.value)}"""").mkString("[", ", ", "]")
+        s""", "actorType": "${escape(
+            c.actorType
+          )}", "addedOptions": $added, "removedOptions": $removed"""
+      case h: HiddenAttribute =>
+        s""", "attributeLabel": "${escape(h.attributeLabel)}", "planId": "${escape(h.planId)}""""
+      case o: OutOfRange =>
+        s""", "historicalRange": [${o.historicalRange._1}, ${o.historicalRange._2}], "projectedValue": ${o.projectedValue}"""
+      case s: SharedPool =>
+        val sectors = s.affectedSectors.map(sec => s""""${escape(sec)}"""").mkString("[", ", ", "]")
+        s""", "affectedSectors": $sectors"""
+      case r: ResponderHeldFixed =>
+        s""", "actorId": "${escape(r.actorId)}", "heldFixedAs": "${escape(r.heldFixedAs)}""""
+    s"$baseJson$extra}"
 
   private def encodeDependencyEdge(e: DependencyEdge): String = e match
     case DependsOnMeasurement(ds, fld) =>
@@ -276,14 +294,15 @@ object Json:
       )}"}"""
 
   private def encodePlanRow(pr: PlanRunResult): String =
-    val p           = pr.plan
-    val verdict     = encodeVerdict(pr.verdict)
-    val ws          = encodeWarrantState(pr.warrantState)
-    val conds       = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
-    val accounts    = pr.accountResults.map(encodeAccountResult).mkString("[", ",\n      ", "]")
-    val actions     = pr.actionItems.map(a => s""""${escape(a)}"""").mkString("[", ", ", "]")
-    val cowJson     = pr.costOfWaiting.map(c => s""""${escape(c)}"""").getOrElse("null")
-    val depCardJson = pr.dependsOnTriggerCard.map(encodeTriggerCard).getOrElse("null")
+    val p            = pr.plan
+    val verdict      = encodeVerdict(pr.verdict)
+    val ws           = encodeWarrantState(pr.warrantState)
+    val conds        = pr.conditions.map(c => s""""${escape(c)}"""").mkString("[", ", ", "]")
+    val accounts     = pr.accountResults.map(encodeAccountResult).mkString("[", ",\n      ", "]")
+    val actions      = pr.actionItems.map(a => s""""${escape(a)}"""").mkString("[", ", ", "]")
+    val cowJson      = pr.costOfWaiting.map(c => s""""${escape(c)}"""").getOrElse("null")
+    val depCardJson  = pr.dependsOnTriggerCard.map(encodeTriggerCard).getOrElse("null")
+    val planWarnJson = pr.warnings.map(encodeWarning).mkString("[", ",\n      ", "]")
     s"""{
        |    "plan": {"planId": "${escape(p.planId)}", "description": "${escape(
         p.description
@@ -295,7 +314,8 @@ object Json:
        |    "accountResults": $accounts,
        |    "costOfWaiting": $cowJson,
        |    "actionItems": $actions,
-       |    "dependsOnTriggerCard": $depCardJson
+       |    "dependsOnTriggerCard": $depCardJson,
+       |    "warnings": $planWarnJson
        |  }""".stripMargin
 
   // ── S7: Connected sector / shared worker pool ─────────────────────────────
