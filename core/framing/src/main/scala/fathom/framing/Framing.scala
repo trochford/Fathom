@@ -19,6 +19,10 @@ final case class RecommendationViolation(detail: String) extends RenderViolation
 private val FORECAST_RE       = raw"\b(will|forecast|predict|project)\b".r
 private val PROBABILITY_RE    = raw"\b(probability|chance|likelihood|odds)\b".r
 private val RECOMMENDATION_RE = raw"\b(recommend|advise)\b|should adopt|best plan".r
+// Structural: numeric probability expressions like "P = 0.75" or "75% probability".
+// Catches unsupported probabilities not surfaced by the vocabulary scan above (defect 8).
+private val NUMERIC_PROB_RE =
+  raw"P\s*[=<>]\s*0\.\d+|\d+\.?\d*\s*%\s+(?:probability|chance|likelihood|odds)".r
 
 /** check_render (C0 contract name: `check_render`).
   *
@@ -33,6 +37,11 @@ def checkRender(content: String): Either[RenderViolation, Unit] =
     .flatMap { _ =>
       PROBABILITY_RE.findFirstIn(lower)
         .map(t => ProbabilityViolation(s"Forbidden probability term '$t' found."))
+        .toLeft(())
+    }
+    .flatMap { _ =>
+      NUMERIC_PROB_RE.findFirstIn(content)
+        .map(t => ProbabilityViolation(s"Numeric probability expression '$t' found (I-5)."))
         .toLeft(())
     }
     .flatMap { _ =>

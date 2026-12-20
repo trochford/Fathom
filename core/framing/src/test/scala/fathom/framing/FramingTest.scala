@@ -136,6 +136,30 @@ class FramingTest extends FunSuite:
       case other                      => fail(s"Expected ForecastViolation but got $other")
   }
 
+  // I-5 / defect 8: structural check for numeric probability expressions
+  test("I-5 checkRender blocks 'P = 0.75' (numeric probability expression)") {
+    checkRender("P = 0.75 based on model run.") match
+      case Left(_: ProbabilityViolation) => ()
+      case other                         => fail(s"Expected ProbabilityViolation but got $other")
+  }
+
+  test("I-5 checkRender blocks '75% probability' (numeric probability expression)") {
+    checkRender("There is a 75% probability of success.") match
+      case Left(_: ProbabilityViolation) => ()
+      case other                         => fail(s"Expected ProbabilityViolation but got $other")
+  }
+
+  test("I-5 checkRender passes '95% confidence interval' (confidence ≠ probability)") {
+    assertEquals(
+      checkRender("The 95% confidence interval for net new staff is [300, 420]."),
+      Right(())
+    )
+  }
+
+  test("I-5 checkRender passes '30% of workers' (percentage without probability term)") {
+    assertEquals(checkRender("Roughly 30% of workers hold a BAECE credential."), Right(()))
+  }
+
   // ─── registerFraming — L-2, L-3 ──────────────────────────────────────────────
 
   // L-3: a framing must name a party

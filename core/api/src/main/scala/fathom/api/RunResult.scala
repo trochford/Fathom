@@ -195,6 +195,16 @@ final case class FramingResult(
     ratifiedBy: String
 )
 
+// ─── C2: two-world comparison (S10 harness) ───────────────────────────────────
+
+final case class WorldComparison(
+    planId: String,
+    worldAVerdict: Verdict,
+    worldBVerdict: Verdict,
+    indistinguishable: Boolean,         // true → cannot tell the worlds apart on this plan
+    discriminatingStudy: Option[String] // research opportunity that would separate them
+)
+
 // ─── Main run result ──────────────────────────────────────────────────────────
 
 final case class RunResult(
