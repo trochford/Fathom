@@ -535,10 +535,20 @@ describe("renderPossibilityMap — Phase 3 (S1, A-2, SC-3, I-3, B-1, B-2)", () =
     expect(html).toContain("DEF-LICENSED");
   });
 
-  // S1: measurement definitions section present — ratification note (definitions ratified 2026-12-20)
-  it("S1 measurement definitions section has ratification note", () => {
+  // A-2, NF-5: ratification shown as PENDING when ratifiedBy absent (change 6 — reads from data)
+  it("A-2 NF-5 shows PENDING ratification when ratifiedBy is absent", () => {
     const html = renderPossibilityMap(makePMFull());
-    expect(html).toContain("Ratified 2026-12-20");
+    expect(html).toContain("PENDING ratification");
+  });
+
+  // A-2, NF-5: ratification text read from data, not hardcoded (change 6)
+  it("A-2 NF-5 reads ratification date and ratifier from data, not hardcoded", () => {
+    const defs: MeasurementDefResult[] = [
+      { ...makeMeasurementDef("DEF-STAFFED", 359), ratifiedBy: "Tim Rochford", ratifiedAt: "2026-12-20" },
+    ];
+    const html = renderPossibilityMap({ ...makePMFull(), measurementDefs: defs });
+    expect(html).toContain("Ratified 2026-12-20 by Tim Rochford");
+    expect(html).not.toContain("PENDING ratification");
   });
 
   // SC-3 / I-3 / B-2: floor value links to claim record
@@ -1064,7 +1074,7 @@ describe("renderRivalFramings", () => {
 
   const makeFactorRaised = (factor: string, placement: string): FactorPlacementEntry => ({
     factor,
-    raisedBy: "MN Provider Association",
+    raisedBy: "SYN Child Care Providers Association",
     placement,
     reason: `Reason for ${factor}.`,
   });
@@ -1087,7 +1097,7 @@ describe("renderRivalFramings", () => {
     disputeId: "D-1",
     kind: "causal",
     label: "take_up_vs_compensation",
-    parties: ["MN Provider Association", "MN DHS"],
+    parties: ["SYN Child Care Providers Association", "SYN Child Care Agency"],
     description: "Both accounts are live.",
     currentState: "live",
     researchOpportunity: "RO-1",
@@ -1098,25 +1108,25 @@ describe("renderRivalFramings", () => {
     commonGround: {
       description: "The staffing exclusion holds under every framing.",
       warrantClass: "CapacityBounded",
-      holdsUnder: ["MN Provider Association", "MN DHS", "MN Families United"],
+      holdsUnder: ["SYN Child Care Providers Association", "SYN Child Care Agency", "SYN Families for Child Care"],
       sourceScenario: "S2",
     },
     partyViews: [
-      makePartyView("MN Provider Association"),
-      makePartyView("MN DHS", {
+      makePartyView("SYN Child Care Providers Association"),
+      makePartyView("SYN Child Care Agency", {
         partyRole: "state_agency",
         questionRestated: "Under which conditions does CCAP take-up rise above 25 percent within three years?",
         causalAccountLabel: "take_up",
         factorsRaised: [],
       }),
-      makePartyView("MN Families United", {
+      makePartyView("SYN Families for Child Care", {
         partyRole: "family_advocacy",
         questionRestated: "Under which conditions does schedule fit exceed 70 percent within three years?",
         causalAccountLabel: "fit_and_durability",
         factorsRaised: [],
       }),
     ],
-    disputes: [makeDispute(), makeDispute({ disputeId: "D-3", kind: "value", label: "provider_viability_vs_family_access", currentState: "swept_not_arbitrated", researchOpportunity: null })],
+    disputes: [makeDispute(), makeDispute({ disputeId: "D-3", kind: "value", label: "provider_viability_vs_family_access", currentState: "not_yet_swept", researchOpportunity: null })],
     factorPlacements: [makeFactorRaised("Regulatory burden", "held_fixed_and_screened")],
     ratifiedBy: "Tim Rochford",
   });
@@ -1141,9 +1151,9 @@ describe("renderRivalFramings", () => {
   // L-6: common ground lists all parties
   it("L-6 common ground holdsUnder lists all three parties", () => {
     const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
-    expect(html).toContain("MN Provider Association");
-    expect(html).toContain("MN DHS");
-    expect(html).toContain("MN Families United");
+    expect(html).toContain("SYN Child Care Providers Association");
+    expect(html).toContain("SYN Child Care Agency");
+    expect(html).toContain("SYN Families for Child Care");
   });
 
   // L-2: each party's question is a conditional
@@ -1181,12 +1191,36 @@ describe("renderRivalFramings", () => {
     expect(html).toContain("RO-1");
   });
 
-  // L-8: value dispute shown as swept, not arbitrated
-  it("L-8 renders value dispute as swept_not_arbitrated", () => {
+  // L-8: value dispute with not_yet_swept shows human-readable label; raw state absent
+  it("L-8 renders not_yet_swept value dispute as 'not yet tested' text; swept_not_arbitrated absent", () => {
     const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
     expect(html).toContain("provider_viability_vs_family_access");
     expect(html).toContain("value");
-    expect(html).toContain("swept_not_arbitrated");
+    expect(html).toContain("not yet tested: a difference in values, which evidence cannot settle");
+    expect(html).not.toContain("swept_not_arbitrated");
+  });
+
+  // A-5, L-1: illustrative notice appears before common ground
+  it("A-5 L-1 illustrative notice is rendered before common ground", () => {
+    const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
+    expect(html).toContain("Illustrative framings. These three parties are invented");
+    const noticeIdx = html.indexOf("Illustrative framings");
+    const groundIdx = html.indexOf("Common ground");
+    expect(noticeIdx).toBeGreaterThan(-1);
+    expect(groundIdx).toBeGreaterThan(-1);
+    expect(noticeIdx).toBeLessThan(groundIdx);
+  });
+
+  // A-5: fixture contains none of the three old party names
+  it("A-5 register fixture contains none of the three old party names", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const yaml = await readFile(
+      new URL("../../fixtures/syn-state/framing-register.yaml", import.meta.url),
+      "utf8"
+    );
+    expect(yaml).not.toContain("MN Provider Association");
+    expect(yaml).not.toContain("MN DHS");
+    expect(yaml).not.toContain("MN Families United");
   });
 
   // I-5: throws when question contains forbidden term
@@ -1195,7 +1229,7 @@ describe("renderRivalFramings", () => {
       renderRivalFramings({
         framing: {
           ...makeFraming(),
-          partyViews: [makePartyView("MN DHS", { questionRestated: "Will the shortage end by 2027?" })],
+          partyViews: [makePartyView("SYN Child Care Agency", { questionRestated: "Will the shortage end by 2027?" })],
         },
         watermark: W,
       })
@@ -1207,7 +1241,7 @@ describe("renderRivalFramings", () => {
     const html = renderRivalFramings({ framing: makeFraming(), watermark: W });
     expect(html).toContain("What each party sees");
     expect(html).toContain("Disputes between framings");
-    expect(html).toContain("MN Provider Association");
-    expect(html).toContain("MN Families United");
+    expect(html).toContain("SYN Child Care Providers Association");
+    expect(html).toContain("SYN Families for Child Care");
   });
 });

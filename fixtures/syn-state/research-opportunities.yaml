@@ -18,14 +18,8 @@
         {
           "planId": "P-PARITY",
           "from": "DependsOn",
-          "to": "HoldsUp",
-          "condition": "If theta is confirmed above 0.215 (the floor/ceiling intersection), P-PARITY flips to HoldsUp under sector-switching-fraction."
-        },
-        {
-          "planId": "P-WAGE",
-          "from": "CannotTellYet",
-          "to": "DependsOn",
-          "condition": "If theta is confirmed but training completion is still open, P-WAGE moves from CannotTellYet to DependsOn(sector-switching-fraction)."
+          "to": "Misses",
+          "condition": "If the switching fraction is measured below the staffing threshold, P-PARITY misses under both tested explanations. If it is measured above, staffing no longer rules the plan out, and the verdict stays DependsOn."
         }
       ],
       "linkedClaimIds": ["C-001"]

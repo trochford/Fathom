@@ -169,7 +169,7 @@ final case class DisputeEntry(
     label: String,
     parties: Vector[String],
     description: String,
-    currentState: String,               // "live" | "swept_not_arbitrated" | "resolved"
+    currentState: String, // "live" | "not_yet_swept" | "swept_not_arbitrated" | "resolved"
     researchOpportunity: Option[String] // links to RO-* id
 )
 

@@ -1,11 +1,11 @@
 // View 5: Rival framings — per-party views, common ground, disputes (FR-L, S11).
-// Every party's view opens on common ground (L-6).
+// Every party's view opens on the illustrative notice, then common ground (L-6).
 // Causal disputes show the named discriminating study (L-8).
-// Value disputes show "swept, not arbitrated" (L-8).
+// Value disputes: "swept_not_arbitrated" = objective sweep ran; "not_yet_swept" = not yet run (L-8).
 // Each party gets a "where did my factor go" section (L-7).
 // No label differs between parties' views (I-4, L-10).
 
-import { renderWatermark, STANDING_LINE, checkRender } from "../lib/render.js";
+import { renderWatermark, STANDING_LINE, ILLUSTRATIVE_FRAMINGS_NOTICE, checkRender } from "../lib/render.js";
 import type {
   FramingResult,
   FramingPartyView,
@@ -32,6 +32,10 @@ export function renderRivalFramings(data: RivalFramingsData): string {
   <header class="watermark-bar" aria-label="Data provenance">
     <span>${escHtml(watermarkText)}</span>
   </header>
+
+  <div class="illustrative-notice" role="note" aria-label="Illustrative framings notice">
+    <p>${escHtml(ILLUSTRATIVE_FRAMINGS_NOTICE)}</p>
+  </div>
 
   ${commonGroundSection}
 
@@ -88,7 +92,7 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
   const disputeLinks = myDisputes
     .map(
       (d) =>
-        `<li class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.label)} (${escHtml(d.kind)} dispute, state: ${escHtml(d.currentState)})</li>`
+        `<li class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.label)} (${escHtml(d.kind)} dispute, state: ${escHtml(renderDisputeState(d.currentState))})</li>`
     )
     .join("\n");
 
@@ -151,7 +155,7 @@ function renderDisputes(disputes: DisputeEntry[]): string {
       <td>${escHtml(d.label)}</td>
       <td>${escHtml(parties)}</td>
       <td>${escHtml(d.description)}</td>
-      <td class="dispute-state">${escHtml(d.currentState)}</td>
+      <td class="dispute-state">${escHtml(renderDisputeState(d.currentState))}</td>
       <td>${ro}</td>
     </tr>`;
   });
@@ -172,6 +176,13 @@ function renderDisputes(disputes: DisputeEntry[]): string {
       <tbody>${rows.join("\n")}</tbody>
     </table>
   </section>`;
+}
+
+function renderDisputeState(state: string): string {
+  if (state === "not_yet_swept") {
+    return "not yet tested: a difference in values, which evidence cannot settle";
+  }
+  return state;
 }
 
 function escHtml(s: string): string {

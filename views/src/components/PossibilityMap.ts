@@ -127,6 +127,13 @@ export function renderPossibilityMap(data: PossibilityMapData): string {
 </article>`.trim();
 }
 
+function ratificationLabel(d: MeasurementDefResult): string {
+  if (!d.ratifiedBy || d.ratifiedBy === "PENDING" || !d.ratifiedAt) {
+    return "PENDING ratification";
+  }
+  return `Ratified ${d.ratifiedAt} by ${d.ratifiedBy}`;
+}
+
 // S1: render measurement definitions comparison (A-2)
 function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
   const rows = defs
@@ -135,7 +142,7 @@ function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
         const vd = renderVerdict(d.verdictForWagePlan);
         return `
       <tr>
-        <td><strong>${escHtml(d.definitionId)}</strong><br/><span class="def-label">${escHtml(d.outcomeLabel)}</span></td>
+        <td><strong>${escHtml(d.definitionId)}</strong><br/><span class="def-label">${escHtml(d.outcomeLabel)}</span><br/><span class="def-ratification">${escHtml(ratificationLabel(d))}</span></td>
         <td>${d.floor.toLocaleString()}</td>
         <td><span class="verdict-badge ${vd.cssClass}">${escHtml(vd.label)}</span></td>
         <td class="threshold-note">${escHtml(d.thresholdNote)}</td>
@@ -147,7 +154,7 @@ function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
   return `
 <section class="measurement-defs" aria-label="Measurement definitions side by side">
   <h2>Measurement definitions (A-2)</h2>
-  <p class="def-note">The choice of definition changes the floor. Ratified 2026-12-20 by Tim Rochford.</p>
+  <p class="def-note">The choice of definition changes the floor.</p>
   <table>
     <thead>
       <tr>

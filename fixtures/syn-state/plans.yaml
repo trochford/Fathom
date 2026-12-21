@@ -20,12 +20,12 @@
         "Increase subsidy reimbursement rates to 75th-percentile market rate"
       ],
       "horizon": 3,
-      "proposedWageUsd": 14.78,
+      "proposedWageUsd": 15.13,
       "eligibleSectors": ["CCARE"],
       "includesPipeline": false,
       "provenance": "Stipulated",
       "ratifiedBy": "Tim Rochford",
-      "notes": "Proposed wage held at 2023 median (no wage supplement). Adjacent sectors not drawn in (no wage incentive to switch). S2 scenario."
+      "notes": "Proposed wage held at the 2024 median, the same base as the status quo, because the plan adds no wage supplement. Adjacent sectors not drawn in (no wage incentive to switch). S2 scenario."
     },
     {
       "planId": "P-WAGE",

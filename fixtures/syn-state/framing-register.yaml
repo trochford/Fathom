@@ -6,13 +6,13 @@
   "commonGround": {
     "description": "The staffing exclusion (CapacityBounded warrant) holds under every framing. A subsidy-only plan cannot close the capacity gap within the horizon, by arithmetic on staff, ratios and training time, regardless of which causal account is correct. Every lens opens with this result (S2 scenario).",
     "warrantClass": "CapacityBounded",
-    "holdsUnder": ["MN Provider Association", "MN DHS", "MN Families United"],
+    "holdsUnder": ["SYN Child Care Providers Association", "SYN Child Care Agency", "SYN Families for Child Care"],
     "sourceScenario": "S2"
   },
 
   "framings": [
     {
-      "partyId": "MN Provider Association",
+      "partyId": "SYN Child Care Providers Association",
       "partyRole": "provider_association",
       "submittedText": "Licensed child care providers cannot sustain the workforce they need to meet their licensed capacity. Workers leave for comparable roles in elder care, healthcare and K-12 that pay more. Without a wage floor tied to comparable sectors, the shortage persists regardless of subsidy rate changes or eligibility expansions.",
       "ratifiedBy": "Tim Rochford",
@@ -54,7 +54,7 @@
       }
     },
     {
-      "partyId": "MN DHS",
+      "partyId": "SYN Child Care Agency",
       "partyRole": "state_agency",
       "submittedText": "Subsidy take-up among income-eligible families is approximately 15 percent. Most families who could benefit from CCAP never apply. The main barriers are awareness and administrative burden. Raising payment rates helps, but it does not reach families who never apply.",
       "ratifiedBy": "Tim Rochford",
@@ -66,12 +66,12 @@
         "causalAccountAdmitted": true,
         "objectives": [
           {
-            "id": "obj-dhs-1",
+            "id": "obj-agency-1",
             "label": "families_served_per_dollar",
             "statement": "Income-eligible families receiving CCAP per million dollars of program expenditure; maximize."
           },
           {
-            "id": "obj-dhs-2",
+            "id": "obj-agency-2",
             "label": "regional_equity",
             "statement": "Ratio of Metro to NE/C service region take-up rate <= 1.5; measured from SYN_SUB_FAMILY_MONTH x SYN_RULE_ELIG."
           }
@@ -91,7 +91,7 @@
       }
     },
     {
-      "partyId": "MN Families United",
+      "partyId": "SYN Families for Child Care",
       "partyRole": "family_advocacy",
       "submittedText": "Families need care that actually works for them: hours that match their jobs, locations they can reach, providers they trust, and arrangements that last. Affordability matters, but a subsidy for a slot that closes at 5:30 when your shift ends at 6:00 is not a solution.",
       "ratifiedBy": "Tim Rochford",
@@ -103,12 +103,12 @@
         "causalAccountAdmitted": true,
         "objectives": [
           {
-            "id": "obj-fmu-1",
+            "id": "obj-families-1",
             "label": "schedule_fit",
             "statement": "Share of subsidized arrangements (SYN_SUB_CHILD_MONTH) where provider operating schedule covers family primary worker schedule; maximize."
           },
           {
-            "id": "obj-fmu-2",
+            "id": "obj-families-2",
             "label": "arrangement_stability",
             "statement": "Share of arrangements lasting at least 6 continuous months (AUTH_END_DT minus AUTH_START_DT >= 182 days); maximize."
           }
@@ -139,8 +139,8 @@
       "disputeId": "D-1",
       "kind": "causal",
       "label": "take_up_vs_compensation",
-      "parties": ["MN Provider Association", "MN DHS"],
-      "description": "Both the compensation account and the take-up account are live. Verdicts that turn on the difference report DependsOn. A discriminating study would separate them.",
+      "parties": ["SYN Child Care Providers Association", "SYN Child Care Agency"],
+      "description": "Both the compensation account and the take-up account are live. No current verdict tests the difference between them. A discriminating study would separate them.",
       "resolutionRoute": "Matched quasi-experiment comparing MN CCAP take-up in counties with wage-supplement program uptake versus counties with simplified eligibility rules. Duration: 18 months. Indicative cost: $1.2M-$1.8M. Full design: research-opportunities.yaml RO-1.",
       "currentState": "live",
       "researchOpportunity": "RO-1"
@@ -149,7 +149,7 @@
       "disputeId": "D-2",
       "kind": "causal",
       "label": "fit_vs_take_up",
-      "parties": ["MN Families United", "MN DHS"],
+      "parties": ["SYN Families for Child Care", "SYN Child Care Agency"],
       "description": "The fit-and-durability account and the take-up account predict different patterns of arrangement churn by region. From aggregate data alone, the honest verdict is CannotTellYet (DR-9 two-world test).",
       "resolutionRoute": "Arrangement durability study linking SYN_HH_SURVEY schedule variables to SYN_SUB_CHILD_MONTH duration records. Duration: 12 months. Indicative cost: $600k-$900k. Full design: research-opportunities.yaml RO-2.",
       "currentState": "live",
@@ -159,10 +159,10 @@
       "disputeId": "D-3",
       "kind": "value",
       "label": "provider_viability_vs_family_access",
-      "parties": ["MN Provider Association", "MN Families United"],
-      "description": "Provider viability (obj-pa-1) and family access (obj-fmu-1, obj-fmu-2) are both legitimate objectives. Evidence cannot settle which matters more; they are swept. A plan is reported as holding under the association's objectives or depending on fit under the advocates', never collapsed to one verdict.",
-      "resolutionRoute": "swept",
-      "currentState": "swept_not_arbitrated",
+      "parties": ["SYN Child Care Providers Association", "SYN Families for Child Care"],
+      "description": "Provider viability (obj-pa-1) and family access (obj-families-1, obj-families-2) are both legitimate objectives. Evidence cannot settle which matters more. No plan has yet been tested against either party's objectives.",
+      "resolutionRoute": "Sweep each party's objectives (L-4). Not yet run.",
+      "currentState": "not_yet_swept",
       "researchOpportunity": null
     }
   ],
@@ -170,7 +170,7 @@
   "factorPlacements": [
     {
       "factor": "Parental leave",
-      "raisedBy": "MN Families United",
+      "raisedBy": "SYN Families for Child Care",
       "placement": "connected_system",
       "reason": "Interacts with child care demand; not modeled in the core tables. Linked to K-5 shared-pool warning if parental leave uptake affects care demand significantly.",
       "verdictsCoulMove": [],
@@ -178,7 +178,7 @@
     },
     {
       "factor": "Public pre-K and K-12 hiring",
-      "raisedBy": "MN DHS",
+      "raisedBy": "SYN Child Care Agency",
       "placement": "core",
       "placementDetail": "shared_pool",
       "reason": "SD-2 tracks leavers from NAICS 624410 to NAICS 611110 via SYN_UI_WAGE. Already in core as a shared-pool variable (K-5 warning).",
@@ -187,7 +187,7 @@
     },
     {
       "factor": "Wage parity effect on exits",
-      "raisedBy": "MN Provider Association",
+      "raisedBy": "SYN Child Care Providers Association",
       "placement": "core",
       "placementDetail": "second_order_warning",
       "reason": "Weight not identified in SYN_UI_WAGE. Swept over unidentified-weight range theta per K-7. Never estimated; size not reported.",
@@ -196,7 +196,7 @@
     },
     {
       "factor": "Regulatory burden",
-      "raisedBy": "MN Provider Association",
+      "raisedBy": "SYN Child Care Providers Association",
       "placement": "held_fixed_and_screened",
       "reason": "Held fixed in analysis horizon. Materiality screen: does not move S11 verdict given existing constraints and three-year horizon.",
       "verdictsCoulMove": [],
@@ -204,7 +204,7 @@
     },
     {
       "factor": "Insurance costs",
-      "raisedBy": "MN Provider Association",
+      "raisedBy": "SYN Child Care Providers Association",
       "placement": "out_of_scope",
       "reason": "Not modeled; no measurement path in SD-1 through SD-8.",
       "verdictsCoulMove": [],
@@ -212,7 +212,7 @@
     },
     {
       "factor": "Subsidy payment delays",
-      "raisedBy": "MN Provider Association",
+      "raisedBy": "SYN Child Care Providers Association",
       "placement": "measurement_gap",
       "reason": "SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment disbursement timing. Gap recorded in measurement_gap table; linked to H-3.",
       "verdictsCoulMove": ["S11"],
@@ -220,7 +220,7 @@
     },
     {
       "factor": "Program integrity",
-      "raisedBy": "MN DHS",
+      "raisedBy": "SYN Child Care Agency",
       "placement": "core",
       "placementDetail": "constraint",
       "reason": "Binds provider eligibility for CCAP; already enforced in SYN_SUB_PROVIDER linkage. Modeled as a constraint, not a lever.",
@@ -229,7 +229,7 @@
     },
     {
       "factor": "Quality ratings (QRIS / Parent Aware)",
-      "raisedBy": "MN DHS",
+      "raisedBy": "SYN Child Care Agency",
       "placement": "core",
       "reason": "QRIS level (SYN_LIC_PROVIDER QRIS_LVL) determines CCAP rate tier in R000007. Already in core; affects both payment rates and provider incentives.",
       "verdictsCoulMove": ["S11"],
@@ -237,7 +237,7 @@
     },
     {
       "factor": "Cultural and linguistic match",
-      "raisedBy": "MN Families United",
+      "raisedBy": "SYN Families for Child Care",
       "placement": "measurement_gap",
       "reason": "SYN_HH_SURVEY does not capture language of instruction or cultural matching preference. Gap recorded in measurement_gap table.",
       "verdictsCoulMove": ["S11"],
@@ -245,7 +245,7 @@
     },
     {
       "factor": "Food provision",
-      "raisedBy": "MN Families United",
+      "raisedBy": "SYN Families for Child Care",
       "placement": "out_of_scope",
       "reason": "Not modeled; no measurement path.",
       "verdictsCoulMove": [],
@@ -253,7 +253,7 @@
     },
     {
       "factor": "Transportation and commute",
-      "raisedBy": "MN Families United",
+      "raisedBy": "SYN Families for Child Care",
       "placement": "core",
       "reason": "HH survey COMMUTE_MIN field present. Materiality screen: could move access verdict in NE and C regions. Screened in. Linked to K-3 (OutOfRange warning).",
       "verdictsCoulMove": ["S11"],
