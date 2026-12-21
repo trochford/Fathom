@@ -26,6 +26,8 @@ export interface PossibilityMapData {
   staffCeiling: number;
   staffFloorConditions: string[];
   staffCeilingConditions: string[];
+  baselinePlanId?: string;
+  baselinePlanDescription?: string;
   warnings: FathomWarning[];
   watermark: Watermark;
   // SC-3: claim click-through (I-3, B-2)
@@ -95,6 +97,9 @@ export function renderPossibilityMap(data: PossibilityMapData): string {
   ${data.warnings.length > 0 ? `<div class="warnings-section" role="region" aria-label="Warnings before testing">${warningBadges}</div>` : ""}
 
   <section class="verdict-section" aria-labelledby="verdict-heading">
+    ${data.baselinePlanDescription
+      ? `<p class="baseline-plan-label"><span class="label">PLAN TESTED</span> ${escHtml(data.baselinePlanDescription)}</p>`
+      : ""}
     <div class="verdict-badge ${verdictDisplay.cssClass}">${linkVerdict(verdictDisplay.label)}</div>
     <h1 id="verdict-heading">${escHtml(verdictDisplay.summary)}</h1>
   </section>
@@ -142,7 +147,7 @@ function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
   return `
 <section class="measurement-defs" aria-label="Measurement definitions side by side">
   <h2>Measurement definitions (A-2)</h2>
-  <p class="def-note">The choice of definition changes the floor. <span class="ratification-pending">PENDING ratification.</span></p>
+  <p class="def-note">The choice of definition changes the floor. Ratified 2026-12-20 by Tim Rochford.</p>
   <table>
     <thead>
       <tr>
@@ -157,18 +162,41 @@ function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
 </section>`;
 }
 
+function renderDependencyEdge(e: import("../lib/types.js").DependencyEdge): string {
+  switch (e.type) {
+    case "measurement":
+      return `${escHtml(e.datasetId ?? "")} · ${escHtml(e.fieldId ?? "")}`;
+    case "rule":
+      return `${escHtml(e.ruleDocId ?? "")} §${escHtml(e.ruleSection ?? "")}`;
+    case "assumption":
+      return `assumption: ${escHtml(e.assumptionId ?? "")}`;
+    case "account":
+      return `account: ${escHtml(e.accountId ?? "")}`;
+    case "claim":
+      return `claim: ${escHtml(e.claimId ?? "")}`;
+    default:
+      return escHtml(e.type);
+  }
+}
+
 // SC-3 step 2: render claim records with source links (I-3, B-2)
 function renderClaims(claims: ClaimRecord[]): string {
   const items = claims
-    .map(
-      (c) => `
+    .map((c) => {
+      const deps = c.dependencies?.dependsOn ?? [];
+      const depsHtml =
+        deps.length > 0
+          ? `<ul class="claim-deps" aria-label="Sources">${deps.map((d) => `<li>${renderDependencyEdge(d)}</li>`).join("")}</ul>`
+          : "";
+      return `
     <li id="claim-${escHtml(c.claimId)}" class="claim-record" aria-label="Claim ${escHtml(c.claimId)}">
       <span class="claim-id">${escHtml(c.claimId)}</span>
       <span class="claim-warrant">warrant: ${linkWarrantState(c.warrantState)}</span>
       <span class="claim-validity">validity: ${escHtml(c.validityState)}</span>
       <span class="claim-cutoff">evidence cutoff: ${escHtml(c.evidenceCutoff)}</span>
-    </li>`
-    )
+      ${depsHtml}
+    </li>`;
+    })
     .join("");
 
   return `

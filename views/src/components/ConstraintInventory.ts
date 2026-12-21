@@ -92,7 +92,7 @@ function renderEntry(e: ConstraintInventoryEntry): string {
       ${historicalRange}
       <dt>What relaxes it</dt>
       <dd>${escHtml(e.whatRelaxesIt)}</dd>
-      <dt>Relaxation cost</dt>
+      <dt>Cost of loosening the limit</dt>
       <dd>${escHtml(e.relaxationCost)}</dd>
       <dt>Provenance</dt>
       <dd>${escHtml(e.provenance)}</dd>

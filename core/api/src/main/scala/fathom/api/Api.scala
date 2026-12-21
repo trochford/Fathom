@@ -130,7 +130,10 @@ def handleSnapshot(): String =
         requestId = ""
       ))
     case scala.util.Success(manifestJson) =>
-      RunEngine.demoRun(manifestJson) match
+      val fixturesDir      = Path.of(manifestPath).getParent
+      val researchJson     = scala.util.Try(Files.readString(fixturesDir.resolve("research-opportunities.yaml"))).getOrElse("{}")
+      val framingJson      = scala.util.Try(Files.readString(fixturesDir.resolve("framing-register.yaml"))).getOrElse("")
+      RunEngine.demoRun(manifestJson, researchJson, framingJson) match
         case Left(err) =>
           Json.encodeRefusal(refusal(
             code = "MANIFEST_INVALID",

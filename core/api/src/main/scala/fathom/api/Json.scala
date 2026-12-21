@@ -167,6 +167,9 @@ object Json:
     val constrJson = r.constraintInventory.map(encodeConstraintRecord).mkString("[", ",\n    ", "]")
     val menuJson   = r.researchMenu.map(encodeResearchMenuEntry).mkString("[", ",\n    ", "]")
     val framingJson = r.framingResult.map(encodeFramingResult).getOrElse("null")
+    val baselinePlan = r.plans.find(_.plan.planId == "P-SUBSIDY")
+    val baselinePlanId   = baselinePlan.map(p => s""""${escape(p.plan.planId)}"""").getOrElse("null")
+    val baselinePlanDesc = baselinePlan.map(p => s""""${escape(p.plan.description)}"""").getOrElse("null")
     s"""{
        |  "watermark": {
        |    "syntheticFlag": ${r.syntheticFlag},
@@ -189,7 +192,9 @@ object Json:
        |    "staffFloor": ${r.floor.value},
        |    "staffCeiling": ${r.ceiling.value},
        |    "staffFloorConditions": $floorConds,
-       |    "staffCeilingConditions": $ceilConds
+       |    "staffCeilingConditions": $ceilConds,
+       |    "baselinePlanId": $baselinePlanId,
+       |    "baselinePlanDescription": $baselinePlanDesc
        |  },
        |  "measurementDefinitions": $defResults,
        |  "optionScreen": {

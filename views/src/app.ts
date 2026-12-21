@@ -31,6 +31,8 @@ interface PossibilityMapPayload {
   staffCeiling: number;
   staffFloorConditions: string[];
   staffCeilingConditions: string[];
+  baselinePlanId?: string;
+  baselinePlanDescription?: string;
 }
 
 interface DemoSnapshot extends LedgerSnapshot {
@@ -90,6 +92,8 @@ async function main(): Promise<void> {
     staffCeiling: possibilityMap.staffCeiling,
     staffFloorConditions: possibilityMap.staffFloorConditions,
     staffCeilingConditions: possibilityMap.staffCeilingConditions,
+    baselinePlanId: possibilityMap.baselinePlanId,
+    baselinePlanDescription: possibilityMap.baselinePlanDescription,
     warnings,
     watermark,
     // SC-3: claim click-through

@@ -48,12 +48,27 @@ export interface FathomWarning {
   triggerCard: TriggerCard;
 }
 
+export interface DependencyEdge {
+  type: "measurement" | "rule" | "assumption" | "account" | "claim";
+  datasetId?: string;
+  fieldId?: string;
+  ruleDocId?: string;
+  ruleSection?: string;
+  assumptionId?: string;
+  accountId?: string;
+  claimId?: string;
+}
+
 export interface ClaimRecord {
   claimId: string;
   warrantState: WarrantState;
   validityState: ValidityState;
   evidenceCutoff: string;
   registeredAt: string;
+  dependencies?: {
+    claimId: string;
+    dependsOn: DependencyEdge[];
+  };
 }
 
 export interface SweepResult {

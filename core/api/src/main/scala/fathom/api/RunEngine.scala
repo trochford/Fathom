@@ -182,8 +182,7 @@ object RunEngine:
 
   val PLAN_PARITY: Plan = Plan(
     planId = "P-PARITY",
-    description =
-      "Subsidy expansion plus wage parity with public pre-K ($21.45/hr), credentialed staff only",
+    description = "Subsidy plus pre-K pay, credentialed staff only",
     interventions = Vector(
       "Expand CCAP eligibility to 85% SMI",
       "Wage at parity with SOC 25-2011 2024 median ($21.45/hr)",
@@ -194,7 +193,7 @@ object RunEngine:
 
   // Proposed wages by plan (see plans.yaml)
   private val WAGE_STATUS_QUO = WageProposal(15.13, "USD/hr", Provenance.Measured)
-  private val WAGE_SUBSIDY    = WageProposal(14.78, "USD/hr", Provenance.Measured)
+  private val WAGE_SUBSIDY    = WageProposal(15.13, "USD/hr", Provenance.Measured)
   private val WAGE_WAGE       = WageProposal(17.00, "USD/hr", Provenance.Stipulated)
   private val WAGE_PARITY     = WageProposal(21.45, "USD/hr", Provenance.Measured)
 
@@ -207,7 +206,7 @@ object RunEngine:
   private val POOLS_SUBSIDY =
     Map(
       "CCARE" -> ccarePool
-    ) // $14.78: adjacent $14.58 <= $14.78 but no wage supplement to draw them in
+    ) // $15.13: same as status quo — subsidy plan adds no wage supplement
   private val POOLS_WAGE =
     Map("CCARE" -> ccarePool, "ELDER" -> elderPool, "DISABILITY" -> disabilityPool)
   private val POOLS_PARITY = Map(
@@ -239,7 +238,7 @@ object RunEngine:
   private val ACCOUNT_WORKFORCE_BEYOND_PAY = Account(
     accountId = "A-WORKFORCE-BEYOND-PAY",
     description =
-      "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Additional supply beyond organic growth, scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.",
+      "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.",
     units = "net new staff",
     scope = "SYN state-wide NAICS 623110 + 624120 + 611110 (adjacent to NAICS 624410)",
     provenance = Provenance.Measured
@@ -333,11 +332,10 @@ object RunEngine:
       question =
         "What fraction of ELDER (NAICS 623110), DISABILITY (NAICS 624120) and K12 " +
           "(NAICS 611110) workers would enter CCARE under the wage offer of each plan?",
-      informsPlans = Vector("P-STATUS-QUO", "P-SUBSIDY", "P-WAGE", "P-PARITY"),
+      informsPlans = Vector("P-WAGE", "P-PARITY"),
       indicativeCost =
         "$400,000–$600,000: linked survey of workers in adjacent sectors; 12 months. " +
-          "This study informs all four plans because sector-switching-fraction θ " +
-          "is the unidentified weight in every DependsOn and CannotTellYet verdict."
+          "Informs P-WAGE and P-PARITY, which draw from the shared adjacent-sector pool."
     )
   )
 
@@ -988,37 +986,22 @@ object RunEngine:
         s"Open measurement gaps prevent a verdict on at least one account.$sharedNote"
 
     def costOfWaitingText(v: Verdict, organicGrowthPerYear: Double): Option[String] =
-      v match
-        case Misses(_, ub, t) =>
-          val shortfall = t.toInt - ub.toInt
-          val yearsAtOrganicRate =
-            if organicGrowthPerYear <= 0 then "never at current organic rate"
-            else f"${(shortfall / organicGrowthPerYear)}%.0f more years at current organic rate"
-          Some(
-            s"Shortfall: ${shortfall} net new staff. " +
-              s"Each year of inaction adds ~${math.round(organicGrowthPerYear).toInt} organic workers " +
-              s"while the target stays fixed. Gap closes $yearsAtOrganicRate."
-          )
-        case _ => None
+      None // E-5 implementation deferred: requires shift in earliest feasible date per year of delay
 
     def actionItemsFor(plan: Plan, v: Verdict, ceilo: StaffAvailable): Vector[String] =
       v match
         case Misses(_, ub, t) if plan.planId == "P-STATUS-QUO" =>
           Vector(
             s"Current trajectory misses by ${t.toInt - ub.toInt} net new staff. " +
-              "Pipeline lead time for credential completion is typically 18–24 months; " +
-              "training expansion must begin within the first year of the horizon.",
-            "Commission a workforce entry/exit study to identify structural barriers beyond wage (K-7 open limit)."
+              "Credential pipeline lead time is typically 18–24 months. " +
+              "K-7 open limit: structural barriers beyond wage are not yet in the available records."
           )
         case Misses(_, _, _) =>
-          Vector(
-            s"Plan ${plan.planId} misses across all tested accounts. " +
-              "Consider combining with pipeline or wage components."
-          )
+          Vector(s"${plan.planId} misses across all tested accounts and scenarios.")
         case DependsOn(variable, (lo, hi)) =>
           Vector(
-            s"Verdict resolves when $variable is measured. " +
-              s"Range swept: [$lo, $hi]. Commission a sector-switching study to narrow this range."
+            s"Verdict depends on $variable (range swept: [$lo, $hi]). " +
+              "K-7: sector-switching fraction is an unidentified weight — not estimated."
           )
         case CannotTellYet(limits) =>
           limits.map(l => s"Collect data: $l")

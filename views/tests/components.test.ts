@@ -458,11 +458,11 @@ describe("renderOptionScreen — Phase 3 (C-1, C-2)", () => {
     dependsOnTriggerCard: makeDepCard(),
   };
 
-  // C-1: account grid columns rendered
+  // C-1: account grid columns rendered with human-readable display names
   it("C-1 renders account column headers", () => {
     const html = renderOptionScreen({ plans: [planRow], watermark: W });
-    expect(html).toContain("A-WORKFORCE-PAY");
-    expect(html).toContain("A-WORKFORCE-BEYOND-PAY");
+    expect(html).toContain("Explanation: pay");
+    expect(html).toContain("Explanation: sector switching");
   });
 
   // C-2: consensus badge on consensus accounts
@@ -535,10 +535,10 @@ describe("renderPossibilityMap — Phase 3 (S1, A-2, SC-3, I-3, B-1, B-2)", () =
     expect(html).toContain("DEF-LICENSED");
   });
 
-  // S1: measurement definitions section present
-  it("S1 measurement definitions section has PENDING note", () => {
+  // S1: measurement definitions section present — ratification note (definitions ratified 2026-12-20)
+  it("S1 measurement definitions section has ratification note", () => {
     const html = renderPossibilityMap(makePMFull());
-    expect(html).toContain("PENDING");
+    expect(html).toContain("Ratified 2026-12-20");
   });
 
   // SC-3 / I-3 / B-2: floor value links to claim record

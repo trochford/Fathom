@@ -56,14 +56,20 @@ export function renderOptionScreen(data: OptionScreenData): string {
 
   const hasAccounts = accountIds.length > 0;
 
+  const ACCOUNT_DISPLAY_NAMES: Record<string, string> = {
+    "A-WORKFORCE-PAY":          "Explanation: pay",
+    "A-WORKFORCE-BEYOND-PAY":   "Explanation: sector switching",
+  };
+
   const accountHeaders = hasAccounts
     ? accountIds
         .map((id) => {
           const isConsensus = consensusAccountIds.has(id);
+          const displayName = ACCOUNT_DISPLAY_NAMES[id] ?? id;
           const badge = isConsensus
-            ? ` <span class="consensus-badge" title="All plans agree on this account">consensus</span>`
-            : ` <span class="contested-badge" title="Plans differ on this account">contested</span>`;
-          return `<th scope="col">${escHtml(id)}${badge}</th>`;
+            ? ` <span class="consensus-badge" title="All tested explanations converge on this">consensus</span>`
+            : ` <span class="contested-badge" title="Explanations diverge — this drives the analysis">contested</span>`;
+          return `<th scope="col">${escHtml(displayName)}${badge}</th>`;
         })
         .join("")
     : "";
@@ -132,7 +138,7 @@ export function renderOptionScreen(data: OptionScreenData): string {
   const contestedCols  = accountIds.filter((id) => !consensusAccountIds.has(id));
   const c2Note =
     hasAccounts && (consensusCols.length > 0 || contestedCols.length > 0)
-      ? `<p class="c2-note"><span class="consensus-badge">consensus</span> accounts: all plans agree. <span class="contested-badge">contested</span> accounts: plans differ — these drive the analysis.</p>`
+      ? `<p class="c2-note"><span class="consensus-badge">consensus</span> all tested explanations converge on this. <span class="contested-badge">contested</span> explanations diverge — these drive the analysis.</p>`
       : "";
 
   return `
@@ -149,7 +155,7 @@ export function renderOptionScreen(data: OptionScreenData): string {
         <tr>
           <th scope="col">Plan</th>
           <th scope="col">Verdict</th>
-          <th scope="col">Warrant</th>
+          <th scope="col">Strength</th>
           ${accountHeaders}
         </tr>
       </thead>
