@@ -1,14 +1,16 @@
 app = "fathom-core"
 primary_region = "iad"
 
-[build]
-  dockerfile = "../../deploy/images/fathom-core.Dockerfile"
-  # Build context is the repo root (run `fly deploy` from repo root)
+# Run `fly deploy` from the repository root:
+#   fly deploy --config deploy/fly/fathom-core.toml \
+#              --dockerfile deploy/images/fathom-core.Dockerfile
+#
+# The build context must be the repo root so COPY fixtures/syn-state/ works.
 
 [env]
-  FATHOM_PORT            = "8080"
+  FATHOM_PORT             = "8080"
   FATHOM_MANIFEST_VERSION = "v1"
-  FATHOM_DATA_VERSION    = "d1"
+  FATHOM_DATA_VERSION     = "d1"
 
 [http_service]
   internal_port = 8080
