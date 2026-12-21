@@ -29,9 +29,9 @@ def staffFloor(
   StaffNeeded(
     value = minFloor,
     conditions = Vector(
-      s"age mix (minimising): ${bestMix.weights.mkString(", ")}",
-      s"ratio rules: ${ratioRules.source} effective ${ratioRules.effectiveDate}",
-      s"slots requested: ${slots.slotsByAgeBand.values.sum}"
+      "today's mix of ages (shares of licensed places)",
+      s"staff-to-child ratio rules in force since ${ratioRules.effectiveDate.getYear}",
+      f"${slots.slotsByAgeBand.values.sum}%,d more staffed places"
     )
   )
 
@@ -67,10 +67,11 @@ def staffCeiling(
   StaffAvailable(
     value = maxGrowthByPool.sum,
     conditions = Vector(
-      s"sectors: ${workerPools.keys.mkString(", ")}",
-      s"historical years: ${historicalYears.toSeq.sorted.mkString(", ")}",
-      s"horizon: $horizon years",
-      s"proposed wage: ${wageProposal.proposedWage} ${wageProposal.currency}"
+      if workerPools.size == 1 then "child care workers only" else s"${workerPools.size} sectors",
+      if historicalYears.nonEmpty then
+        s"best growth in any $horizon years, ${historicalYears.min}–${historicalYears.max}"
+      else s"best growth in any $horizon years",
+      f"pay of $$${wageProposal.proposedWage}%.2f an hour"
     )
   )
 

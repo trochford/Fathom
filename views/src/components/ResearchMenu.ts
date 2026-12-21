@@ -95,6 +95,13 @@ export function renderResearchMenu(data: ResearchMenuData): string {
 </article>`.trim();
 }
 
+const VERDICT_PLAIN_LABELS: Record<string, string> = {
+  HoldsUp:       "Holds up",
+  Misses:        "Misses",
+  DependsOn:     "Depends on",
+  CannotTellYet: "Cannot tell yet",
+};
+
 function encodeEntry(e: ResearchMenuEntry): string {
   const conceptCheck = checkRender(e.concept);
   if (!conceptCheck.ok) {
@@ -110,13 +117,17 @@ function encodeEntry(e: ResearchMenuEntry): string {
   const movesText =
     e.verdicsCouldMove.length > 0
       ? e.verdicsCouldMove
-          .map((vm) => `${escHtml(vm.planId)} ${escHtml(vm.from)}→${escHtml(vm.to)}`)
+          .map((vm) => {
+            const fromPlain = VERDICT_PLAIN_LABELS[vm.from] ?? vm.from;
+            const toPlain   = VERDICT_PLAIN_LABELS[vm.to]   ?? vm.to;
+            return `${escHtml(vm.planId)}: from ${escHtml(fromPlain)} to ${escHtml(toPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(vm.from)}→${escHtml(vm.to)}</details>`;
+          })
           .join("; ")
       : "—";
   return `
     <tr>
       <td>${e.rank}</td>
-      <td class="study-type">${escHtml(typeLabel)}</td>
+      <td class="study-type"><details class="technical"><summary>Technical detail</summary>${escHtml(typeLabel)}</details></td>
       <td>${escHtml(e.concept)}</td>
       <td class="verdict-moves">${movesText}</td>
       <td>${costCell}</td>

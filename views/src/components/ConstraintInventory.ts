@@ -21,7 +21,7 @@ export function renderConstraintInventory(
   const cannotSection =
     cannotEntries.length > 0
       ? `<section aria-label="Cannot constraints">
-      <h3>Cannot — EmpiricalCapacity constraints (D-1)</h3>
+      <h3>Can't: capacity limits</h3>
       <p class="constraint-note">
         These constraints arise from physical or institutional capacity limits.
         They bind regardless of willingness.
@@ -33,7 +33,7 @@ export function renderConstraintInventory(
   const wontSection =
     wontEntries.length > 0
       ? `<section aria-label="Wont constraints">
-      <h3>Won't — InternalGovernance constraints (D-5)</h3>
+      <h3>Looks like a preference, may be a limit</h3>
       <p class="constraint-note">
         These constraints reflect internal governance decisions or preferences.
         They may relax when supply-side conditions change.
@@ -53,11 +53,11 @@ export function renderConstraintInventory(
     <span>${escHtml(watermarkText)}</span>
   </header>
 
-  <h2>Constraint inventory (D-1, D-5)</h2>
+  <h2>Limits on providers and families</h2>
   <p class="constraint-intro">
-    Each constraint is classified as "cannot" (empirical capacity limit) or
-    "wont" (internal governance choice). The distinction determines which
-    interventions are within scope (D-2, D-6).
+    Each constraint is classified as "cannot" (a capacity limit) or
+    "wont" (a governance choice). The distinction determines which
+    interventions are within scope.
   </p>
 
   ${empty}
@@ -72,15 +72,15 @@ export function renderConstraintInventory(
 
 function renderEntry(e: ConstraintInventoryEntry): string {
   const historicalRange = e.historicalRange
-    ? `<dt>Historical range</dt><dd>${escHtml(e.historicalRange)}</dd>`
+    ? `<dt>Historical range</dt><dd><details class="technical"><summary>Technical detail</summary>${escHtml(e.historicalRange)}</details></dd>`
     : "";
 
   return `
   <article class="constraint-entry constraint-${escHtml(e.isCannotOrWont)}" aria-label="${escHtml(e.constraintId)}">
     <header class="constraint-header">
-      <span class="constraint-id">${escHtml(e.constraintId)}</span>
+      <span class="constraint-id"><details class="technical"><summary>Technical detail</summary>${escHtml(e.constraintId)}</details></span>
       <span class="constraint-badge constraint-badge-${escHtml(e.isCannotOrWont)}">${escHtml(e.isCannotOrWont)}</span>
-      <span class="mechanism-type">${escHtml(e.bindingMechanismType)}</span>
+      <span class="mechanism-type"><details class="technical"><summary>Technical detail</summary>${escHtml(e.bindingMechanismType)}</details></span>
     </header>
     <dl class="constraint-details">
       <dt>Actor</dt>
@@ -88,14 +88,14 @@ function renderEntry(e: ConstraintInventoryEntry): string {
       <dt>Bound quantity</dt>
       <dd>${escHtml(e.boundQuantity)}</dd>
       <dt>Claim ceiling</dt>
-      <dd>${escHtml(e.claimCeiling)}</dd>
+      <dd><details class="technical"><summary>Technical detail</summary>${escHtml(e.claimCeiling)}</details></dd>
       ${historicalRange}
       <dt>What relaxes it</dt>
       <dd>${escHtml(e.whatRelaxesIt)}</dd>
-      <dt>Cost of loosening the limit</dt>
+      <dt>Cost</dt>
       <dd>${escHtml(e.relaxationCost)}</dd>
       <dt>Provenance</dt>
-      <dd>${escHtml(e.provenance)}</dd>
+      <dd><details class="technical"><summary>Technical detail</summary>${escHtml(e.provenance)}</details></dd>
       <dt>Ratified by</dt>
       <dd>${escHtml(e.ratifiedBy)}</dd>
     </dl>

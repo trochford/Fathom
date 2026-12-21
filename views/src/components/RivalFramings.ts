@@ -52,17 +52,41 @@ export function renderRivalFramings(data: RivalFramingsData): string {
 </article>`.trim();
 }
 
+const WARRANT_PLAIN_NAMES: Record<string, string> = {
+  CapacityBounded:   "Limit from past staffing records",
+  AccountingExcluded: "Limit from arithmetic alone",
+  MechanismExcluded:  "Limit set by a rule",
+  Directional:        "Direction known, size not",
+  Bounds:             "Range known",
+  Contested:          "Disputed",
+};
+
+const PLACEMENT_PLAIN_NAMES: Record<string, string> = {
+  core:                    "in the analysis",
+  held_fixed_and_screened: "held fixed: checked, can't change a verdict here",
+  connected_system:        "treated as a linked system",
+  measurement_gap:         "not measured yet",
+  out_of_scope:            "out of scope",
+};
+
+const PARTY_ROLE_PLAIN_NAMES: Record<string, string> = {
+  provider_association: "provider association",
+  state_agency:         "state agency",
+  family_advocacy:      "family advocacy",
+};
+
 function renderCommonGround(fr: FramingResult): string {
   const cg          = fr.commonGround;
   const holdsUnder  = cg.holdsUnder.map(escHtml).join(", ");
+  const warrantPlain = WARRANT_PLAIN_NAMES[cg.warrantClass] ?? cg.warrantClass;
   return `
   <section class="common-ground" aria-label="Common ground">
     <h2>Common ground — what holds under every framing</h2>
     <p>${escHtml(cg.description)}</p>
     <dl class="common-ground-meta">
-      <dt>Warrant</dt><dd>${escHtml(cg.warrantClass)}</dd>
+      <dt>Warrant</dt><dd>${escHtml(warrantPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(cg.warrantClass)}</details></dd>
       <dt>Holds under</dt><dd>${holdsUnder}</dd>
-      <dt>Source scenario</dt><dd>${escHtml(cg.sourceScenario)}</dd>
+      <dt>Source scenario</dt><dd><details class="technical"><summary>Technical detail</summary>${escHtml(cg.sourceScenario)}</details></dd>
     </dl>
   </section>`;
 }
@@ -82,10 +106,10 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
 
   const myPlacements = fr.factorPlacements.filter((fp) => fp.raisedBy === pv.partyId);
   const placementRows = myPlacements
-    .map(
-      (fp) =>
-        `<tr><td>${escHtml(fp.factor)}</td><td class="placement-tag">${escHtml(fp.placement)}</td><td>${escHtml(fp.reason)}</td></tr>`
-    )
+    .map((fp) => {
+      const placementPlain = PLACEMENT_PLAIN_NAMES[fp.placement] ?? fp.placement;
+      return `<tr><td>${escHtml(fp.factor)}</td><td class="placement-tag">${escHtml(placementPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(fp.placement)}</details></td><td>${escHtml(fp.reason)}</td></tr>`;
+    })
     .join("\n");
 
   const myDisputes = fr.disputes.filter((d) => d.parties.includes(pv.partyId));
@@ -96,9 +120,10 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
     )
     .join("\n");
 
+  const partyRolePlain = PARTY_ROLE_PLAIN_NAMES[pv.partyRole] ?? pv.partyRole;
   return `
     <section class="party-view" aria-label="View: ${escHtml(pv.partyId)}">
-      <h3>${escHtml(pv.partyId)} <span class="party-role">${escHtml(pv.partyRole)}</span></h3>
+      <h3>${escHtml(pv.partyId)} <span class="party-role">${escHtml(partyRolePlain)}</span></h3>
 
       <section aria-label="Question">
         <h4>Question</h4>

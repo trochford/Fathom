@@ -61,6 +61,14 @@ export function renderOptionScreen(data: OptionScreenData): string {
     "A-WORKFORCE-BEYOND-PAY":   "Explanation: sector switching",
   };
 
+  const WARNING_PLAIN_NAMES: Record<string, string> = {
+    OutOfRange:        "Beyond past experience",
+    SharedPool:        "Shared workers",
+    ChoiceSetChange:   "New options for workers",
+    HiddenAttribute:   "Not measured, not zero",
+    ResponderHeldFixed: "Others may respond",
+  };
+
   const accountHeaders = hasAccounts
     ? accountIds
         .map((id) => {
@@ -115,12 +123,14 @@ export function renderOptionScreen(data: OptionScreenData): string {
       if (pr.warnings && pr.warnings.length > 0) {
         const badges = pr.warnings
           .map(
-            (w) =>
-              `<span class="warning-badge" title="${escHtml(w.description)}">${linkWarningType(w.type)} · ${escHtml(w.warningId)}</span>`
+            (w) => {
+              const plainName = WARNING_PLAIN_NAMES[w.type] ?? w.type;
+              return `<span class="warning-badge" title="${escHtml(w.description)}">${escHtml(plainName)}<details class="technical"><summary>Technical detail</summary>${linkWarningType(w.type)} · ${escHtml(w.warningId)}</details></span>`;
+            }
           )
           .join(" ");
         extraRows.push(
-          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="warnings-section" aria-label="Warnings for ${escHtml(pr.plan.planId)}">${badges}</td></tr>`
+          `<tr class="plan-detail-row"><td colspan="${3 + accountIds.length}" class="warnings-section" aria-label="Warnings">${badges}</td></tr>`
         );
       }
 

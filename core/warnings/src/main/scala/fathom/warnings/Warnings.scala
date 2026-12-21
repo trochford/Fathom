@@ -32,11 +32,11 @@ def choiceSetChangeWarning(
       description = s"Plan ${plan.planId} changes choice set for $actorType: " +
         s"${added.size} added, ${removed.size} removed.",
       triggerCard = TriggerCard(
-        indicator = s"Choice set size for $actorType",
+        indicator = s"Jobs open to $actorType",
         threshold = s"Any change from baseline",
         reviewDate = reviewDate,
         linkedClaimIds = linkedClaimIds,
-        rationale = "K-1: choice-set changes must be computed before the verdict."
+        rationale = "New job options are recorded before testing. Rule K-1."
       )
     ))
 
@@ -63,11 +63,11 @@ def hiddenAttributeWarning(
         "which is not measured in the available data. " +
         "Historical variation recorded; other attributes did not vary enough to separate the effect.",
       triggerCard = TriggerCard(
-        indicator = s"Coverage of '$attributeLabel'",
+        indicator = s"Records for $attributeLabel",
         threshold = "Any plan effect claimed on this attribute",
         reviewDate = reviewDate,
         linkedClaimIds = linkedClaimIds,
-        rationale = "K-2: unmeasured attributes must be flagged, never estimated."
+        rationale = "Not in the records; not assumed to be zero. Rule K-2."
       )
     ))
 
@@ -87,14 +87,15 @@ def outOfRangeWarning(
       inputId = inputId,
       historicalRange = historicalRange,
       projectedValue = projectedValue,
-      description = s"$inputId projected at $projectedValue, outside historical " +
-        s"range [$lo, $hi].",
+      description =
+        f"Proposed pay of $$${projectedValue}%.2f an hour is above the range ($$${lo}%.2f–$$${hi}%.2f) in the records.",
       triggerCard = TriggerCard(
-        indicator = inputId,
-        threshold = s"Outside [$lo, $hi]",
+        indicator = f"Proposed pay of $$${projectedValue}%.2f an hour",
+        threshold = f"Pay of $$${lo}%.2f–$$${hi}%.2f an hour in the records",
         reviewDate = reviewDate,
         linkedClaimIds = linkedClaimIds,
-        rationale = "K-3: extrapolation must be flagged."
+        rationale =
+          f"Proposed pay of $$${projectedValue}%.2f is above any in the records ($$${lo}%.2f–$$${hi}%.2f). Rule K-3."
       )
     ))
 
@@ -131,11 +132,12 @@ def sharedPoolWarningFromFlag(
     affectedSectors = flag.affectedSectors.map(_.toString),
     description = flag.description,
     triggerCard = TriggerCard(
-      indicator = "Care-worker pool cross-sector demand",
+      indicator = "Supply from child care and adjoining sectors",
       threshold = "Any plan drawing workers from more than one sector",
       reviewDate = reviewDate,
       linkedClaimIds = linkedClaimIds,
-      rationale = "K-5: shared-pool capacity may be over-counted."
+      rationale =
+        "Workers are counted once; plans drawing from adjacent sectors may face a smaller pool if those sectors also grow. Rule K-5."
     )
   )
 

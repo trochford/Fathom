@@ -195,7 +195,9 @@ object Json:
        |    "staffFloorConditions": $floorConds,
        |    "staffCeilingConditions": $ceilConds,
        |    "baselinePlanId": $baselinePlanId,
-       |    "baselinePlanDescription": $baselinePlanDesc
+       |    "baselinePlanDescription": $baselinePlanDesc,
+       |    "targetSlots": ${r.targetSlots},
+       |    "horizonYears": ${r.horizonYears}
        |  },
        |  "measurementDefinitions": $defResults,
        |  "optionScreen": {

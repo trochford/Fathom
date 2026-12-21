@@ -84,6 +84,12 @@ export const STANDING_LINE =
   "No forecasts. No probabilities the evidence cannot support. " +
   "No recommendation of which plan to adopt.";
 
+// Explanations notice — appears in the "Explanations tested" section of the opening screen.
+export const EXPLANATIONS_NOTICE =
+  "Two versions of the workforce explanation are tested so far: pay alone, and pay plus workers moving in " +
+  "from other care jobs and schools. The other explanations named in the requirements (affordability, " +
+  "awareness of eligibility, fit, durability and refusal of offered care) are not yet built.";
+
 // Illustrative framings notice (A-5, L-1). Must appear before common ground in the rival-framings view.
 export const ILLUSTRATIVE_FRAMINGS_NOTICE =
   "Illustrative framings. These three parties are invented for this demonstration. " +

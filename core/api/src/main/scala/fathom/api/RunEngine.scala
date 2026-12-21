@@ -466,9 +466,9 @@ object RunEngine:
       if plan.planId == "P-PARITY" then
         Vector(
           (
-            "CareWorker-with-BAECE",  // actor type
-            CRED_ROLES_BEFORE_PARITY, // before: CDA roles only
-            CRED_ROLES_AFTER_PARITY   // after: BAECE adds K12-LT
+            "credentialed care workers", // actor type
+            CRED_ROLES_BEFORE_PARITY,    // before: CDA roles only
+            CRED_ROLES_AFTER_PARITY      // after: BAECE adds K12-LT
           )
         )
       else Vector.empty
@@ -479,7 +479,7 @@ object RunEngine:
     // otherAttributesVaried = false: CC/LT DHRS=8/CALM=11 constant; K12 LT not in data
     val hiddenAttributes: Vector[(String, Double, Boolean)] =
       if plan.planId == "P-PARITY" then
-        Vector(("schedule-fit-and-workload-vs-K12", 5.75, false))
+        Vector(("hours, calendar and workload", 5.75, false))
       else Vector.empty
 
     // K-3: proposed wage outside historical CCARE range (13.75, 15.13)
@@ -487,7 +487,7 @@ object RunEngine:
       if wage.proposedWage > CCARE_WAGE_HIST_RANGE._2 then
         Vector(
           (
-            s"CCARE-proposed-wage-${plan.planId}",
+            s"pay-${plan.planId}",
             CCARE_WAGE_HIST_RANGE,
             wage.proposedWage
           )
@@ -783,7 +783,7 @@ object RunEngine:
       val pipelineOpenLimits: Vector[String] =
         if includesPipeline then
           Vector(
-            "Training completion rate not in SYN_TRN_ENROLLMENT (completions present but not linked to plan-funded slots)"
+            "Training records don't link completions to plan-funded places, so the training route can't be counted."
           )
         else Vector.empty
 
@@ -967,7 +967,7 @@ object RunEngine:
 
     def reachText(plan: Plan, v: Verdict, f: Int, ub: Int): String = v match
       case Misses(_, u, t) =>
-        s"Staff supply ceiling ($u) falls ${t.toInt - u.toInt} short of minimum staff required (${t.toInt}) across all tested accounts."
+        s"At most $u staff would be available against ${t.toInt} needed at today's mix of ages."
       case HoldsUp(r)       => r
       case DependsOn(vr, _) =>
         // S7/E-7: revised plan (P-WAGE) and parity plan (P-PARITY) draw from the shared pool.
@@ -975,13 +975,14 @@ object RunEngine:
         val sharedNote =
           if plan.planId == "P-WAGE" || plan.planId == "P-PARITY"
           then
-            " Reach limited to child care (NAICS 624410) only — adjacent sector workers are competing employers (K-5, F-2)."
+            " Applies to the child care target only. Other care sectors and schools hire from the same workers."
           else ""
-        s"Verdict depends on $vr — some accounts hold at high θ, others miss.$sharedNote"
+        s"Depends on how many workers in other care jobs and schools would move into child care. The records can't say.$sharedNote"
       case CannotTellYet(_) =>
         val sharedNote =
           if plan.planId == "P-WAGE"
-          then " Reach limited to child care only (K-5, F-2)."
+          then
+            " Applies to the child care target only. Other care sectors and schools hire from the same workers."
           else ""
         s"Open measurement gaps prevent a verdict on at least one account.$sharedNote"
 
@@ -992,9 +993,9 @@ object RunEngine:
       v match
         case Misses(_, ub, t) if plan.planId == "P-STATUS-QUO" =>
           Vector(
-            s"Current trajectory misses by ${t.toInt - ub.toInt} net new staff. " +
-              "Credential pipeline lead time is typically 18–24 months. " +
-              "K-7 open limit: structural barriers beyond wage are not yet in the available records."
+            s"Current trajectory falls short by ${t.toInt - ub.toInt} staff. " +
+              "Credential training typically takes 18–24 months. " +
+              "Barriers other than pay are not yet in the records."
           )
         case Misses(_, _, _) =>
           Vector(s"${plan.planId} misses across all tested accounts and scenarios.")
@@ -1010,13 +1011,12 @@ object RunEngine:
     def dependsOnCard(v: Verdict): Option[TriggerCard] = v match
       case DependsOn(variable, (lo, hi)) =>
         Some(TriggerCard(
-          indicator = s"Unidentified weight: $variable",
-          threshold =
-            s"θ in [$lo, $hi] — verdict flips when θ crosses the floor/ceiling intersection",
+          indicator = "Share of workers in other care jobs and schools moving into child care",
+          threshold = "Watch for a measured share; the records can't say yet",
           reviewDate = LocalDate.of(2027, 6, 30),
           linkedClaimIds = Vector("C-001"),
           rationale =
-            s"E-4: DependsOn trigger card for $variable. No size estimate — K-7 prohibits estimating unidentified weights."
+            s"No size estimate. K-7 prohibits estimating unidentified weights."
         ))
       case _ => None
 
@@ -1194,5 +1194,7 @@ object RunEngine:
       connectedSectorInfo = CONNECTED_SECTOR_INFO,
       constraintInventory = CONSTRAINT_INVENTORY,
       researchMenu = researchMenu,
-      framingResult = framingResult
+      framingResult = framingResult,
+      targetSlots = SLOT_DELTA.slotsByAgeBand.values.sum,
+      horizonYears = manifest.horizon.years
     )

@@ -39,7 +39,7 @@ export function renderConnectedSectors(data: ConnectedSectorsData): string {
     <span>${escHtml(watermarkText)}</span>
   </header>
 
-  <h2>Connected sectors — shared worker pool (F-1)</h2>
+  <h2>Connected sectors — shared worker pool</h2>
 
   <section aria-label="Sectors in shared pool">
     <h3>Sectors in this pool</h3>
@@ -48,7 +48,7 @@ export function renderConnectedSectors(data: ConnectedSectorsData): string {
   </section>
 
   <section aria-label="Sectors drawn from per plan">
-    <h3>Sectors drawn from per plan (F-2)</h3>
+    <h3>Sectors drawn from per plan</h3>
     <table class="sector-draw-table" aria-label="Sectors used by each plan">
       <thead>
         <tr>
@@ -61,13 +61,14 @@ export function renderConnectedSectors(data: ConnectedSectorsData): string {
       </tbody>
     </table>
     <p class="reach-note">
-      Reach for plans that draw from adjacent sectors is limited to child care
-      (NAICS 624410) only — adjacent sector workers are competing employers (K-5, F-2).
+      Reach for plans that draw from adjacent sectors is limited to child care only —
+      adjacent sector workers are competing employers.
+      <details class="technical"><summary>Technical detail</summary>NAICS 624410; K-5, F-2</details>
     </p>
   </section>
 
   <section class="shared-study" aria-label="Study that informs all plans">
-    <h3>Shared study (F-3)</h3>
+    <h3>Shared study</h3>
     <dl class="study-details">
       <dt>Study ID</dt>
       <dd>${escHtml(sharedStudy.studyId)}</dd>
