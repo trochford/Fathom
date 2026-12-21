@@ -985,7 +985,7 @@ object RunEngine:
           else ""
         s"Open measurement gaps prevent a verdict on at least one account.$sharedNote"
 
-    def costOfWaitingText(v: Verdict, organicGrowthPerYear: Double): Option[String] =
+    def costOfWaitingText(v: Verdict): Option[String] =
       None // E-5 implementation deferred: requires shift in earliest feasible date per year of delay
 
     def actionItemsFor(plan: Plan, v: Verdict, ceilo: StaffAvailable): Vector[String] =
@@ -1020,10 +1020,6 @@ object RunEngine:
         ))
       case _ => None
 
-    // Organic growth rate for cost-of-waiting (CCARE only, per year):
-    // Max net growth over a 1-year period under status-quo wage = (443-436)/1 = 7 per year
-    val ccareOrganicGrowthPerYear = 7.0
-
     def makePlanResult(
         plan: Plan,
         wageProposal: WageProposal,
@@ -1051,7 +1047,7 @@ object RunEngine:
           includesPipeline,
           cells
         ),
-        costOfWaiting = costOfWaitingText(verdict, ccareOrganicGrowthPerYear),
+        costOfWaiting = costOfWaitingText(verdict),
         actionItems = actionItemsFor(plan, verdict, ceilingBase),
         dependsOnTriggerCard = dependsOnCard(verdict),
         warnings = planWarnVector

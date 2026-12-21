@@ -84,6 +84,13 @@ export const STANDING_LINE =
   "No forecasts. No probabilities the evidence cannot support. " +
   "No recommendation of which plan to adopt.";
 
+// Illustrative framings notice (A-5, L-1). Must appear before common ground in the rival-framings view.
+export const ILLUSTRATIVE_FRAMINGS_NOTICE =
+  "Illustrative framings. These three parties are invented for this demonstration. " +
+  "No real organization submitted, confirmed or endorsed them. " +
+  "The common ground and disputes below were entered by hand. " +
+  "The engine has not yet computed results for each party.";
+
 // check_render: refuse any string that contains a forbidden term (I-5, A-4).
 const FORBIDDEN_FORECAST = /\b(will|forecast|predict|project)\b/i;
 const FORBIDDEN_PROBABILITY = /\b(probability|chance|likelihood of|odds)\b/i;

@@ -107,6 +107,8 @@ export interface MeasurementDefResult {
   floor: number;
   verdictForWagePlan: Verdict;
   thresholdNote: string;
+  ratifiedBy?: string;
+  ratifiedAt?: string;
 }
 
 // Watermark metadata (DR-7, NF-1)
@@ -233,7 +235,7 @@ export interface DisputeEntry {
   label: string;
   parties: string[];
   description: string;
-  currentState: string; // "live" | "swept_not_arbitrated" | "resolved"
+  currentState: string; // "live" | "not_yet_swept" | "swept_not_arbitrated" | "resolved"
   researchOpportunity: string | null;
 }
 

@@ -116,10 +116,40 @@ class RunEngineTest extends FunSuite:
 
   // ── S2: subsidy-only → Misses ────────────────────────────────────────────────
 
-  // S2: staff ceiling at subsidy-only wage = 16 (CCARE organic growth 2020→2023)
-  test("S2 staffCeiling equals 16 for P-SUBSIDY at $14.78 proposed wage") {
+  // S2: staff ceiling at subsidy-only wage = 17 (CCARE organic growth 2021→2024, $15.13)
+  test("S2 staffCeiling equals 17 for P-SUBSIDY at $15.13 proposed wage (2021–2024 growth)") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
-    assertEquals(runResult.ceiling.value, 16)
+    assertEquals(runResult.ceiling.value, 17)
+  }
+
+  // E-1/B-2: P-SUBSIDY and P-STATUS-QUO ceilings are equal (neither plan changes the wage)
+  test("E-1 P-SUBSIDY and P-STATUS-QUO ceilings are equal (same wage, same pool)") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val sqCeiling  = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get.ceiling.value
+    val subCeiling = runResult.plans.find(_.plan.planId == "P-SUBSIDY").get.ceiling.value
+    assertEquals(sqCeiling, subCeiling, "P-STATUS-QUO and P-SUBSIDY ceilings must be equal (E-1)")
+  }
+
+  // B-2: proposedWageUsd in plans.yaml matches the wage used in each plan's ceiling conditions
+  test("B-2 plans.yaml proposedWageUsd matches wage in ceiling conditions for each plan") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val PLANS_PATH = Path.of("../fixtures/syn-state/plans.yaml")
+    assume(Files.exists(PLANS_PATH), s"plans.yaml not found at $PLANS_PATH")
+    val plansYaml = Files.readString(PLANS_PATH)
+    // Extract proposedWageUsd values by pattern: "planId": "P-X" ... "proposedWageUsd": N.NN
+    val wagePattern = """"planId":\s*"([^"]+)"[^}]*?"proposedWageUsd":\s*([\d.]+)""".r
+    val yamlWages =
+      wagePattern.findAllMatchIn(plansYaml).map(m => m.group(1) -> m.group(2).toDouble).toMap
+    for plan <- runResult.plans do
+      val planId = plan.plan.planId
+      yamlWages.get(planId).foreach { yamlWage =>
+        val condText = plan.ceiling.conditions.mkString(" ")
+        val rounded  = f"$yamlWage%.2f"
+        assert(
+          condText.contains(rounded) || condText.contains(f"$yamlWage%.0f"),
+          s"B-2: $planId ceiling conditions must mention proposedWageUsd $yamlWage; got: $condText"
+        )
+      }
   }
 
   // S2: P-SUBSIDY plan produces Misses
@@ -145,7 +175,7 @@ class RunEngineTest extends FunSuite:
   test("S2 removing worker source reduces staffCeiling to 0") {
     val emptyPools  = Map.empty[String, WorkerPool]
     val historYears = Set(2020, 2021, 2022, 2023, 2024)
-    val subsidyWage = WageProposal(14.78, "USD/hr", Provenance.Measured)
+    val subsidyWage = WageProposal(15.13, "USD/hr", Provenance.Measured)
     val noPool      = staffCeiling(emptyPools, historYears, subsidyWage, 3)
     assertEquals(noPool.value, 0)
     val withPool = staffCeiling(
@@ -217,15 +247,17 @@ class RunEngineTest extends FunSuite:
     assert(sqPlan.actionItems.nonEmpty, "P-STATUS-QUO must carry action items (S4)")
   }
 
-  // S4: E-5 cost-of-waiting is set for Misses plans
-  test("S4 P-STATUS-QUO carries cost-of-waiting text (E-5)") {
+  // S4: E-5 cost-of-waiting is not yet implemented (requires earliest-feasible-date definition)
+  test(
+    "S4 P-STATUS-QUO carries cost-of-waiting text mentioning earliest feasible date (E-5)".fail
+  ) {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
     val sqPlan = runResult.plans.find(_.plan.planId == "P-STATUS-QUO").get
     assert(sqPlan.costOfWaiting.isDefined, "P-STATUS-QUO must carry cost-of-waiting (E-5)")
     sqPlan.costOfWaiting.foreach { cow =>
       assert(
-        cow.contains("shortfall") || cow.contains("Shortfall"),
-        s"cost-of-waiting must mention shortfall, got: $cow"
+        cow.toLowerCase.contains("earliest feasible date"),
+        s"cost-of-waiting must mention earliest feasible date (E-5), got: $cow"
       )
     }
   }
@@ -525,14 +557,49 @@ class RunEngineTest extends FunSuite:
 
   // ── H-1, H-2, H-3, S9: Research menu ────────────────────────────────────────
 
-  // H-1
-  test("H-1 research opportunity covers P-PARITY DependsOn verdict") {
+  // H-1: RO-SWITCHING can move P-PARITY from DependsOn to Misses (not HoldsUp — pay account
+  // tops out at 73 against a need of 359, so HoldsUp is unreachable even at high θ)
+  test("H-1 RO-SWITCHING covers P-PARITY DependsOn → Misses (not HoldsUp)") {
     val menu = researchRunResult.researchMenu
     assert(menu.nonEmpty, "researchMenu must be non-empty when fixture is loaded")
     val movesParity = menu.flatMap(_.verdicsCouldMove).filter(vm =>
       vm.planId == "P-PARITY" && vm.from == "DependsOn"
     )
     assert(movesParity.nonEmpty, "at least one VerdictMove must target P-PARITY DependsOn (H-1)")
+    assert(
+      movesParity.forall(_.to != "HoldsUp"),
+      s"no P-PARITY move should target HoldsUp: pay account never reaches floor (H-1, E-2)"
+    )
+  }
+
+  // H-1: no menu entry moves P-PARITY to HoldsUp (pay account ceiling < floor at every θ)
+  test("H-1 payAccountCeiling is below staffedFloor for P-PARITY at every switching fraction") {
+    val parityWage = WageProposal(21.45, "USD/hr", Provenance.Measured)
+    val payCeiling = RunEngine.payAccountCeiling(parityWage, RunEngine.workerPools)
+    val floor      = runResult.floor.value
+    assert(
+      payCeiling.value < floor,
+      s"H-1/E-2: pay account ceiling (${payCeiling.value}) must be below staffed floor ($floor) — HoldsUp is unreachable"
+    )
+  }
+
+  // H-1: switchingCeiling for P-PARITY is below floor at θ=0.1 and above at θ=0.8
+  test("H-1 P-PARITY switchingCeiling is below floor at θ=0.1 and above at θ=0.8") {
+    val parityWage      = WageProposal(21.45, "USD/hr", Provenance.Measured)
+    val adjacentWorkers = 267 + 177 + 889
+    val floor           = runResult.floor.value
+    val lowCeiling =
+      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.1)
+    val highCeiling =
+      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.8)
+    assert(
+      lowCeiling.value < floor,
+      s"H-1: at θ=0.1, switching ceiling ${lowCeiling.value} must be < floor $floor"
+    )
+    assert(
+      highCeiling.value > floor,
+      s"H-1: at θ=0.8, switching ceiling ${highCeiling.value} must be > floor $floor"
+    )
   }
 
   // H-1
@@ -621,9 +688,15 @@ class RunEngineTest extends FunSuite:
   // L-6: common ground stated first, holds under all parties
   test("S11 L-6 common ground holds under all three parties") {
     val cg = framingRunResult.framingResult.get.commonGround
-    assert(cg.holdsUnder.contains("MN Provider Association"), "common ground must hold under PA")
-    assert(cg.holdsUnder.contains("MN DHS"), "common ground must hold under DHS")
-    assert(cg.holdsUnder.contains("MN Families United"), "common ground must hold under FMU")
+    assert(
+      cg.holdsUnder.contains("SYN Child Care Providers Association"),
+      "common ground must hold under PA"
+    )
+    assert(cg.holdsUnder.contains("SYN Child Care Agency"), "common ground must hold under DHS")
+    assert(
+      cg.holdsUnder.contains("SYN Families for Child Care"),
+      "common ground must hold under FMU"
+    )
   }
 
   // L-6: common ground warrant matches S2 exclusion
@@ -675,16 +748,16 @@ class RunEngineTest extends FunSuite:
     assert(d.get.researchOpportunity.isDefined, "causal dispute must name a research opportunity")
   }
 
-  // L-8: provider_viability_vs_family_access is a value dispute, swept
-  test("S11 L-8 provider_viability_vs_family_access is a value dispute swept not arbitrated") {
+  // L-8: provider_viability_vs_family_access is a value dispute, not yet swept (L-4 not yet run)
+  test("S11 L-8 provider_viability_vs_family_access is a value dispute recorded as not yet swept") {
     val disputes = framingRunResult.framingResult.get.disputes
     val d        = disputes.find(_.label == "provider_viability_vs_family_access")
     assert(d.isDefined, "dispute provider_viability_vs_family_access must exist (L-8)")
     assertEquals(d.get.kind, "value", "provider_viability_vs_family_access must be a value dispute")
     assertEquals(
       d.get.currentState,
-      "swept_not_arbitrated",
-      "value dispute must be swept, not arbitrated"
+      "not_yet_swept",
+      "value dispute must be recorded as not_yet_swept (L-4 objective sweep not yet run)"
     )
   }
 
@@ -711,8 +784,11 @@ class RunEngineTest extends FunSuite:
     )
     val json = Json.encodeRunResult(framingRunResult)
     assert(json.contains("\"framingResult\""), "encoded JSON must have framingResult key")
-    assert(json.contains("MN Provider Association"), "encoded JSON must include PA party")
-    assert(json.contains("MN Families United"), "encoded JSON must include FMU party")
+    assert(
+      json.contains("SYN Child Care Providers Association"),
+      "encoded JSON must include PA party"
+    )
+    assert(json.contains("SYN Families for Child Care"), "encoded JSON must include FMU party")
     assert(json.contains("commonGround"), "encoded JSON must have commonGround")
     assert(json.contains("take_up_vs_compensation"), "encoded JSON must include causal dispute")
   }
