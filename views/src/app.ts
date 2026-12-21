@@ -162,6 +162,7 @@ async function main(): Promise<void> {
 
   wireAnalystPanel(API_BASE);
   wireChangeEventPanel(API_BASE);
+  wireGlossaryTooltips();
 }
 
 function wireAnalystPanel(apiBase: string): void {
@@ -221,6 +222,66 @@ function wireChangeEventPanel(apiBase: string): void {
         resultDiv.innerHTML = `<p class="error">Event fire failed: ${escHtml(String(err))}</p>`;
       });
   });
+}
+
+function wireGlossaryTooltips(): void {
+  const defs = new Map<string, string>(
+    GLOSSARY_TERMS.map((t) => [t.id, t.definition])
+  );
+
+  let tip = document.getElementById("fathom-tooltip") as HTMLDivElement | null;
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "fathom-tooltip";
+    tip.setAttribute("role", "tooltip");
+    tip.hidden = true;
+    document.body.appendChild(tip);
+  }
+  const tooltip = tip;
+
+  let hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function show(anchor: Element, text: string): void {
+    if (hideTimer !== null) { clearTimeout(hideTimer); hideTimer = null; }
+    tooltip.textContent = text;
+    tooltip.hidden = false;
+    // Position below the anchor, horizontally centred, clamped to viewport
+    const rect = anchor.getBoundingClientRect();
+    const maxW = Math.min(352, window.innerWidth - 16);
+    const rawLeft = rect.left + rect.width / 2 - maxW / 2;
+    tooltip.style.left = `${Math.max(8, Math.min(rawLeft, window.innerWidth - maxW - 8))}px`;
+    tooltip.style.top = `${rect.bottom + 6}px`;
+  }
+
+  function hide(): void {
+    hideTimer = setTimeout(() => { tooltip.hidden = true; }, 80);
+  }
+
+  document.querySelectorAll<HTMLElement>(".term[data-term-id]").forEach((el) => {
+    const id = el.dataset["termId"] ?? "";
+    const def = defs.get(id);
+    if (!def) return;
+
+    el.addEventListener("mouseenter", () => show(el, def));
+    el.addEventListener("mouseleave", hide);
+    el.addEventListener("focus", () => show(el, def));
+    el.addEventListener("blur", hide);
+    el.addEventListener("click", (e: MouseEvent) => {
+      e.stopPropagation();
+      tooltip.hidden ? show(el, def) : (tooltip.hidden = true);
+    });
+    el.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        tooltip.hidden ? show(el, def) : (tooltip.hidden = true);
+      } else if (e.key === "Escape") {
+        tooltip.hidden = true;
+      }
+    });
+  });
+
+  // Click outside any term closes the tooltip
+  document.addEventListener("click", () => { tooltip.hidden = true; });
 }
 
 function showError(el: HTMLElement, msg: string): void {

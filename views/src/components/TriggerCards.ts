@@ -7,6 +7,7 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
+import { linkWarningType } from "./Glossary.js";
 import type { FathomWarning, TriggerCard, Watermark } from "../lib/types.js";
 
 export interface PlanTriggerCard {
@@ -33,6 +34,7 @@ export function renderTriggerCards(data: TriggerCardsData): string {
       }
       return renderCard({
         heading: w.type,
+        headingHtml: linkWarningType(w.type),
         badge: w.warningId,
         description: w.description,
         triggerCard: w.triggerCard,
@@ -87,16 +89,17 @@ export function renderTriggerCards(data: TriggerCardsData): string {
 
 function renderCard(opts: {
   heading: string;
+  headingHtml?: string;
   badge: string;
   description: string;
   triggerCard: TriggerCard;
   cssClass: string;
 }): string {
-  const { heading, badge, description, triggerCard, cssClass } = opts;
+  const { heading, headingHtml, badge, description, triggerCard, cssClass } = opts;
   return `
   <article class="trigger-card ${escHtml(cssClass)}" aria-label="${escHtml(heading)}">
     <header>
-      <span class="warning-type-badge">${escHtml(heading)}</span>
+      <span class="warning-type-badge">${headingHtml ?? escHtml(heading)}</span>
       <span class="warning-id">${escHtml(badge)}</span>
     </header>
     <p class="description">${escHtml(description)}</p>

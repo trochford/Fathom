@@ -60,6 +60,71 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   { id: "g-arbitration", term: "Arbitration", definition: "The process of deciding where each raised factor goes in the analysis: in an account, a scenario, deferred, or out of scope. Decided by a named person." },
 ];
 
+// ── Term-linking helpers ───────────────────────────────────────────────────
+// Return a <span class="term"> that the tooltip JS in app.ts will pick up.
+// Use these in place of escHtml() wherever a hard-coded label maps to a glossary entry.
+
+export function linkTerm(id: string, displayText?: string): string {
+  const term = GLOSSARY_TERMS.find((t) => t.id === id);
+  const text = displayText ?? term?.term ?? id;
+  return `<span class="term" data-term-id="${escHtml(id)}" tabindex="0">${escHtml(text)}</span>`;
+}
+
+const VERDICT_TERM_IDS: Record<string, string> = {
+  "Holds up":        "g-holds-up",
+  "Misses":          "g-misses",
+  "Depends on":      "g-depends-on",
+  "Cannot tell yet": "g-cannot-tell-yet",
+};
+
+export function linkVerdict(label: string): string {
+  const id = VERDICT_TERM_IDS[label];
+  return id ? linkTerm(id, label) : escHtml(label);
+}
+
+const WARNING_TERM_IDS: Record<string, string> = {
+  ChoiceSetChange:    "g-choice-set",
+  HiddenAttribute:    "g-hidden-attribute",
+  OutOfRange:         "g-warning",
+  ResponderHeldFixed: "g-warning",
+  SharedPool:         "g-shared-pool",
+};
+
+export function linkWarningType(type: string): string {
+  const id = WARNING_TERM_IDS[type];
+  return id ? linkTerm(id, type) : escHtml(type);
+}
+
+// [termId, display label]
+const WARRANT_ENTRIES: Record<string, [string, string]> = {
+  AccountingExcluded: ["g-accounting-excluded", "Accounting identity"],
+  CapacityBounded:    ["g-capacity-bounded",    "Capacity bounded"],
+  MechanismExcluded:  ["g-mechanism-excluded",  "Mechanism excluded"],
+  Bounds:             ["g-warrant",              "Bounded range"],
+  Directional:        ["g-directional",          "Directional"],
+  Contested:          ["g-contested",            "Contested"],
+};
+
+export function linkWarrantState(state: string): string {
+  const entry = WARRANT_ENTRIES[state];
+  if (!entry) return escHtml(state);
+  return linkTerm(entry[0], entry[1]);
+}
+
+const PROVENANCE_TERM_IDS: Record<string, string> = {
+  stipulated: "g-stipulated",
+  measured:   "g-measured",
+  elicited:   "g-elicited",
+  estimated:  "g-estimated",
+  assumed:    "g-assumed",
+  imported:   "g-imported",
+};
+
+export function linkProvenance(text: string): string {
+  const id = PROVENANCE_TERM_IDS[text.toLowerCase()];
+  return id ? linkTerm(id, text) : escHtml(text);
+}
+
 export function renderGlossary(terms: GlossaryTerm[]): string {
   const items = terms
     .map(

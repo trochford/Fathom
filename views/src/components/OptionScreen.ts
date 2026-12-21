@@ -5,11 +5,11 @@
 
 import {
   renderVerdict,
-  renderWarrantState,
   renderWatermark,
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
+import { linkVerdict, linkWarrantState, linkWarningType } from "./Glossary.js";
 import type { Plan, Verdict, WarrantState, Watermark, AccountResult, TriggerCard, FathomWarning } from "../lib/types.js";
 
 export interface PlanRow {
@@ -110,7 +110,7 @@ export function renderOptionScreen(data: OptionScreenData): string {
         const badges = pr.warnings
           .map(
             (w) =>
-              `<span class="warning-badge" title="${escHtml(w.description)}">${escHtml(w.type)} · ${escHtml(w.warningId)}</span>`
+              `<span class="warning-badge" title="${escHtml(w.description)}">${linkWarningType(w.type)} · ${escHtml(w.warningId)}</span>`
           )
           .join(" ");
         extraRows.push(
@@ -121,8 +121,8 @@ export function renderOptionScreen(data: OptionScreenData): string {
       return `
     <tr>
       <td>${escHtml(pr.plan.description)}</td>
-      <td><span class="verdict-badge ${vd.cssClass}">${escHtml(vd.label)}</span></td>
-      <td>${escHtml(renderWarrantState(pr.warrantState))}</td>
+      <td><span class="verdict-badge ${vd.cssClass}">${linkVerdict(vd.label)}</span></td>
+      <td>${linkWarrantState(pr.warrantState)}</td>
       ${accountCells}
     </tr>${extraRows.join("")}`;
     })

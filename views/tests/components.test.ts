@@ -551,7 +551,9 @@ describe("renderPossibilityMap — Phase 3 (S1, A-2, SC-3, I-3, B-1, B-2)", () =
   it("SC-3 claim record section is rendered", () => {
     const html = renderPossibilityMap(makePMFull());
     expect(html).toContain("id=\"claim-C-001\"");
-    expect(html).toContain("CapacityBounded");
+    // warrant state is now rendered as a linked term; check the display label and term id
+    expect(html).toContain("Capacity bounded");
+    expect(html).toContain("g-capacity-bounded");
   });
 
   // B-1: provenance badge on floor/ceiling labels

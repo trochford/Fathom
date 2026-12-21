@@ -9,6 +9,7 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
+import { linkTerm, linkVerdict, linkWarningType, linkWarrantState, linkProvenance } from "./Glossary.js";
 import type {
   SweepResult,
   Watermark,
@@ -46,7 +47,7 @@ export function renderPossibilityMap(data: PossibilityMapData): string {
   const warningBadges = data.warnings
     .map(
       (w) =>
-        `<span class="warning-badge" role="note" aria-label="${escHtml(w.type)}">${escHtml(w.type)}: ${escHtml(w.description)}</span>`
+        `<span class="warning-badge" role="note" aria-label="${escHtml(w.type)}">${linkWarningType(w.type)}: ${escHtml(w.description)}</span>`
     )
     .join("\n");
 
@@ -88,24 +89,24 @@ export function renderPossibilityMap(data: PossibilityMapData): string {
   <div class="question-box" role="region" aria-label="Question">
     <span class="label">THE QUESTION</span>
     <p class="question-text">${escHtml(data.question)}</p>
-    <span class="questioner">Goal and horizon: chosen by ${escHtml(data.questioner)} · <span class="provenance-badge" title="Stipulated">stipulated</span></span>
+    <span class="questioner">Goal and horizon: chosen by ${escHtml(data.questioner)} · <span class="provenance-badge">${linkProvenance("stipulated")}</span></span>
   </div>
 
   ${data.warnings.length > 0 ? `<div class="warnings-section" role="region" aria-label="Warnings before testing">${warningBadges}</div>` : ""}
 
   <section class="verdict-section" aria-labelledby="verdict-heading">
-    <div class="verdict-badge ${verdictDisplay.cssClass}">${escHtml(verdictDisplay.label)}</div>
+    <div class="verdict-badge ${verdictDisplay.cssClass}">${linkVerdict(verdictDisplay.label)}</div>
     <h1 id="verdict-heading">${escHtml(verdictDisplay.summary)}</h1>
   </section>
 
   <section class="staffing-bounds" aria-label="Staffing bounds">
     <div class="bound" aria-label="Staff floor">
-      <span class="bound-label">Fewest staff needed (N_min) <span class="provenance-badge" title="Measured">measured</span></span>
+      <span class="bound-label">${linkTerm("g-staffing-floor", "Fewest staff needed (N_min)")} <span class="provenance-badge">${linkProvenance("measured")}</span></span>
       <span class="bound-value">${floorValueHtml}</span>
       <ul class="conditions" aria-label="Conditions">${conditionList(data.staffFloorConditions)}</ul>
     </div>
     <div class="bound" aria-label="Staff ceiling">
-      <span class="bound-label">Most staff available (S_max) <span class="provenance-badge" title="Measured">measured</span></span>
+      <span class="bound-label">${linkTerm("g-staffing-ceiling", "Most staff available (S_max)")} <span class="provenance-badge">${linkProvenance("measured")}</span></span>
       <span class="bound-value">${ceilValueHtml}</span>
       <ul class="conditions" aria-label="Conditions">${conditionList(data.staffCeilingConditions)}</ul>
     </div>
@@ -163,7 +164,7 @@ function renderClaims(claims: ClaimRecord[]): string {
       (c) => `
     <li id="claim-${escHtml(c.claimId)}" class="claim-record" aria-label="Claim ${escHtml(c.claimId)}">
       <span class="claim-id">${escHtml(c.claimId)}</span>
-      <span class="claim-warrant">warrant: ${escHtml(c.warrantState)}</span>
+      <span class="claim-warrant">warrant: ${linkWarrantState(c.warrantState)}</span>
       <span class="claim-validity">validity: ${escHtml(c.validityState)}</span>
       <span class="claim-cutoff">evidence cutoff: ${escHtml(c.evidenceCutoff)}</span>
     </li>`

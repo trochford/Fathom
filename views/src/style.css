@@ -91,6 +91,34 @@ tr:last-child td { border-bottom: none; }
 .glossary dt { font-weight: 600; color: #333; }
 .glossary dd { color: #555; }
 
+/* Glossary term links — dotted underline signals "definition available" */
+.term {
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+.term:focus-visible {
+  outline: 2px solid #2a5a8a;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Floating definition tooltip (positioned by app.ts wireGlossaryTooltips) */
+#fathom-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 22rem;
+  padding: .5rem .75rem;
+  background: #1a1a1a;
+  color: #f4f4f4;
+  font-size: .8rem;
+  line-height: 1.4;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .4);
+  pointer-events: none;
+}
+#fathom-tooltip[hidden] { display: none !important; }
+
 /* Not-costed */
 .not-costed { color: #888; font-style: italic; }
 .no-gaps, .no-warnings { color: #666; font-style: italic; }
