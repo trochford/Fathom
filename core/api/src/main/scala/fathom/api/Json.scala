@@ -56,13 +56,14 @@ object Json:
         i += 1
     Some(sb.toString)
 
-  /** Count records in a JSON array of flat objects by counting SYN_FLAG keys. DR-7: every record
-    * must carry SYN_FLAG, so this count is exact.
+  /** Count records in a JSON array of flat objects by counting synthetic_flag keys.
+    * DR-7: every core table record must carry synthetic_flag, so this count is exact.
+    * (The raw extract uses SYN_FLAG; the adapter maps it to synthetic_flag on ingestion.)
     */
   def countRecords(recordsJson: String): Int =
     var count  = 0
     var i      = 0
-    val needle = "\"SYN_FLAG\""
+    val needle = "\"synthetic_flag\""
     while i <= recordsJson.length - needle.length do
       if recordsJson.startsWith(needle, i) then
         count += 1
@@ -71,17 +72,24 @@ object Json:
         i += 1
     count
 
-  /** DR-7 check: every record in the array must carry SYN_FLAG="Y". Returns Some(message) if
-    * violated, None if clean.
+  /** DR-7 check: every record in the array must carry synthetic_flag=true (or "Y" for
+    * raw-extract pass-through). Returns Some(message) if violated, None if clean.
+    * Core table field: synthetic_flag (boolean). Raw extract field: SYN_FLAG="Y".
     */
   def checkSynFlag(recordsJson: String): Option[String] =
     val t = recordsJson.trim
     if !t.startsWith("[") || !t.endsWith("]") then
       return Some("records must be a JSON array")
     if t == "[]" then return None
-    if !t.contains("\"SYN_FLAG\"") then
-      return Some("DR-7: SYN_FLAG field missing; synthetic flag must be present on every record")
-    // Check no record carries SYN_FLAG != "Y" (handles no-space and one-space variants)
+    // Accept both core-table form (synthetic_flag: true) and raw-extract form (SYN_FLAG: "Y")
+    val hasCoreFlag    = t.contains("\"synthetic_flag\"")
+    val hasExtractFlag = t.contains("\"SYN_FLAG\"")
+    if !hasCoreFlag && !hasExtractFlag then
+      return Some("DR-7: synthetic_flag field missing; synthetic flag must be present on every record")
+    // Reject explicit false in core-table form
+    if t.contains(""""synthetic_flag":false""") || t.contains(""""synthetic_flag": false""") then
+      return Some("DR-7: one or more records carry synthetic_flag=false; synthetic flag must not be dropped")
+    // Reject "N" in raw-extract form
     if t.contains(""""SYN_FLAG":"N"""") || t.contains(""""SYN_FLAG": "N"""") then
       return Some("DR-7: one or more records carry SYN_FLAG=N; synthetic flag must not be dropped")
     None

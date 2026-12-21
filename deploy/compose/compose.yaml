@@ -54,8 +54,11 @@ services:
       FATHOM_DB_PASSWORD_FILE: /run/secrets/db_password
       FATHOM_MANIFEST_VERSION: "${MANIFEST_VERSION:-v1}"
       FATHOM_DATA_VERSION: "${DATA_VERSION:-d1}"
+      FATHOM_MANIFEST_PATH: "/fathom/fixtures/manifest-demo.yaml"
     secrets:
       - db_password
+    volumes:
+      - "${FIXTURES_DIR:-../../fixtures/syn-state}:/fathom/fixtures:ro"
     ports:
       - "127.0.0.1:8080:8080"
     networks:
@@ -115,8 +118,8 @@ services:
     environment:
       FATHOM_API_URL: "http://core:8080"
     volumes:
-      - "${DELIVERY_DIR:-../../fixtures/syn-state/delivery-01}:/delivery:ro"
-      - "${OUTPUT_DIR:-../../output}:/output"
+      - "${DELIVERY_DIR:-../../fixtures/syn-state/delivery-01}:/fathom/delivery:ro"
+      - "${OUTPUT_DIR:-../../output}:/fathom/output"
     networks:
       - fathom
 
