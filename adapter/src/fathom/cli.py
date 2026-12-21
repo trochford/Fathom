@@ -300,7 +300,10 @@ def _run(args: _RunArgs) -> int:  # noqa: PLR0911,PLR0912,PLR0915
             shutil.rmtree(str(child)) if child.is_dir() else child.unlink()
         for child in tmp_out.iterdir():
             dest = args.output_dir / child.name
-            shutil.copytree(str(child), str(dest)) if child.is_dir() else shutil.copy2(str(child), str(dest))
+            if child.is_dir():
+                shutil.copytree(str(child), str(dest))
+            else:
+                shutil.copy2(str(child), str(dest))
     except Exception as exc:  # noqa: BLE001
         _error(f"write failed: {exc}")
         return 1
