@@ -4,15 +4,25 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # Fly.io private DNS. Variable-based proxy_pass requires an explicit resolver so
+    # nginx defers fathom-core.internal lookup to request time rather than startup.
+    # This is necessary because fathom-core may be stopped (auto_stop_machines) when
+    # fathom-views boots, causing an "host not found in upstream" fatal error otherwise.
+    resolver [fdaa::3] valid=10s ipv6=on;
+
     gzip on;
-    gzip_types text/html text/css application/javascript application/json
+    # text/html is nginx's built-in default; listing it again triggers a duplicate warning
+    gzip_types text/css application/javascript application/json
                image/svg+xml font/woff2;
     gzip_min_length 1024;
 
-    # Proxy /api/ to the core API; trailing slash strips the /api prefix.
+    # Proxy /api/ to the core API; rewrite strips the /api prefix before forwarding.
     # FATHOM_CORE_URL is substituted at container start by nginx envsubst.
+    # $core is an nginx variable — resolution is deferred to request time via the resolver above.
     location /api/ {
-        proxy_pass         ${FATHOM_CORE_URL}/;
+        set $core          "${FATHOM_CORE_URL}";
+        rewrite ^/api/(.*) /$1 break;
+        proxy_pass         $core;
         proxy_read_timeout 30s;
         proxy_connect_timeout 5s;
     }
