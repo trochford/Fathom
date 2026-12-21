@@ -269,8 +269,8 @@ def _run(args: _RunArgs) -> int:  # noqa: PLR0911,PLR0912,PLR0915
         )
         return 0
 
-    # ── Step 9: Atomic write (C6 — temp dir, rename on success only) ──────────
-    args.output_dir.parent.mkdir(parents=True, exist_ok=True)
+    # ── Step 9: Write output (C6 — temp dir, copy on success only) ───────────
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     adapter_manifest = wr.AdapterManifest(
         adapter_run_id=run_id,
         delivery_id=manifest.delivery_id,
@@ -283,6 +283,8 @@ def _run(args: _RunArgs) -> int:  # noqa: PLR0911,PLR0912,PLR0915
         run_at=run_at,
     )
 
+    # Use a sibling temp dir so the final step is a cross-dir copy, which works
+    # even when output_dir is a Docker volume mount (rename to a mount point fails).
     tmp_dir = tempfile.mkdtemp(dir=str(args.output_dir.parent))
     tmp_out = Path(tmp_dir) / "out"
     try:
@@ -293,10 +295,15 @@ def _run(args: _RunArgs) -> int:  # noqa: PLR0911,PLR0912,PLR0915
         wr.write_link_reports(tmp_out, [])
         wr.write_definition_choices(tmp_out, [])
         wr.write_measurement_gaps(tmp_out, [])
-        # Rename is atomic within the same filesystem (mkdtemp uses same parent)
-        if args.output_dir.exists():
-            shutil.rmtree(str(args.output_dir))
-        tmp_out.rename(args.output_dir)
+        # Clear existing output and copy in the new files
+        for child in args.output_dir.iterdir():
+            shutil.rmtree(str(child)) if child.is_dir() else child.unlink()
+        for child in tmp_out.iterdir():
+            dest = args.output_dir / child.name
+            if child.is_dir():
+                shutil.copytree(str(child), str(dest))
+            else:
+                shutil.copy2(str(child), str(dest))
     except Exception as exc:  # noqa: BLE001
         _error(f"write failed: {exc}")
         return 1

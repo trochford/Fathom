@@ -13,12 +13,27 @@ import java.sql.{Connection, DriverManager}
 
 object Db:
 
-  /** Open a connection if FATHOM_DB_URL is set, otherwise None. */
+  /** Open a connection if FATHOM_DB_URL is set, otherwise None. Returns None (and logs a warning)
+    * if the connection attempt fails so that callers (e.g. /validate) can proceed without
+    * persistence rather than crashing the HTTP handler (which would close the socket without a
+    * response).
+    */
   def connect(): Option[Connection] =
-    sys.env.get("FATHOM_DB_URL").map { url =>
+    sys.env.get("FATHOM_DB_URL").flatMap { url =>
       val user = sys.env.getOrElse("FATHOM_DB_USER", "fathom")
-      val pass = sys.env.getOrElse("FATHOM_DB_PASS", "")
-      DriverManager.getConnection(url, user, pass)
+      val pass = sys.env.get("FATHOM_DB_PASSWORD_FILE")
+        .flatMap(f =>
+          scala.util.Try(java.nio.file.Files.readString(java.nio.file.Path.of(f)).trim).toOption
+        )
+        .orElse(sys.env.get("FATHOM_DB_PASS"))
+        .getOrElse("")
+      scala.util.Try(DriverManager.getConnection(url, user, pass)) match
+        case scala.util.Success(c) => Some(c)
+        case scala.util.Failure(ex) =>
+          System.err.println(
+            s"[Db] connection failed (continuing without persistence): ${ex.getMessage}"
+          )
+          None
     }
 
   /** Write validated records into the staging table for tableId. Returns the number of rows

@@ -17,6 +17,7 @@ state_layout: mn-dhs
 crosswalk_version: mn-dhs-v1
 supported_layout_versions:
   - "1.0"
+  - "v1"
 
 tables:
 

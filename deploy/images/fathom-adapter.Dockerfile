@@ -16,10 +16,12 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 # Install uv — pin version to match adapter/uv.lock toolchain
 COPY --from=ghcr.io/astral-sh/uv:0.13.16 /uv /usr/local/bin/uv
 
+ENV UV_CACHE_DIR=/tmp/uv-cache
+
 RUN groupadd --gid 1001 fathom && \
     useradd --uid 1001 --gid fathom --shell /sbin/nologin --no-create-home fathom && \
-    mkdir -p /app /delivery /output && \
-    chown fathom:fathom /app /delivery /output
+    mkdir -p /app /fathom/delivery /fathom/output /tmp/uv-cache && \
+    chown -R fathom:fathom /app /fathom /tmp/uv-cache
 
 WORKDIR /app
 
@@ -30,7 +32,7 @@ COPY --chown=fathom:fathom adapter/pyproject.toml adapter/uv.lock ./
 COPY --chown=fathom:fathom adapter/src/   src/
 COPY --chown=fathom:fathom adapter/crosswalks/ crosswalks/
 
-RUN uv sync --no-dev --frozen
+RUN uv sync --no-dev --frozen && chown -R fathom:fathom /tmp/uv-cache
 
 USER fathom
 
@@ -40,7 +42,7 @@ USER fathom
 #   -v /path/to/output:/output \
 #   -e FATHOM_API_URL=http://core:8080 \
 #   fathom-adapter run /delivery /output
-VOLUME ["/delivery", "/output"]
+VOLUME ["/fathom/delivery", "/fathom/output"]
 
-ENTRYPOINT ["uv", "run", "fathom-adapter"]
+ENTRYPOINT ["/app/.venv/bin/fathom-adapter"]
 CMD ["--help"]

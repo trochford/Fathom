@@ -46,6 +46,15 @@ docker pull --platform linux/amd64 postgres:16-alpine
 ## Build images
 
 ```sh
+# Use plain `docker build` if `docker buildx` reports "default endpoint not found":
+docker build -f deploy/images/fathom-core.Dockerfile    -t fathom-core:latest    .
+docker build -f deploy/images/fathom-adapter.Dockerfile -t fathom-adapter:latest .
+docker build -f deploy/images/fathom-views.Dockerfile   -t fathom-views:latest   .
+```
+
+If `docker buildx` is available:
+
+```sh
 docker buildx build -f deploy/images/fathom-core.Dockerfile    -t fathom-core:latest    .
 docker buildx build -f deploy/images/fathom-adapter.Dockerfile -t fathom-adapter:latest .
 docker buildx build -f deploy/images/fathom-views.Dockerfile   -t fathom-views:latest   .
@@ -91,17 +100,33 @@ Ingest the practice fixture delivery into the core:
 
 ```sh
 # From deploy/compose/
-docker compose run --rm adapter run /delivery /output
+docker compose --profile run run --rm adapter \
+    run /fathom/delivery /fathom/output \
+    --crosswalk-dir crosswalks/mn-dhs \
+    --api-url http://core:8080
 ```
 
 The adapter reads from `fixtures/syn-state/delivery-01/` (mounted read-only at
-`/delivery`) and writes core tables to `./output/` on the host.
+`/fathom/delivery`) and writes core tables to `./output/` on the host.
+
+**Note on volume permissions:** if the `output/` directory on the host was created by
+Docker as root (common on WSL2), add `--user root` to the command:
+
+```sh
+docker compose --profile run run --rm --user root adapter \
+    run /fathom/delivery /fathom/output \
+    --crosswalk-dir crosswalks/mn-dhs \
+    --api-url http://core:8080
+```
 
 To ingest a different delivery:
 
 ```sh
 DELIVERY_DIR=/path/to/delivery OUTPUT_DIR=/path/to/output \
-    docker compose run --rm adapter run /delivery /output
+    docker compose --profile run run --rm adapter \
+    run /fathom/delivery /fathom/output \
+    --crosswalk-dir crosswalks/mn-dhs \
+    --api-url http://core:8080
 ```
 
 ---
