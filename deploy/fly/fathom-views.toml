@@ -1,13 +1,15 @@
 app = "fathom-views"
 primary_region = "iad"
 
-[build]
-  dockerfile = "../../deploy/images/fathom-views.Dockerfile"
-  # Build context is the repo root (run `fly deploy` from repo root)
+# Run `fly deploy` from the repository root:
+#   fly deploy --config deploy/fly/fathom-views.toml \
+#              --dockerfile deploy/images/fathom-views.Dockerfile
+#
+# The build context must be the repo root so COPY views/ and COPY deploy/images/ work.
 
 [env]
-  # Internal Fly.io DNS resolves to the fathom-core app in the same org.
-  FATHOM_CORE_URL             = "http://fathom-core.internal:8080"
+  # Fly.io private networking resolves fathom-core.internal within the same org.
+  FATHOM_CORE_URL              = "http://fathom-core.internal:8080"
   NGINX_ENVSUBST_TEMPLATE_VARS = "FATHOM_CORE_URL"
 
 [http_service]

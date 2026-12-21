@@ -39,13 +39,18 @@ RUN groupadd --gid 1001 fathom && \
 COPY --from=build --chown=fathom:fathom \
     /build/api/target/scala-3.3.3/fathom-core.jar /app/fathom-core.jar
 
+# Bake synthetic fixtures into the image so /snapshot works without a volume mount.
+# These are small synthetic files; no real data (DR-7, rule 2 in CLAUDE.md).
+COPY --chown=fathom:fathom fixtures/syn-state/ /fathom/fixtures/
+
 USER fathom
 WORKDIR /app
 EXPOSE 8080
 
 ENV FATHOM_PORT=8080 \
     FATHOM_MANIFEST_VERSION=unset \
-    FATHOM_DATA_VERSION=unset
+    FATHOM_DATA_VERSION=unset \
+    FATHOM_MANIFEST_PATH=/fathom/fixtures/manifest-demo.yaml
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
     CMD wget -qO- "http://localhost:${FATHOM_PORT}/fingerprint" > /dev/null 2>&1 || exit 1

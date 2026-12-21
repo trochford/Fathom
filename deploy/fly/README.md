@@ -13,27 +13,31 @@ Both apps use `auto_stop_machines = true` so they scale to zero when idle (~$0 a
 
 - [flyctl](https://fly.io/docs/flyctl/install/) installed and authenticated (`fly auth login`)
 - An organization with two app names available: `fathom-core` and `fathom-views`
-- Build context is the **repository root** for both apps
+- All commands run from the **repository root** (the build context must be the repo root so `COPY fixtures/syn-state/` and `COPY views/` resolve correctly)
 
 ## First deploy
 
-Run these commands from the repository root:
-
 ```sh
-# 1. Create the core app (runs the Scala API)
-fly apps create fathom-core --org <your-org>
-fly deploy --config deploy/fly/fathom-core.toml --dockerfile deploy/images/fathom-core.Dockerfile
+# 1. Create the apps
+fly apps create fathom-core
+fly apps create fathom-views
 
-# 2. Create the views app (nginx + static bundle, proxies to core)
-fly apps create fathom-views --org <your-org>
-fly deploy --config deploy/fly/fathom-views.toml --dockerfile deploy/images/fathom-views.Dockerfile
+# 2. Deploy core (Scala API + baked-in fixtures)
+fly deploy \
+  --config deploy/fly/fathom-core.toml \
+  --dockerfile deploy/images/fathom-core.Dockerfile
+
+# 3. Deploy views (nginx static bundle, proxies /api/ to core)
+fly deploy \
+  --config deploy/fly/fathom-views.toml \
+  --dockerfile deploy/images/fathom-views.Dockerfile
 ```
 
 After both are deployed, open `https://fathom-views.fly.dev` in a browser.
 
 ## How the proxy works
 
-The views nginx conf template is processed at container startup:
+The nginx template is processed at container startup with:
 
 ```
 FATHOM_CORE_URL=http://fathom-core.internal:8080
@@ -41,14 +45,20 @@ FATHOM_CORE_URL=http://fathom-core.internal:8080
 
 Fly.io's [private networking](https://fly.io/docs/networking/private-networking/) resolves `fathom-core.internal` to the core app within the same organization. The browser fetches `/api/snapshot`; nginx strips `/api` and forwards to `http://fathom-core.internal:8080/snapshot`.
 
+The core app is also publicly reachable at `https://fathom-core.fly.dev` (useful for curl debugging).
+
 ## Redeploying after a code change
 
 ```sh
-# Redeploy core (new Scala code or /snapshot fixture)
-fly deploy --config deploy/fly/fathom-core.toml --dockerfile deploy/images/fathom-core.Dockerfile
+# Redeploy core (Scala code, fixture, or Dockerfile change)
+fly deploy \
+  --config deploy/fly/fathom-core.toml \
+  --dockerfile deploy/images/fathom-core.Dockerfile
 
-# Redeploy views (new TypeScript or CSS)
-fly deploy --config deploy/fly/fathom-views.toml --dockerfile deploy/images/fathom-views.Dockerfile
+# Redeploy views (TypeScript, CSS, or nginx template change)
+fly deploy \
+  --config deploy/fly/fathom-views.toml \
+  --dockerfile deploy/images/fathom-views.Dockerfile
 ```
 
 ## Logs and health
@@ -57,6 +67,17 @@ fly deploy --config deploy/fly/fathom-views.toml --dockerfile deploy/images/fath
 fly logs --app fathom-core
 fly logs --app fathom-views
 fly status --app fathom-core
+fly status --app fathom-views
 ```
 
-The core app exposes `GET /fingerprint` which returns the release tag and version info.
+The core exposes `GET /fingerprint` which returns the release tag and version info:
+
+```sh
+curl https://fathom-core.fly.dev/fingerprint
+```
+
+## App name conflicts
+
+Fly.io app names are globally unique. If `fathom-core` or `fathom-views` are taken,
+choose alternatives (e.g. `fathom-demo-core`) and update the `app =` line in each
+`.toml` and `FATHOM_CORE_URL` in `fathom-views.toml`.
