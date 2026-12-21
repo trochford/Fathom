@@ -478,7 +478,7 @@ class RunEngineTest extends FunSuite:
     }
   }
 
-  // K-3/K-5/S12: P-WAGE has K-3 and K-5 warnings (wage $17.00 > range; draws from adjacent)
+  // K-3/K-5/S12: P-WAGE has K-3 and K-5 warnings (wage $17.40 > range; draws from adjacent)
   test("S12 P-WAGE has K-3 OutOfRange and K-5 SharedPool warnings") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
     val wagePlan = runResult.plans.find(_.plan.planId == "P-WAGE").get

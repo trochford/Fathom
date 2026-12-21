@@ -171,10 +171,10 @@ object RunEngine:
 
   val PLAN_WAGE: Plan = Plan(
     planId = "P-WAGE",
-    description = "Subsidy expansion plus 15% wage supplement above 2023 median ($17.00/hr)",
+    description = "Subsidy expansion plus 15% wage supplement above 2024 median ($17.40/hr)",
     interventions = Vector(
       "Expand CCAP eligibility to 85% SMI",
-      "Wage supplement: 15% above 2023 CCARE median ($17.00/hr)",
+      "Wage supplement: 15% above 2024 CCARE median ($17.40/hr)",
       "Funded apprenticeship pipeline"
     ),
     horizon = 3
@@ -194,7 +194,7 @@ object RunEngine:
   // Proposed wages by plan (see plans.yaml)
   private val WAGE_STATUS_QUO = WageProposal(15.13, "USD/hr", Provenance.Measured)
   private val WAGE_SUBSIDY    = WageProposal(15.13, "USD/hr", Provenance.Measured)
-  private val WAGE_WAGE       = WageProposal(17.00, "USD/hr", Provenance.Stipulated)
+  private val WAGE_WAGE       = WageProposal(17.40, "USD/hr", Provenance.Stipulated)
   private val WAGE_PARITY     = WageProposal(21.45, "USD/hr", Provenance.Measured)
 
   // Eligible sectors per plan (determines which pools used for A-WORKFORCE-BEYOND-PAY)
@@ -220,7 +220,7 @@ object RunEngine:
   // Used to compute the switching ceiling for A-WORKFORCE-BEYOND-PAY.
   // Source: SYN_SEC_LABOR_QTR.txt + SYN_OCC_WAGE_YR.txt (2024 headcounts).
   private val ADJACENT_WORKERS_WAGE: Int =
-    267 + 177 // ELDER+DISABILITY, 2024 headcount, wage $14.58 <= $17.00
+    267 + 177 // ELDER+DISABILITY, 2024 headcount, wage $14.58 <= $17.40
   private val ADJACENT_WORKERS_PARITY: Int =
     267 + 177 + 889 // +K12 (wage $21.45 <= $21.45), 2024 headcount
 
