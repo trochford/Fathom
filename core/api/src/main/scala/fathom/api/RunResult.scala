@@ -143,13 +143,15 @@ final case class ResearchMenuEntry(
 final case class FramingObjective(
     id: String,
     label: String,
-    statement: String
+    statement: String,
+    technical: Option[String] = None
 )
 
 final case class FramingFactorRaised(
     factor: String,
     placement: String, // "core" | "connected_system" | "held_fixed_and_screened" | "out_of_scope" | "measurement_gap" | "core_constraint"
-    reason: String
+    reason: String,
+    technical: Option[String] = None
 )
 
 final case class FramingPartyView(
@@ -160,7 +162,8 @@ final case class FramingPartyView(
     causalAccountAdmitted: Boolean,
     objectives: Vector[FramingObjective],
     factorsRaised: Vector[FramingFactorRaised],
-    ratifiedBy: String
+    ratifiedBy: String,
+    technical: Option[String] = None
 )
 
 final case class DisputeEntry(
@@ -169,6 +172,7 @@ final case class DisputeEntry(
     label: String,
     parties: Vector[String],
     description: String,
+    technical: Option[String] = None,
     currentState: String, // "live" | "not_yet_swept" | "swept_not_arbitrated" | "resolved"
     researchOpportunity: Option[String] // links to RO-* id
 )
@@ -177,7 +181,8 @@ final case class FactorPlacementEntry(
     factor: String,
     raisedBy: String,
     placement: String,
-    reason: String
+    reason: String,
+    technical: Option[String] = None
 )
 
 final case class FramingCommonGround(

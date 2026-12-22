@@ -53,6 +53,7 @@ export const PLACEMENT_NAMES: Record<string, string> = {
   connected_system: "treated as a linked system",
   measurement_gap: "not measured yet",
   out_of_scope: "out of scope",
+  core_constraint: "constraint in the analysis core",
 };
 
 export const DISPUTE_KIND_NAMES: Record<string, string> = {
@@ -81,6 +82,34 @@ export const PARTY_ROLE_NAMES: Record<string, string> = {
   family_advocacy: "family advocacy",
 };
 
+export const VALIDITY_NAMES: Record<string, string> = {
+  Current: "Current",
+  Aging: "Aging",
+  UnderReassessment: "Under reassessment",
+  Stale: "Stale",
+};
+
+export const CAUSAL_ACCOUNT_NAMES: Record<string, string> = {
+  compensation: "Compensation",
+  take_up: "Take-up",
+  fit_and_durability: "Fit and durability",
+};
+
+export const OBJECTIVE_LABEL_NAMES: Record<string, string> = {
+  provider_viability: "Provider viability",
+  compensation: "Compensation",
+  families_served_per_dollar: "Families served per dollar",
+  regional_equity: "Regional equity",
+  schedule_fit: "Schedule fit",
+  arrangement_stability: "Arrangement stability",
+};
+
+export const DISPUTE_LABEL_NAMES: Record<string, string> = {
+  take_up_vs_compensation: "Take-up vs compensation",
+  fit_vs_take_up: "Fit vs take-up",
+  provider_viability_vs_family_access: "Provider viability vs family access",
+};
+
 const ALL_DICTS: Record<string, Record<string, string>> = {
   plan: PLAN_NAMES,
   explanation: EXPLANATION_NAMES,
@@ -94,6 +123,10 @@ const ALL_DICTS: Record<string, Record<string, string>> = {
   disputeState: DISPUTE_STATE_NAMES,
   constraintKind: CONSTRAINT_KIND_NAMES,
   partyRole: PARTY_ROLE_NAMES,
+  validity: VALIDITY_NAMES,
+  causalAccount: CAUSAL_ACCOUNT_NAMES,
+  objectiveLabel: OBJECTIVE_LABEL_NAMES,
+  disputeLabel: DISPUTE_LABEL_NAMES,
 };
 
 export function plain(kind: string, code: string): string {

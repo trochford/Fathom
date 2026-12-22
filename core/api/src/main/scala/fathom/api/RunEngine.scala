@@ -998,11 +998,11 @@ object RunEngine:
               "Barriers other than pay are not yet in the records."
           )
         case Misses(_, _, _) =>
-          Vector(s"${plan.planId} misses across all tested accounts and scenarios.")
+          Vector("Staffing misses across all tested accounts and scenarios.")
         case DependsOn(variable, (lo, hi)) =>
           Vector(
-            s"Verdict depends on $variable (range swept: [$lo, $hi]). " +
-              "K-7: sector-switching fraction is an unidentified weight — not estimated."
+            "Verdict depends on how many workers would move in from other care jobs and schools " +
+              s"(the share was swept from $lo to $hi). The share is not in the records."
           )
         case CannotTellYet(limits) =>
           limits.map(l => s"Collect data: $l")

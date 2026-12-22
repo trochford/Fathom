@@ -416,18 +416,21 @@ object Json:
   // ── FR-L, S11: Rival framings ─────────────────────────────────────────────
 
   private def encodeFramingObjective(o: FramingObjective): String =
+    val techJson = o.technical.fold("")(t => s""", "technical": "${escape(t)}"""")
     s"""{"id": "${escape(o.id)}", "label": "${escape(o.label)}", "statement": "${escape(
         o.statement
-      )}"}"""
+      )}"$techJson}"""
 
   private def encodeFramingFactorRaised(f: FramingFactorRaised): String =
+    val techJson = f.technical.fold("")(t => s""", "technical": "${escape(t)}"""")
     s"""{"factor": "${escape(f.factor)}", "placement": "${escape(
         f.placement
-      )}", "reason": "${escape(f.reason)}"}"""
+      )}", "reason": "${escape(f.reason)}"$techJson}"""
 
   private def encodeFramingPartyView(p: FramingPartyView): String =
-    val objs    = p.objectives.map(encodeFramingObjective).mkString("[", ", ", "]")
-    val factors = p.factorsRaised.map(encodeFramingFactorRaised).mkString("[", ", ", "]")
+    val objs     = p.objectives.map(encodeFramingObjective).mkString("[", ", ", "]")
+    val factors  = p.factorsRaised.map(encodeFramingFactorRaised).mkString("[", ", ", "]")
+    val techJson = p.technical.fold("")(t => s""",\n    "technical": "${escape(t)}"""")
     s"""{
        |    "partyId": "${escape(p.partyId)}",
        |    "partyRole": "${escape(p.partyRole)}",
@@ -436,28 +439,30 @@ object Json:
        |    "causalAccountAdmitted": ${p.causalAccountAdmitted},
        |    "objectives": $objs,
        |    "factorsRaised": $factors,
-       |    "ratifiedBy": "${escape(p.ratifiedBy)}"
+       |    "ratifiedBy": "${escape(p.ratifiedBy)}"$techJson
        |  }""".stripMargin
 
   private def encodeDisputeEntry(d: DisputeEntry): String =
-    val parties = d.parties.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
-    val ro      = d.researchOpportunity.map(s => s""""${escape(s)}"""").getOrElse("null")
+    val parties  = d.parties.map(s => s""""${escape(s)}"""").mkString("[", ", ", "]")
+    val ro       = d.researchOpportunity.map(s => s""""${escape(s)}"""").getOrElse("null")
+    val techJson = d.technical.fold("")(t => s""",\n    "technical": "${escape(t)}"""")
     s"""{
        |    "disputeId": "${escape(d.disputeId)}",
        |    "kind": "${escape(d.kind)}",
        |    "label": "${escape(d.label)}",
        |    "parties": $parties,
-       |    "description": "${escape(d.description)}",
+       |    "description": "${escape(d.description)}"$techJson,
        |    "currentState": "${escape(d.currentState)}",
        |    "researchOpportunity": $ro
        |  }""".stripMargin
 
   private def encodeFactorPlacementEntry(fp: FactorPlacementEntry): String =
+    val techJson = fp.technical.fold("")(t => s""",\n    "technical": "${escape(t)}"""")
     s"""{
        |    "factor": "${escape(fp.factor)}",
        |    "raisedBy": "${escape(fp.raisedBy)}",
        |    "placement": "${escape(fp.placement)}",
-       |    "reason": "${escape(fp.reason)}"
+       |    "reason": "${escape(fp.reason)}"$techJson
        |  }""".stripMargin
 
   private def encodeFramingResult(fr: FramingResult): String =
