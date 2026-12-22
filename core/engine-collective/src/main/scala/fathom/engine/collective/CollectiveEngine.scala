@@ -74,7 +74,8 @@ def staffCeiling(
   val sectorDesc =
     if workerPools.size <= 1 then "child care workers only"
     else {
-      val names = SECTOR_ORDER.filter(workerPools.contains).map(SECTOR_PLAIN.getOrElse(_, "workers"))
+      val names =
+        SECTOR_ORDER.filter(workerPools.contains).map(SECTOR_PLAIN.getOrElse(_, "workers"))
       names.length match
         case 0 => "workers"
         case 1 => names.head + " workers"
