@@ -1,0 +1,359 @@
+{
+  "watermark": {
+    "syntheticFlag": true,
+    "assumptionsVersion": "1.0",
+    "dataVersion": "delivery-01",
+    "evidenceCutoff": "2024-06-30",
+    "coreVersion": "0.1.0-SNAPSHOT"
+  },
+  "sweepResult": {
+    "verdict": {"type": "Misses", "reason": "Upper bound below target in all 4 cells", "upperBound": 17, "target": 359},
+    "coreVersion": "0.1.0-SNAPSHOT",
+    "manifestVersion": "1.0",
+    "dataVersion": "delivery-01"
+  },
+  "claims": [{"claimId": "C-001", "warrantState": "CapacityBounded", "validityState": "Current", "evidenceCutoff": "2024-06-30", "registeredAt": "1970-01-01T00:00:00Z", "dependencies": {"claimId": "C-001", "dependsOn": [{"type": "measurement", "datasetId": "SYN_SEC_LABOR_QTR", "fieldId": "EMPL_AVG"}, {"type": "measurement", "datasetId": "SYN_OCC_WAGE_YR", "fieldId": "MED_HRLY"}, {"type": "rule", "ruleDocId": "SYN_RULE_RATIO", "ruleSection": "R000006 v2"}]}}],
+  "warnings": [{"type": "OutOfRange", "warningId": "K3-pay-P-WAGE", "description": "Proposed pay of $17.40 an hour is above the range ($13.75–$15.13) in the records.", "triggerCard": {"indicator": "Proposed pay of $17.40 an hour", "threshold": "Pay of $13.75–$15.13 an hour in the records", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Proposed pay of $17.40 is above any in the records ($13.75–$15.13). Rule K-3."}, "historicalRange": [13.75, 15.13], "projectedValue": 17.4},
+    {"type": "SharedPool", "warningId": "K5-ChildCare-ElderCare-DisabilityCare", "description": "Child care workers share a workforce with elder care (NAICS 623110) and disability care (NAICS 624120). Plans drawing from adjacent sectors may over-count available capacity if those sectors face simultaneous demand growth. Source: SYN_SEC_LABOR_QTR.txt (SD-2); SYN_OCC_WAGE_YR.txt (wage comparison).", "triggerCard": {"indicator": "Supply from child care and adjoining sectors", "threshold": "Any plan drawing workers from more than one sector", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Workers are counted once; plans drawing from adjacent sectors may face a smaller pool if those sectors also grow. Rule K-5."}, "affectedSectors": ["ChildCare", "ElderCare", "DisabilityCare"]},
+    {"type": "ChoiceSetChange", "warningId": "K1-P-PARITY-credentialed care workers", "description": "Plan P-PARITY changes choice set for credentialed care workers: 1 added, 0 removed.", "triggerCard": {"indicator": "Jobs open to credentialed care workers", "threshold": "Any change from baseline", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "New job options are recorded before testing. Rule K-1."}, "actorType": "credentialed care workers", "addedOptions": ["K12-LT"], "removedOptions": []},
+    {"type": "HiddenAttribute", "warningId": "K2-P-PARITY-hours, calendar and workload", "description": "Plan P-PARITY may narrow the gap on 'hours, calendar and workload', which is not measured in the available data. Historical variation recorded; other attributes did not vary enough to separate the effect.", "triggerCard": {"indicator": "Records for hours, calendar and workload", "threshold": "Any plan effect claimed on this attribute", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Not in the records; not assumed to be zero. Rule K-2."}, "attributeLabel": "hours, calendar and workload", "planId": "P-PARITY"},
+    {"type": "OutOfRange", "warningId": "K3-pay-P-PARITY", "description": "Proposed pay of $21.45 an hour is above the range ($13.75–$15.13) in the records.", "triggerCard": {"indicator": "Proposed pay of $21.45 an hour", "threshold": "Pay of $13.75–$15.13 an hour in the records", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Proposed pay of $21.45 is above any in the records ($13.75–$15.13). Rule K-3."}, "historicalRange": [13.75, 15.13], "projectedValue": 21.45},
+    {"type": "SharedPool", "warningId": "K5-ChildCare-ElderCare-DisabilityCare-PreK", "description": "P-PARITY draws workers from child care, elder care (NAICS 623110), disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). Simultaneous demand growth in any adjacent sector would reduce the pool available to child care. Source: SYN_SEC_LABOR_QTR.txt; SYN_CRED_ELIGIBILITY.txt.", "triggerCard": {"indicator": "Supply from child care and adjoining sectors", "threshold": "Any plan drawing workers from more than one sector", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Workers are counted once; plans drawing from adjacent sectors may face a smaller pool if those sectors also grow. Rule K-5."}, "affectedSectors": ["ChildCare", "ElderCare", "DisabilityCare", "PreK"]}],
+  "possibilityMap": {
+    "question": "Can each plan reach 2,500 net new staffed child care slots by the end of a 3-year horizon?",
+    "questioner": "SYN Legislature Workforce Study Committee (synthetic state)",
+    "staffFloor": 359,
+    "staffCeiling": 17,
+    "staffFloorConditions": ["today's mix of ages (shares of licensed places)", "staff-to-child ratio rules in force since 2018", "2,500 more staffed places"],
+    "staffCeilingConditions": ["child care workers only", "best growth in any 3 years, 2020–2024", "pay of $15.13 an hour"],
+    "baselinePlanId": "P-SUBSIDY",
+    "baselinePlanDescription": "Subsidy expansion only (expand CCAP eligibility to 85% SMI)",
+    "targetSlots": 2500,
+    "horizonYears": 3.0
+  },
+  "measurementDefinitions": [{"definitionId": "DEF-STAFFED", "outcomeLabel": "staffed child-care slot", "floor": 359, "verdictForWagePlan": {"type": "DependsOn", "variable": "sector-switching-fraction", "range": [0.0, 0.8]}, "thresholdNote": "DEF-STAFFED floor=359. P-PARITY DependsOn sector-switching-fraction θ > 0.215 (organic growth=73, adjacent pool=1333).", "ratifiedBy": "Tim Rochford", "ratifiedAt": "2026-12-20"},
+    {"definitionId": "DEF-LICENSED", "outcomeLabel": "licensed child-care slot", "floor": 252, "verdictForWagePlan": {"type": "DependsOn", "variable": "sector-switching-fraction", "range": [0.0, 0.8]}, "thresholdNote": "DEF-LICENSED floor=252 (opening ratio 1:10). P-PARITY DependsOn θ > 0.134. Gap of 107 workers = rooms closed for staffing.", "ratifiedBy": "Tim Rochford", "ratifiedAt": "2026-12-20"}],
+  "optionScreen": {
+    "plans": [{
+    "plan": {"planId": "P-STATUS-QUO", "description": "Status quo — no new intervention", "horizon": 3},
+    "verdict": {"type": "Misses", "reason": "Upper bound below target in all 4 cells", "upperBound": 17, "target": 359},
+    "warrantState": "CapacityBounded",
+    "reachStatement": "At most 17.0 staff would be available against 359 needed at today's mix of ages.",
+    "conditions": ["today's mix of ages (shares of licensed places)", "staff-to-child ratio rules in force since 2018", "2,500 more staffed places", "child care workers only", "best growth in any 3 years, 2020–2024", "pay of $15.13 an hour"],
+    "accountResults": [{"accountId": "A-WORKFORCE-PAY", "description": "Workforce compensation account: organic net growth in sectors whose current wage is at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.", "floor": 359, "ceiling": 17, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 17, "target": 359}, "isConsensus": true},
+      {"accountId": "A-WORKFORCE-BEYOND-PAY", "description": "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.", "floor": 359, "ceiling": 17, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 17, "target": 359}, "isConsensus": false}],
+    "costOfWaiting": null,
+    "actionItems": ["Current trajectory falls short by 342 staff. Credential training typically takes 18–24 months. Barriers other than pay are not yet in the records."],
+    "dependsOnTriggerCard": null,
+    "warnings": []
+  },
+    {
+    "plan": {"planId": "P-SUBSIDY", "description": "Subsidy expansion only (expand CCAP eligibility to 85% SMI)", "horizon": 3},
+    "verdict": {"type": "Misses", "reason": "Upper bound below target in all 4 cells", "upperBound": 17, "target": 359},
+    "warrantState": "CapacityBounded",
+    "reachStatement": "At most 17.0 staff would be available against 359 needed at today's mix of ages.",
+    "conditions": ["today's mix of ages (shares of licensed places)", "staff-to-child ratio rules in force since 2018", "2,500 more staffed places", "child care workers only", "best growth in any 3 years, 2020–2024", "pay of $15.13 an hour"],
+    "accountResults": [{"accountId": "A-WORKFORCE-PAY", "description": "Workforce compensation account: organic net growth in sectors whose current wage is at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.", "floor": 359, "ceiling": 17, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 17, "target": 359}, "isConsensus": true},
+      {"accountId": "A-WORKFORCE-BEYOND-PAY", "description": "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.", "floor": 359, "ceiling": 17, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 17, "target": 359}, "isConsensus": false}],
+    "costOfWaiting": null,
+    "actionItems": ["P-SUBSIDY misses across all tested accounts and scenarios."],
+    "dependsOnTriggerCard": null,
+    "warnings": []
+  },
+    {
+    "plan": {"planId": "P-WAGE", "description": "Subsidy expansion plus 15% wage supplement above 2024 median ($17.40/hr)", "horizon": 3},
+    "verdict": {"type": "CannotTellYet", "openLimits": ["Training records don't link completions to plan-funded places, so the training route can't be counted."]},
+    "warrantState": "CapacityBounded",
+    "reachStatement": "Open measurement gaps prevent a verdict on at least one account. Applies to the child care target only. Other care sectors and schools hire from the same workers.",
+    "conditions": ["today's mix of ages (shares of licensed places)", "staff-to-child ratio rules in force since 2018", "2,500 more staffed places", "3 sectors", "best growth in any 3 years, 2020–2024", "pay of $17.40 an hour"],
+    "accountResults": [{"accountId": "A-WORKFORCE-PAY", "description": "Workforce compensation account: organic net growth in sectors whose current wage is at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.", "floor": 359, "ceiling": 37, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 37, "target": 359}, "isConsensus": true},
+      {"accountId": "A-WORKFORCE-BEYOND-PAY", "description": "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.", "floor": 359, "ceiling": 37, "verdict": {"type": "CannotTellYet", "openLimits": ["Training records don't link completions to plan-funded places, so the training route can't be counted."]}, "isConsensus": false}],
+    "costOfWaiting": null,
+    "actionItems": ["Collect data: Training records don't link completions to plan-funded places, so the training route can't be counted."],
+    "dependsOnTriggerCard": null,
+    "warnings": [{"type": "OutOfRange", "warningId": "K3-pay-P-WAGE", "description": "Proposed pay of $17.40 an hour is above the range ($13.75–$15.13) in the records.", "triggerCard": {"indicator": "Proposed pay of $17.40 an hour", "threshold": "Pay of $13.75–$15.13 an hour in the records", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Proposed pay of $17.40 is above any in the records ($13.75–$15.13). Rule K-3."}, "historicalRange": [13.75, 15.13], "projectedValue": 17.4},
+      {"type": "SharedPool", "warningId": "K5-ChildCare-ElderCare-DisabilityCare", "description": "Child care workers share a workforce with elder care (NAICS 623110) and disability care (NAICS 624120). Plans drawing from adjacent sectors may over-count available capacity if those sectors face simultaneous demand growth. Source: SYN_SEC_LABOR_QTR.txt (SD-2); SYN_OCC_WAGE_YR.txt (wage comparison).", "triggerCard": {"indicator": "Supply from child care and adjoining sectors", "threshold": "Any plan drawing workers from more than one sector", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Workers are counted once; plans drawing from adjacent sectors may face a smaller pool if those sectors also grow. Rule K-5."}, "affectedSectors": ["ChildCare", "ElderCare", "DisabilityCare"]}]
+  },
+    {
+    "plan": {"planId": "P-PARITY", "description": "Subsidy plus pre-K pay, credentialed staff only", "horizon": 3},
+    "verdict": {"type": "DependsOn", "variable": "sector-switching-fraction", "range": [0.0, 0.8]},
+    "warrantState": "CapacityBounded",
+    "reachStatement": "Depends on how many workers in other care jobs and schools would move into child care. The records can't say. Applies to the child care target only. Other care sectors and schools hire from the same workers.",
+    "conditions": ["today's mix of ages (shares of licensed places)", "staff-to-child ratio rules in force since 2018", "2,500 more staffed places", "4 sectors", "best growth in any 3 years, 2020–2024", "pay of $21.45 an hour"],
+    "accountResults": [{"accountId": "A-WORKFORCE-PAY", "description": "Workforce compensation account: organic net growth in sectors whose current wage is at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.", "floor": 359, "ceiling": 73, "verdict": {"type": "Misses", "reason": "Upper bound below target in all 2 cells", "upperBound": 73, "target": 359}, "isConsensus": true},
+      {"accountId": "A-WORKFORCE-BEYOND-PAY", "description": "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.", "floor": 359, "ceiling": 73, "verdict": {"type": "DependsOn", "variable": "sector-switching-fraction", "range": [0.0, 0.8]}, "isConsensus": false}],
+    "costOfWaiting": null,
+    "actionItems": ["Verdict depends on sector-switching-fraction (range swept: [0.0, 0.8]). K-7: sector-switching fraction is an unidentified weight — not estimated."],
+    "dependsOnTriggerCard": {"indicator": "Share of workers in other care jobs and schools moving into child care", "threshold": "Watch for a measured share; the records can't say yet", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "No size estimate. K-7 prohibits estimating unidentified weights."},
+    "warnings": [{"type": "ChoiceSetChange", "warningId": "K1-P-PARITY-credentialed care workers", "description": "Plan P-PARITY changes choice set for credentialed care workers: 1 added, 0 removed.", "triggerCard": {"indicator": "Jobs open to credentialed care workers", "threshold": "Any change from baseline", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "New job options are recorded before testing. Rule K-1."}, "actorType": "credentialed care workers", "addedOptions": ["K12-LT"], "removedOptions": []},
+      {"type": "HiddenAttribute", "warningId": "K2-P-PARITY-hours, calendar and workload", "description": "Plan P-PARITY may narrow the gap on 'hours, calendar and workload', which is not measured in the available data. Historical variation recorded; other attributes did not vary enough to separate the effect.", "triggerCard": {"indicator": "Records for hours, calendar and workload", "threshold": "Any plan effect claimed on this attribute", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Not in the records; not assumed to be zero. Rule K-2."}, "attributeLabel": "hours, calendar and workload", "planId": "P-PARITY"},
+      {"type": "OutOfRange", "warningId": "K3-pay-P-PARITY", "description": "Proposed pay of $21.45 an hour is above the range ($13.75–$15.13) in the records.", "triggerCard": {"indicator": "Proposed pay of $21.45 an hour", "threshold": "Pay of $13.75–$15.13 an hour in the records", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Proposed pay of $21.45 is above any in the records ($13.75–$15.13). Rule K-3."}, "historicalRange": [13.75, 15.13], "projectedValue": 21.45},
+      {"type": "SharedPool", "warningId": "K5-ChildCare-ElderCare-DisabilityCare-PreK", "description": "P-PARITY draws workers from child care, elder care (NAICS 623110), disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). Simultaneous demand growth in any adjacent sector would reduce the pool available to child care. Source: SYN_SEC_LABOR_QTR.txt; SYN_CRED_ELIGIBILITY.txt.", "triggerCard": {"indicator": "Supply from child care and adjoining sectors", "threshold": "Any plan drawing workers from more than one sector", "reviewDate": "2027-06-30", "linkedClaimIds": ["C-001"], "rationale": "Workers are counted once; plans drawing from adjacent sectors may face a smaller pool if those sectors also grow. Rule K-5."}, "affectedSectors": ["ChildCare", "ElderCare", "DisabilityCare", "PreK"]}]
+  }]
+  },
+  "connectedSectors": {
+  "sectors": ["CCARE", "ELDER", "DISABILITY", "K12"],
+  "sharedAssumption": "No simultaneous demand shock in adjacent sectors (NAICS 623110, 624120, 611110) during 2025–2027 planning horizon. If another sector raises wages or expands simultaneously, available switching workers decline and all plans drawing from the shared pool are affected. Source: SYN_SEC_LABOR_QTR.txt. Provenance: Assumed.",
+  "sectorsDrawnFrom": {"P-STATUS-QUO": ["CCARE"], "P-SUBSIDY": ["CCARE"], "P-WAGE": ["CCARE", "ELDER", "DISABILITY"], "P-PARITY": ["CCARE", "ELDER", "DISABILITY", "K12"]},
+  "sharedStudy": {
+    "studyId": "RO-SWITCHING",
+    "question": "What fraction of ELDER (NAICS 623110), DISABILITY (NAICS 624120) and K12 (NAICS 611110) workers would enter CCARE under the wage offer of each plan?",
+    "informsPlans": ["P-WAGE", "P-PARITY"],
+    "indicativeCost": "$400,000–$600,000: linked survey of workers in adjacent sectors; 12 months. Informs P-WAGE and P-PARITY, which draw from the shared adjacent-sector pool."
+  }
+},
+  "constraintInventory": [{
+    "constraintId": "CON-HOME-PREF",
+    "actor": "Families",
+    "boundQuantity": "Take-up of center-based care",
+    "bindingMechanismType": "InternalGovernance",
+    "claimCeiling": "Directional — preference may change when care options change; not an accounting ceiling (D-5: constraint on choice set, not preference)",
+    "historicalRange": "SYN_HH_SURVEY 2022–2023: 23% of single-schedule households have irregular hours (P1_SCHED_CD=IR); co-varies with awareness but no explicit care-type preference field in available records (DR-6 measurement gap)",
+    "whatRelaxesIt": "Availability of a free or affordable center slot that fits the household's work hours in its region. D-5 sourcing order: map this limit before any preference is inferred.",
+    "relaxationCost": "No direct cost — the constraint relaxes when supply-side conditions change. Preference is not inferred before slots exist (DR-6, D-5).",
+    "isCannotOrWont": "wont",
+    "ratifiedBy": "Tim Rochford",
+    "provenance": "Measured (SYN_HH_SURVEY 2022–2023)"
+  },
+    {
+    "constraintId": "CON-PROV-EXPAND",
+    "actor": "Licensed child care providers",
+    "boundQuantity": "New licensed slots (provider expansion speed)",
+    "bindingMechanismType": "EmpiricalCapacity",
+    "claimCeiling": "CapacityBounded — licensing throughput creates a physical ceiling on expansion speed, independent of demand or willingness (B-3: de jure rule is §119B; de facto constraint is processing capacity)",
+    "historicalRange": "SYN_LIC_APPLICATION.txt 2010–2024: median ~45 days processing per INIT application (RECV_DT to DECISION_DT); approximately 8 new INIT licenses issued per year state-wide",
+    "whatRelaxesIt": "Increase in licensing agency throughput: additional inspector FTEs, digital intake system, or rule streamlining (J-1). Provider non-expansion is traced to this throughput limit, not to unwillingness.",
+    "relaxationCost": "$200,000–$500,000 annually per additional inspector FTE + digital intake; stipulated, ratified 2026-12-20 by Tim Rochford (J-1)",
+    "isCannotOrWont": "cannot",
+    "ratifiedBy": "Tim Rochford",
+    "provenance": "Measured (SYN_LIC_APPLICATION.txt 2010–2024) + Stipulated (cost estimate, ratified 2026-12-20)"
+  }],
+  "researchMenu": {
+    "opportunities": [{
+    "id": "RO-SWITCHING",
+    "rank": 1,
+    "awarenessOrFit": "fit",
+    "concept": "Sector workforce switching into child care",
+    "question": "What fraction of elder care, disability care and K-12 workers would enter child care under each wage offer?",
+    "discriminatingDesign": "Linked survey of workers in adjacent sectors (NAICS 623110, 624120, 611110). Outcomes: stated intent and actual movement at 12 months. Matching variables: wage gap, commute distance, credential overlap. Data: SYN_SEC_LABOR_QTR + SYN_OCC_WAGE_YR + SYN_WFR_PERSON. Informs the unidentified weight sector-switching-fraction theta in P-PARITY and P-WAGE (K-7, S3, S7).",
+    "indicativeCostRange": "$400k–$600k",
+    "durationMonths": 12,
+    "isMeasurementGap": false,
+    "verdicsCouldMove": [{
+    "planId": "P-PARITY",
+    "from": "DependsOn",
+    "to": "Misses",
+    "condition": "If the switching fraction is measured below the staffing threshold, P-PARITY misses under both tested explanations. If it is measured above, staffing no longer rules the plan out, and the verdict stays DependsOn."
+  }],
+    "linkedClaimIds": ["C-001"],
+    "ratifiedBy": "PENDING"
+  },
+    {
+    "id": "RO-PIPELINE",
+    "rank": 2,
+    "awarenessOrFit": "awareness",
+    "concept": "Training pipeline completion and credential attainment rate",
+    "question": "What fraction of workers who enroll in funded child care credential programs complete and obtain employment in child care within the planning horizon?",
+    "discriminatingDesign": "Linked enrollment-to-employment study: match SYN_TRN_ENROLLMENT completion records to SYN_WFR_EMPLOYMENT records using the pseudonymous key. Primary outcome: share of completers employed in NAICS 624410 within 12 months. Secondary outcome: net new staffed slots attributable to pipeline. Comparison group: enrolled but did not complete (non-randomised; use inverse-probability weighting on baseline wage and distance to nearest program). Fills the open limit flagged in P-WAGE CannotTellYet (SYN_TRN_ENROLLMENT: completions present but not linked to plan-funded slots).",
+    "indicativeCostRange": "$200k–$400k",
+    "durationMonths": 9,
+    "isMeasurementGap": false,
+    "verdicsCouldMove": [{
+    "planId": "P-WAGE",
+    "from": "CannotTellYet",
+    "to": "DependsOn",
+    "condition": "If completion-to-employment rate is confirmed, the training completion open limit is closed and P-WAGE moves from CannotTellYet to DependsOn(sector-switching-fraction)."
+  }],
+    "linkedClaimIds": ["C-001"],
+    "ratifiedBy": "PENDING"
+  },
+    {
+    "id": "RO-CLM-GAP",
+    "rank": 3,
+    "awarenessOrFit": null,
+    "concept": "Schedule-fit and workload: child care vs K-12 lead teacher roles",
+    "question": "Do K-12 lead teacher roles (SOC 25-2011) differ from child care lead teacher roles (SOC 39-9011) on schedule-fit and workload dimensions that predict worker choice?",
+    "discriminatingDesign": "New module in the next SYN_JOB_ATTRIBUTE survey wave: add K-12-LT job attribute records for DHRS (daily hours) and CALM (annual calendar months). Compare to existing CC-LT records. No linked outcome required at this stage. Fills measurement gap identified in K-2 warning on P-PARITY (SYN_JOB_ATTRIBUTE has CC-LT DHRS=8/CALM=11; K-12-LT absent).",
+    "indicativeCostRange": "$80k–$160k",
+    "durationMonths": 6,
+    "isMeasurementGap": true,
+    "verdicsCouldMove": [],
+    "linkedClaimIds": ["C-001"],
+    "ratifiedBy": "PENDING"
+  },
+    {
+    "id": "RO-1",
+    "rank": 4,
+    "awarenessOrFit": "awareness",
+    "concept": "Take-up response to wage supplement vs eligibility simplification",
+    "question": "Does a wage supplement that closes the gap between child care worker pay and comparable healthcare aide pay increase staffed capacity more than an equivalent investment in eligibility simplification and outreach?",
+    "discriminatingDesign": "Matched quasi-experiment comparing CCAP take-up and staffed capacity in MN counties with wage-supplement program uptake (EV00000003 counties) versus counties with simplified eligibility rules (processing time below the ST-2 threshold of 30 days). Data: administrative records (SYN_SUB_FAMILY_MONTH, SYN_WFR_EMPLOYMENT) and household surveys (SYN_HH_SURVEY). Matching variables: county size, provider density, baseline take-up rate, baseline wage gap (ST-1).",
+    "indicativeCostRange": "$1.2M–$1.8M",
+    "durationMonths": 18,
+    "isMeasurementGap": false,
+    "verdicsCouldMove": [],
+    "linkedClaimIds": [],
+    "ratifiedBy": "PENDING"
+  },
+    {
+    "id": "RO-2",
+    "rank": 5,
+    "awarenessOrFit": "fit",
+    "concept": "Schedule mismatch and arrangement durability",
+    "question": "Does schedule mismatch between families' work hours and provider operating hours independently predict arrangement churn?",
+    "discriminatingDesign": "Arrangement durability study linking SYN_HH_SURVEY schedule variables (P1_SCHED_CD, P2_SCHED_CD) to SYN_SUB_CHILD_MONTH duration records (AUTH_START_DT, AUTH_END_DT), with a follow-up survey wave capturing schedule-fit satisfaction and care-end reason. Survival model on arrangement duration with schedule-fit indicator (ST-3) and affordability controls.",
+    "indicativeCostRange": "$600k–$900k",
+    "durationMonths": 12,
+    "isMeasurementGap": false,
+    "verdicsCouldMove": [],
+    "linkedClaimIds": [],
+    "ratifiedBy": "PENDING"
+  },
+    {
+    "id": "RO-3",
+    "rank": 6,
+    "awarenessOrFit": "fit",
+    "concept": "Cultural and linguistic match between families and providers",
+    "question": "Does cultural and linguistic match between families and providers independently predict arrangement stability?",
+    "discriminatingDesign": "Standalone module added to the next SD-4 household survey wave. New fields: preferred language of care, cultural match importance rating (5-point), whether current provider matches language preference. Analysis: OLS on arrangement stability with cultural-match indicator alongside schedule-fit and affordability controls.",
+    "indicativeCostRange": "$180k–$280k",
+    "durationMonths": 9,
+    "isMeasurementGap": true,
+    "verdicsCouldMove": [],
+    "linkedClaimIds": [],
+    "ratifiedBy": "PENDING"
+  }]
+  },
+  "framingResult": {
+  "commonGround": {
+    "description": "The staffing exclusion (CapacityBounded warrant) holds under every framing. A subsidy-only plan cannot close the capacity gap within the horizon, by arithmetic on staff, ratios and training time, regardless of which causal account is correct. Every lens opens with this result (S2 scenario).",
+    "warrantClass": "CapacityBounded",
+    "holdsUnder": ["SYN Child Care Providers Association", "SYN Child Care Agency", "SYN Families for Child Care"],
+    "sourceScenario": "S2"
+  },
+  "partyViews": [{
+    "partyId": "SYN Child Care Providers Association",
+    "partyRole": "provider_association",
+    "questionRestated": "Under which conditions does closing the wage gap between child care workers (SOC 39-9011) and comparable healthcare aide roles (SOC 31-1122) to within 5 percent reduce the licensed-to-staffed capacity gap in each service region to below 10 percent within three years?",
+    "causalAccountLabel": "compensation",
+    "causalAccountAdmitted": true,
+    "objectives": [{"id": "obj-pa-1", "label": "provider_viability", "statement": "Share of licensed providers operating at or above 80 percent of licensed capacity (staffed slots / licensed slots >= 0.80)."}, {"id": "obj-pa-2", "label": "compensation", "statement": "Child care worker median hourly wage (SOC 39-9011) at or above 95 percent of SOC 31-1122 regional median in every service region."}],
+    "factorsRaised": [{"factor": "Regulatory burden", "placement": "held_fixed_and_screened", "reason": "Regulatory requirements are held fixed in this analysis horizon. Materiality screen: does not move the S11 verdict given existing constraints."}, {"factor": "Insurance costs", "placement": "out_of_scope", "reason": "Not modeled in core tables; no measurement path in SD-1 through SD-8."}, {"factor": "Subsidy payment delays", "placement": "measurement_gap", "reason": "SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment disbursement timing. The gap is recorded in the measurement_gap table."}],
+    "ratifiedBy": "Tim Rochford"
+  },
+    {
+    "partyId": "SYN Child Care Agency",
+    "partyRole": "state_agency",
+    "questionRestated": "Under which conditions does the share of income-eligible families (<=85 percent SMI under R000008) receiving CCAP rise above 25 percent within three years, with the increase distributed equitably across service regions (Metro:NE/C take-up ratio <= 1.5)?",
+    "causalAccountLabel": "take_up",
+    "causalAccountAdmitted": true,
+    "objectives": [{"id": "obj-agency-1", "label": "families_served_per_dollar", "statement": "Income-eligible families receiving CCAP per million dollars of program expenditure; maximize."}, {"id": "obj-agency-2", "label": "regional_equity", "statement": "Ratio of Metro to NE/C service region take-up rate <= 1.5; measured from SYN_SUB_FAMILY_MONTH x SYN_RULE_ELIG."}],
+    "factorsRaised": [{"factor": "Program integrity", "placement": "core_constraint", "reason": "Binds provider eligibility to participate in CCAP. Modeled as a constraint, not a lever."}, {"factor": "Quality ratings (QRIS / Parent Aware)", "placement": "core", "reason": "QRIS level determines CCAP rate tier in R000007. Already in core; affects both payment rates and provider incentives."}],
+    "ratifiedBy": "Tim Rochford"
+  },
+    {
+    "partyId": "SYN Families for Child Care",
+    "partyRole": "family_advocacy",
+    "questionRestated": "Under which conditions does the share of subsidized families whose care arrangement fits their primary worker's schedule exceed 70 percent, with arrangements lasting at least 6 continuous months, within three years?",
+    "causalAccountLabel": "fit_and_durability",
+    "causalAccountAdmitted": true,
+    "objectives": [{"id": "obj-families-1", "label": "schedule_fit", "statement": "Share of subsidized arrangements (SYN_SUB_CHILD_MONTH) where provider operating schedule covers family primary worker schedule; maximize."}, {"id": "obj-families-2", "label": "arrangement_stability", "statement": "Share of arrangements lasting at least 6 continuous months (AUTH_END_DT minus AUTH_START_DT >= 182 days); maximize."}],
+    "factorsRaised": [{"factor": "Cultural and linguistic match", "placement": "measurement_gap", "reason": "SYN_HH_SURVEY does not capture language of instruction or cultural matching preference. Gap recorded in measurement_gap table."}, {"factor": "Food provision", "placement": "out_of_scope", "reason": "Not modeled; no measurement path."}, {"factor": "Transportation and commute", "placement": "core", "reason": "HH survey COMMUTE_MIN field present. Materiality screen: could move access verdict in NE and C regions. Screened in. Linked to K-3 (OutOfRange warning)."}],
+    "ratifiedBy": "Tim Rochford"
+  }],
+  "disputes": [{
+    "disputeId": "D-1",
+    "kind": "causal",
+    "label": "take_up_vs_compensation",
+    "parties": ["SYN Child Care Providers Association", "SYN Child Care Agency"],
+    "description": "Both the compensation account and the take-up account are live. No current verdict tests the difference between them. A discriminating study would separate them.",
+    "currentState": "live",
+    "researchOpportunity": "RO-1"
+  },
+    {
+    "disputeId": "D-2",
+    "kind": "causal",
+    "label": "fit_vs_take_up",
+    "parties": ["SYN Families for Child Care", "SYN Child Care Agency"],
+    "description": "The fit-and-durability account and the take-up account predict different patterns of arrangement churn by region. From aggregate data alone, the honest verdict is CannotTellYet (DR-9 two-world test).",
+    "currentState": "live",
+    "researchOpportunity": "RO-2"
+  },
+    {
+    "disputeId": "D-3",
+    "kind": "value",
+    "label": "provider_viability_vs_family_access",
+    "parties": ["SYN Child Care Providers Association", "SYN Families for Child Care"],
+    "description": "Provider viability (obj-pa-1) and family access (obj-families-1, obj-families-2) are both legitimate objectives. Evidence cannot settle which matters more. No plan has yet been tested against either party's objectives.",
+    "currentState": "not_yet_swept",
+    "researchOpportunity": null
+  }],
+  "factorPlacements": [{
+    "factor": "Parental leave",
+    "raisedBy": "SYN Families for Child Care",
+    "placement": "connected_system",
+    "reason": "Interacts with child care demand; not modeled in the core tables. Linked to K-5 shared-pool warning if parental leave uptake affects care demand significantly."
+  },
+    {
+    "factor": "Public pre-K and K-12 hiring",
+    "raisedBy": "SYN Child Care Agency",
+    "placement": "core",
+    "reason": "SD-2 tracks leavers from NAICS 624410 to NAICS 611110 via SYN_UI_WAGE. Already in core as a shared-pool variable (K-5 warning)."
+  },
+    {
+    "factor": "Wage parity effect on exits",
+    "raisedBy": "SYN Child Care Providers Association",
+    "placement": "core",
+    "reason": "Weight not identified in SYN_UI_WAGE. Swept over unidentified-weight range theta per K-7. Never estimated; size not reported."
+  },
+    {
+    "factor": "Regulatory burden",
+    "raisedBy": "SYN Child Care Providers Association",
+    "placement": "held_fixed_and_screened",
+    "reason": "Held fixed in analysis horizon. Materiality screen: does not move S11 verdict given existing constraints and three-year horizon."
+  },
+    {
+    "factor": "Insurance costs",
+    "raisedBy": "SYN Child Care Providers Association",
+    "placement": "out_of_scope",
+    "reason": "Not modeled; no measurement path in SD-1 through SD-8."
+  },
+    {
+    "factor": "Subsidy payment delays",
+    "raisedBy": "SYN Child Care Providers Association",
+    "placement": "measurement_gap",
+    "reason": "SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment disbursement timing. Gap recorded in measurement_gap table; linked to H-3."
+  },
+    {
+    "factor": "Program integrity",
+    "raisedBy": "SYN Child Care Agency",
+    "placement": "core",
+    "reason": "Binds provider eligibility for CCAP; already enforced in SYN_SUB_PROVIDER linkage. Modeled as a constraint, not a lever."
+  },
+    {
+    "factor": "Quality ratings (QRIS / Parent Aware)",
+    "raisedBy": "SYN Child Care Agency",
+    "placement": "core",
+    "reason": "QRIS level (SYN_LIC_PROVIDER QRIS_LVL) determines CCAP rate tier in R000007. Already in core; affects both payment rates and provider incentives."
+  },
+    {
+    "factor": "Cultural and linguistic match",
+    "raisedBy": "SYN Families for Child Care",
+    "placement": "measurement_gap",
+    "reason": "SYN_HH_SURVEY does not capture language of instruction or cultural matching preference. Gap recorded in measurement_gap table."
+  },
+    {
+    "factor": "Food provision",
+    "raisedBy": "SYN Families for Child Care",
+    "placement": "out_of_scope",
+    "reason": "Not modeled; no measurement path."
+  },
+    {
+    "factor": "Transportation and commute",
+    "raisedBy": "SYN Families for Child Care",
+    "placement": "core",
+    "reason": "HH survey COMMUTE_MIN field present. Materiality screen: could move access verdict in NE and C regions. Screened in. Linked to K-3 (OutOfRange warning)."
+  }],
+  "ratifiedBy": "Tim Rochford"
+}
+}

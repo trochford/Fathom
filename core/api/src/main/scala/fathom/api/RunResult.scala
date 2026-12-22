@@ -226,5 +226,7 @@ final case class RunResult(
     connectedSectorInfo: SharedWorkerPoolInfo,             // S7: shared worker pool (F-1, F-3)
     constraintInventory: Vector[ConstraintInventoryEntry], // S8: constraint inventory (D-1, D-5)
     researchMenu: Vector[ResearchMenuEntry],               // S9: research menu (H-1, H-2, H-3)
-    framingResult: Option[FramingResult]                   // S11: rival framings (FR-L, L-1–L-10)
+    framingResult: Option[FramingResult],                  // S11: rival framings (FR-L, L-1–L-10)
+    targetSlots: Int,    // sum of SLOT_DELTA (2500) — not yet in manifest as a number
+    horizonYears: Double // from manifest.horizon.years
 )

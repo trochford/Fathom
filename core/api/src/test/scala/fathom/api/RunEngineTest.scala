@@ -423,7 +423,7 @@ class RunEngineTest extends FunSuite:
         w.addedOptions.exists(_.value == "K12-LT"),
         s"K-1 addedOptions must include K12-LT; got ${w.addedOptions.map(_.value)}"
       )
-      assertEquals(w.actorType, "CareWorker-with-BAECE")
+      assertEquals(w.actorType, "credentialed care workers")
     }
   }
 
