@@ -210,12 +210,14 @@ export interface FramingObjective {
   id: string;
   label: string;
   statement: string;
+  technical?: string;
 }
 
 export interface FramingFactorRaised {
   factor: string;
   placement: string; // "core" | "connected_system" | "held_fixed_and_screened" | "out_of_scope" | "measurement_gap" | "core_constraint"
   reason: string;
+  technical?: string;
 }
 
 export interface FramingPartyView {
@@ -227,6 +229,7 @@ export interface FramingPartyView {
   objectives: FramingObjective[];
   factorsRaised: FramingFactorRaised[];
   ratifiedBy: string;
+  technical?: string;
 }
 
 export interface DisputeEntry {
@@ -235,6 +238,7 @@ export interface DisputeEntry {
   label: string;
   parties: string[];
   description: string;
+  technical?: string;
   currentState: string; // "live" | "not_yet_swept" | "swept_not_arbitrated" | "resolved"
   researchOpportunity: string | null;
 }
@@ -244,6 +248,7 @@ export interface FactorPlacementEntry {
   raisedBy: string;
   placement: string;
   reason: string;
+  technical?: string;
 }
 
 export interface FramingCommonGround {

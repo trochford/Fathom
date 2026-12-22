@@ -7,6 +7,7 @@ import {
   STANDING_LINE,
   checkRender,
 } from "../lib/render.js";
+import { plain } from "../lib/plain.js";
 import { linkWarningType } from "./Glossary.js";
 import type { FathomWarning, TriggerCard, Watermark } from "../lib/types.js";
 
@@ -55,9 +56,13 @@ export function renderTriggerCards(data: TriggerCardsData): string {
 
   const dependsOnCards = (data.planTriggerCards ?? [])
     .map((ptc) => {
+      const planPlain = plain("plan", ptc.planId);
+      const headingText = `Depends on — ${planPlain}`;
+      const headingHtml = `Depends on — ${escHtml(planPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(ptc.planId)}</details>`;
       return renderCard({
-        heading: `Depends on — ${ptc.planId}`,
-        badge: ptc.planId,
+        heading: headingText,
+        headingHtml,
+        badge: "",
         description: ptc.planDescription,
         triggerCard: ptc.triggerCard,
         cssClass: "depends-on-trigger-card",

@@ -360,18 +360,18 @@ describe("renderResearchMenu", () => {
     expect(html).toContain("HoldsUp");
   });
 
-  // H-3: measurement gaps appear in separate section
-  it("H-3 measurement gap entry renders in measurement gaps section", () => {
+  // H-3: measurement gap entry renders in merged table with Kind column
+  it("H-3 measurement gap entry renders in merged table as 'Measurement gap'", () => {
     const html = renderResearchMenu({
       opportunities: [makeEntry({ isMeasurementGap: true })],
       watermark: W,
     });
-    expect(html).toContain("Measurement gaps");
-    expect(html).toContain("measurement gap");
+    expect(html).toContain("Measurement gap");
+    expect(html).toContain("What evidence would help");
   });
 
-  // S9: ranked list with both study types and measurement gap
-  it("S9 renders ranked study list with awareness and fit studies and measurement gap", () => {
+  // S9: ranked list with both study types and measurement gap in one merged table
+  it("S9 renders ranked study list with awareness and fit studies and measurement gap in merged table", () => {
     const html = renderResearchMenu({
       opportunities: [
         makeEntry({ id: "RO-1", rank: 1, awarenessOrFit: "fit", concept: "Sector switching study" }),
@@ -380,8 +380,8 @@ describe("renderResearchMenu", () => {
       ],
       watermark: W,
     });
-    expect(html).toContain("Study designs ranked by decision relevance");
-    expect(html).toContain("Measurement gaps");
+    expect(html).toContain("What evidence would help");
+    expect(html).toContain("Kind");
     expect(html).toContain("Sector switching study");
     expect(html).toContain("Pipeline completion study");
     expect(html).toContain("Schedule fit gap");
@@ -1201,7 +1201,7 @@ describe("3.3 banned codes absent from visible text of ruled-out tab", () => {
 describe("3.6 opening screen — plan table and ruled-out card", () => {
   it("warning line appears before the plan table", () => {
     const html = renderApp(fixture, "ruled-out");
-    const warnIdx = html.indexOf("Before testing:");
+    const warnIdx = html.indexOf("Read these results with");
     const tableIdx = html.indexOf('<table class="plan-table">');
     expect(warnIdx).toBeGreaterThan(-1);
     expect(tableIdx).toBeGreaterThan(-1);
@@ -1523,5 +1523,153 @@ describe("renderRivalFramings", () => {
     expect(html).toContain("Disputes between framings");
     expect(html).toContain("SYN Child Care Providers Association");
     expect(html).toContain("SYN Families for Child Care");
+  });
+});
+
+// ── B: banned-code coverage for all 5 main tabs ──────────────────────────────
+
+function bannedCodeViolations(text: string): string[] {
+  const found: string[] = [];
+  const BANNED_STRINGS = [
+    "CapacityBounded", "AccountingExcluded", "MechanismExcluded", "Bounds",
+    "Directional", "Contested", "DependsOn", "CannotTellYet", "HoldsUp",
+    "swept_not_arbitrated", "not_yet_swept", "held_fixed_and_screened",
+    "ChoiceSetChange", "HiddenAttribute", "OutOfRange", "ResponderHeldFixed",
+    "SharedPool", "sector-switching-fraction",
+    "CCARE", "ELDER", "DISABILITY",
+  ];
+  for (const b of BANNED_STRINGS) {
+    if (text.includes(b)) found.push(b);
+  }
+  if (text.includes("SYN_")) found.push("SYN_");
+  if (text.includes("NAICS")) found.push("NAICS");
+  if (/\bSOC\s+\d/.test(text) || /\bSOC\s+\d{2}-/.test(text)) found.push("SOC code");
+  // Plan IDs
+  const planHits = text.match(/\bP-(?:STATUS-QUO|SUBSIDY|WAGE|PARITY)\b/g) ?? [];
+  found.push(...planHits);
+  // K12 standalone (but allow K-12 with hyphen)
+  if (/\bK12\b/.test(text)) found.push("K12");
+  // Requirement IDs (allow K-12)
+  const reqHits = (text.match(/\b(?:A|B|C|D|E|F|G|H|I|J|K|L|DR|NF|SC|S)-\d+\b/g) ?? [])
+    .filter((m) => m !== "K-12");
+  found.push(...reqHits);
+  // Snake_case (all lowercase with underscore, 2+ parts)
+  const snakeHits = (text.match(/\b[a-z]+_[a-z_]+\b/g) ?? []);
+  found.push(...snakeHits);
+  return [...new Set(found)];
+}
+
+const MAIN_TABS: Route[] = ["ruled-out", "plans", "parties", "watch", "studies"];
+
+for (const tab of MAIN_TABS) {
+  describe(`B banned codes absent from visible text of ${tab} tab`, () => {
+    it(`no banned codes in visible text`, () => {
+      const html = renderApp(fixture, tab);
+      const tabHtml = getTabHtml(html, tab);
+      const text = toText(tabHtml);
+      const violations = bannedCodeViolations(text);
+      expect(violations, `banned codes found in ${tab}: ${violations.join(", ")}`).toEqual([]);
+    });
+  });
+}
+
+// ── A1: why cell shows target (359), not gap ──────────────────────────────────
+
+describe("A1 Misses why cell shows target not gap", () => {
+  it("why cell for Misses plans shows 'Needs 359 more staff'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("Needs 359 more staff");
+  });
+
+  it("why cell does not show raw gap number 342 without context", () => {
+    // 342 appears only in the bar chart gap line, not in the why cell
+    const html = renderApp(fixture, "ruled-out");
+    // "Needs 359 more staff" is in the why cell; "342" is only in the bar gap
+    expect(html).toContain("Needs 359 more staff");
+    expect(html).not.toContain("Needs 342");
+  });
+});
+
+// ── C1: shared conditions line ────────────────────────────────────────────────
+
+describe("C1 shared conditions line", () => {
+  it("shared conditions line appears above plan table", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("All findings assume:");
+  });
+
+  it("shared conditions include the common staffing conditions", () => {
+    const html = renderApp(fixture, "ruled-out");
+    const text = toText(html);
+    expect(text).toContain("today's mix of ages");
+    expect(text).toContain("staff-to-child ratio rules in force since 2018");
+  });
+
+  it("shared conditions line appears before plan table", () => {
+    const html = renderApp(fixture, "ruled-out");
+    const sharedIdx = html.indexOf("All findings assume:");
+    const tableIdx = html.indexOf('<table class="plan-table">');
+    expect(sharedIdx).toBeGreaterThan(-1);
+    expect(sharedIdx).toBeLessThan(tableIdx);
+  });
+});
+
+// ── C3: verdict summary ───────────────────────────────────────────────────────
+
+describe("C3 verdict summary", () => {
+  it("verdict summary mentions ruled out plans", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("ruled out by staffing");
+  });
+
+  it("SCOPE_NOTICE appears on the opened screen", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("These results test staffing only");
+  });
+});
+
+// ── C4: warning line format ───────────────────────────────────────────────────
+
+describe("C4 warning line format", () => {
+  it("warning line uses 'Read these results with N caution(s)' format", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toMatch(/Read these results with \w+ caution/);
+  });
+
+  it("warning line no longer says 'Before testing:'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).not.toContain("Before testing:");
+  });
+});
+
+// ── D: research menu — merged table with Kind column ─────────────────────────
+
+describe("D research menu table", () => {
+  it("tab label is 'What evidence would help'", () => {
+    const html = renderApp(fixture, "studies");
+    expect(html).toContain("What evidence would help");
+  });
+
+  it("merged table has Kind column", () => {
+    const html = renderApp(fixture, "studies");
+    expect(html).toContain("Kind");
+  });
+
+  it("table rows show 'Study' or 'Measurement gap' in Kind column", () => {
+    const html = renderApp(fixture, "studies");
+    expect(html).toContain("Study");
+    expect(html).toContain("Measurement gap");
+  });
+
+  it("empty verdicsCouldMove shows 'Not yet linked to any finding'", () => {
+    const html = renderApp(fixture, "studies");
+    expect(html).toContain("Not yet linked to any finding");
+  });
+
+  it("Could change column uses plain plan names not plan IDs", () => {
+    const tabHtml = getTabHtml(renderApp(fixture, "studies"), "studies");
+    const text = toText(tabHtml);
+    expect(text).not.toContain("P-PARITY");
+    expect(text).not.toContain("P-WAGE");
   });
 });

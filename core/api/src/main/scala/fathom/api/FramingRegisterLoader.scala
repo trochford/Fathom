@@ -64,7 +64,8 @@ object FramingRegisterLoader:
       FramingObjective(
         id = getStr(om, "id"),
         label = getStr(om, "label"),
-        statement = getStr(om, "statement")
+        statement = getStr(om, "statement"),
+        technical = getOptStr(om, "technical")
       )
     }
     val factors = getArr(d, "factorsRaised").map { fv =>
@@ -72,7 +73,8 @@ object FramingRegisterLoader:
       FramingFactorRaised(
         factor = getStr(fm, "factor"),
         placement = getStr(fm, "placement"),
-        reason = getStr(fm, "reason")
+        reason = getStr(fm, "reason"),
+        technical = getOptStr(fm, "technical")
       )
     }
     FramingPartyView(
@@ -83,7 +85,8 @@ object FramingRegisterLoader:
       causalAccountAdmitted = getBool(d, "causalAccountAdmitted"),
       objectives = objs,
       factorsRaised = factors,
-      ratifiedBy = rb
+      ratifiedBy = rb,
+      technical = getOptStr(d, "technical")
     )
 
   private def parseDispute(v: JV): DisputeEntry =
@@ -95,6 +98,7 @@ object FramingRegisterLoader:
       label = getStr(o, "label"),
       parties = getStrArr(o.getOrElse("parties", JVArr(Vector.empty))),
       description = getStr(o, "description"),
+      technical = getOptStr(o, "technical"),
       currentState = getStr(o, "currentState"),
       researchOpportunity = ro
     )
@@ -105,7 +109,8 @@ object FramingRegisterLoader:
       factor = getStr(o, "factor"),
       raisedBy = getStr(o, "raisedBy"),
       placement = getStr(o, "placement"),
-      reason = getStr(o, "reason")
+      reason = getStr(o, "reason"),
+      technical = getOptStr(o, "technical")
     )
 
   // ── Field helpers ────────────────────────────────────────────────────────────

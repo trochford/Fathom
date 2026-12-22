@@ -4,7 +4,7 @@
   "ratifiedDate": "2026-12-16",
 
   "commonGround": {
-    "description": "The staffing exclusion (CapacityBounded warrant) holds under every framing. A subsidy-only plan cannot close the capacity gap within the horizon, by arithmetic on staff, ratios and training time, regardless of which causal account is correct. Every lens opens with this result (S2 scenario).",
+    "description": "The staffing shortfall holds under every framing. A subsidy-only plan cannot close the capacity gap within the horizon, by arithmetic on staff, ratios and training time, regardless of which causal account is correct. Every lens opens with this result.",
     "warrantClass": "CapacityBounded",
     "holdsUnder": ["SYN Child Care Providers Association", "SYN Child Care Agency", "SYN Families for Child Care"],
     "sourceScenario": "S2"
@@ -18,7 +18,8 @@
       "ratifiedBy": "Tim Rochford",
       "decomposition": {
         "questionRaw": "Will raising wages end the shortage?",
-        "questionRestated": "Under which conditions does closing the wage gap between child care workers (SOC 39-9011) and comparable healthcare aide roles (SOC 31-1122) to within 5 percent reduce the licensed-to-staffed capacity gap in each service region to below 10 percent within three years?",
+        "questionRestated": "Under which conditions does closing the wage gap between child care workers and comparable healthcare aide roles to within 5 percent reduce the licensed-to-staffed capacity gap in each service region to below 10 percent within three years?",
+        "technical": "child care workers: SOC 39-9011; comparable healthcare aide roles: SOC 31-1122",
         "causalAccountLabel": "compensation",
         "causalAccountStatement": "The staffing shortage is primarily a wage gap. Child care worker median hourly pay (SOC 39-9011) is more than 15 percent below the regional median for comparable healthcare aide roles (SOC 31-1122). Workers exit to higher-paid roles in elder care, K-12 and healthcare. Closing the gap stabilizes exits.",
         "causalAccountAdmitted": true,
@@ -31,7 +32,8 @@
           {
             "id": "obj-pa-2",
             "label": "compensation",
-            "statement": "Child care worker median hourly wage (SOC 39-9011) at or above 95 percent of SOC 31-1122 regional median in every service region."
+            "statement": "Child care worker median hourly wage at or above 95 percent of the comparable healthcare aide regional median in every service region.",
+            "technical": "SOC 39-9011; SOC 31-1122"
           }
         ],
         "factorsRaised": [
@@ -73,7 +75,8 @@
           {
             "id": "obj-agency-2",
             "label": "regional_equity",
-            "statement": "Ratio of Metro to NE/C service region take-up rate <= 1.5; measured from SYN_SUB_FAMILY_MONTH x SYN_RULE_ELIG."
+            "statement": "Ratio of Metro to NE/C service region take-up rate <= 1.5.",
+            "technical": "SYN_SUB_FAMILY_MONTH × SYN_RULE_ELIG"
           }
         ],
         "factorsRaised": [
@@ -105,7 +108,8 @@
           {
             "id": "obj-families-1",
             "label": "schedule_fit",
-            "statement": "Share of subsidized arrangements (SYN_SUB_CHILD_MONTH) where provider operating schedule covers family primary worker schedule; maximize."
+            "statement": "Share of subsidized arrangements where provider operating schedule covers family primary worker schedule; maximize.",
+            "technical": "SYN_SUB_CHILD_MONTH"
           },
           {
             "id": "obj-families-2",
@@ -150,7 +154,8 @@
       "kind": "causal",
       "label": "fit_vs_take_up",
       "parties": ["SYN Families for Child Care", "SYN Child Care Agency"],
-      "description": "The fit-and-durability account and the take-up account predict different patterns of arrangement churn by region. From aggregate data alone, the honest verdict is CannotTellYet (DR-9 two-world test).",
+      "description": "The fit-and-durability account and the take-up account predict different patterns of arrangement churn by region. From aggregate data alone, the verdict cannot yet be established.",
+      "technical": "DR-9 two-world test",
       "resolutionRoute": "Arrangement durability study linking SYN_HH_SURVEY schedule variables to SYN_SUB_CHILD_MONTH duration records. Duration: 12 months. Indicative cost: $600k-$900k. Full design: research-opportunities.yaml RO-2.",
       "currentState": "live",
       "researchOpportunity": "RO-2"
@@ -172,7 +177,7 @@
       "factor": "Parental leave",
       "raisedBy": "SYN Families for Child Care",
       "placement": "connected_system",
-      "reason": "Interacts with child care demand; not modeled in the core tables. Linked to K-5 shared-pool warning if parental leave uptake affects care demand significantly.",
+      "reason": "Interacts with child care demand; not modeled in the core tables. Linked to the shared-pool warning if parental leave uptake affects care demand significantly.",
       "verdictsCoulMove": [],
       "reviewTrigger": "If MN parental leave policy changes in the analysis horizon."
     },
@@ -181,7 +186,7 @@
       "raisedBy": "SYN Child Care Agency",
       "placement": "core",
       "placementDetail": "shared_pool",
-      "reason": "SD-2 tracks leavers from NAICS 624410 to NAICS 611110 via SYN_UI_WAGE. Already in core as a shared-pool variable (K-5 warning).",
+      "reason": "Tracks leavers from child care to public schools. Already in core as a shared-pool variable.",
       "verdictsCoulMove": ["S11", "S12"],
       "reviewTrigger": "If MN 124D.165 (VPK) enrollment expands significantly."
     },
@@ -190,7 +195,7 @@
       "raisedBy": "SYN Child Care Providers Association",
       "placement": "core",
       "placementDetail": "second_order_warning",
-      "reason": "Weight not identified in SYN_UI_WAGE. Swept over unidentified-weight range theta per K-7. Never estimated; size not reported.",
+      "reason": "Weight not identified in the records. Swept over unidentified-weight range. Never estimated; size not reported.",
       "verdictsCoulMove": ["S11"],
       "reviewTrigger": "EV00000003 — if wage parity supplement enacted."
     },
@@ -214,7 +219,7 @@
       "factor": "Subsidy payment delays",
       "raisedBy": "SYN Child Care Providers Association",
       "placement": "measurement_gap",
-      "reason": "SYN_SUB_APPLICATION records APP_DT and DECISION_DT but not payment disbursement timing. Gap recorded in measurement_gap table; linked to H-3.",
+      "reason": "Payment disbursement timing is not in the records. Gap recorded.",
       "verdictsCoulMove": ["S11"],
       "reviewTrigger": null
     },
@@ -223,7 +228,7 @@
       "raisedBy": "SYN Child Care Agency",
       "placement": "core",
       "placementDetail": "constraint",
-      "reason": "Binds provider eligibility for CCAP; already enforced in SYN_SUB_PROVIDER linkage. Modeled as a constraint, not a lever.",
+      "reason": "Binds provider eligibility for CCAP; already enforced in the records. Modeled as a constraint, not a lever.",
       "verdictsCoulMove": [],
       "reviewTrigger": null
     },
@@ -231,7 +236,7 @@
       "factor": "Quality ratings (QRIS / Parent Aware)",
       "raisedBy": "SYN Child Care Agency",
       "placement": "core",
-      "reason": "QRIS level (SYN_LIC_PROVIDER QRIS_LVL) determines CCAP rate tier in R000007. Already in core; affects both payment rates and provider incentives.",
+      "reason": "QRIS level determines CCAP rate tier. Already in core; affects both payment rates and provider incentives.",
       "verdictsCoulMove": ["S11"],
       "reviewTrigger": "If Parent Aware rating criteria change."
     },
@@ -239,7 +244,7 @@
       "factor": "Cultural and linguistic match",
       "raisedBy": "SYN Families for Child Care",
       "placement": "measurement_gap",
-      "reason": "SYN_HH_SURVEY does not capture language of instruction or cultural matching preference. Gap recorded in measurement_gap table.",
+      "reason": "The household survey does not capture language of instruction or cultural matching preference. Gap recorded.",
       "verdictsCoulMove": ["S11"],
       "reviewTrigger": null
     },
@@ -255,7 +260,7 @@
       "factor": "Transportation and commute",
       "raisedBy": "SYN Families for Child Care",
       "placement": "core",
-      "reason": "HH survey COMMUTE_MIN field present. Materiality screen: could move access verdict in NE and C regions. Screened in. Linked to K-3 (OutOfRange warning).",
+      "reason": "Household survey commute field present. Materiality screen: could move access verdict in NE and C regions. Screened in.",
       "verdictsCoulMove": ["S11"],
       "reviewTrigger": "If NE/C provider density changes more than 20 percent."
     }

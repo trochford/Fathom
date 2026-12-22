@@ -17,6 +17,7 @@ import {
   renderWatermark,
   STANDING_LINE,
   EXPLANATIONS_NOTICE,
+  SCOPE_NOTICE,
 } from "./lib/render.js";
 import { plain } from "./lib/plain.js";
 import type {
@@ -29,6 +30,7 @@ import type {
   FramingResult,
   Verdict,
   Watermark,
+  ClaimRecord,
 } from "./lib/types.js";
 
 export type Route =
@@ -105,7 +107,7 @@ const TAB_DEFS: { route: Route; label: string; secondary?: boolean }[] = [
   { route: "plans", label: "Plans" },
   { route: "parties", label: "Where parties agree and differ" },
   { route: "watch", label: "What to watch" },
-  { route: "studies", label: "Studies worth funding" },
+  { route: "studies", label: "What evidence would help" },
   { route: "evidence", label: "Evidence", secondary: true },
   { route: "analyst", label: "Analyst tools", secondary: true },
   { route: "glossary", label: "Glossary", secondary: true },
@@ -177,7 +179,10 @@ function buildWarningLine(plans: PlanRow[]): string {
     phrases.push("others may respond to the plan");
   }
 
-  return `Before testing: ${phrases.join(" · ")}. Details in Plans.`;
+  const count = byType.size;
+  const countWords = ["zero","one","two","three","four","five","six","seven","eight","nine"];
+  const countWord = countWords[count] ?? String(count);
+  return `Read these results with ${countWord} caution${count === 1 ? "" : "s"}: ${phrases.join(" · ")}. Details in Plans.`;
 }
 
 // ── Why column (3.6 plan table) ───────────────────────────────────────────────
@@ -188,7 +193,7 @@ function renderWhyCell(verdict: Verdict): string {
       return `Staffing no longer rules it out. Reach: ${esc(verdict.reach)}.`;
     case "Misses": {
       const gap = verdict.target - verdict.upperBound;
-      return `Needs ${gap.toLocaleString()} more staff at today's mix of ages; at most ${verdict.upperBound.toLocaleString()} would be available.`;
+      return `Needs ${verdict.target.toLocaleString()} more staff at today's mix of ages; at most ${verdict.upperBound.toLocaleString()} would be available, ${gap.toLocaleString()} short.`;
     }
     case "DependsOn": {
       const lo = Math.round(verdict.range[0] * 100);
@@ -199,16 +204,62 @@ function renderWhyCell(verdict: Verdict): string {
         `Even if enough did, that only removes staffing as an obstacle.`
       );
     }
-    case "CannotTellYet":
-      return `Can't tell yet: ${verdict.openLimits.map(esc).join("; ")}.`;
+    case "CannotTellYet": {
+      const limitsText = verdict.openLimits
+        .map((l) => { const s = esc(l); return s.endsWith(".") ? s.slice(0, -1) : s; })
+        .join("; ");
+      return `Can't tell yet: ${limitsText}.`;
+    }
   }
 }
 
 // ── Opening screen (3.6) ──────────────────────────────────────────────────────
 
+function computeSharedConditions(plans: PlanRow[]): string[] {
+  if (plans.length === 0) return [];
+  const allSets = plans.map((pr) => new Set(pr.conditions));
+  return [...allSets[0]!].filter((c) => allSets.every((s) => s.has(c)));
+}
+
+function buildVerdictSummary(plans: PlanRow[]): string {
+  const missedBoth = plans.filter((pr) => {
+    const ar = pr.accountResults ?? [];
+    const pay = ar.find((a) => a.accountId === "A-WORKFORCE-PAY");
+    const beyond = ar.find((a) => a.accountId === "A-WORKFORCE-BEYOND-PAY");
+    if (pay && beyond) return pay.verdict.type === "Misses" && beyond.verdict.type === "Misses";
+    return pr.verdict.type === "Misses";
+  }).length;
+  const dependsOn = plans.filter((pr) => pr.verdict.type === "DependsOn").length;
+  const cannotTell = plans.filter((pr) => pr.verdict.type === "CannotTellYet").length;
+  const holdsUp = plans.filter((pr) => pr.verdict.type === "HoldsUp").length;
+  const nums = ["zero","one","two","three","four","five","six","seven","eight","nine"];
+  const word = (n: number) => nums[n] ?? String(n);
+  const lines: string[] = [];
+  if (missedBoth > 0) {
+    const w = word(missedBoth);
+    lines.push(`${w.charAt(0).toUpperCase() + w.slice(1)} ${missedBoth === 1 ? "plan is" : "plans are"} ruled out by staffing under both explanations tested so far.`);
+  }
+  const rest: string[] = [];
+  if (dependsOn > 0) rest.push(dependsOn === 1
+    ? "one depends on how many workers would move in from other care jobs and schools"
+    : `${word(dependsOn)} depend on how many workers would move in from other care jobs and schools`);
+  if (cannotTell > 0) rest.push(cannotTell === 1
+    ? "one can't be judged yet because training records are incomplete"
+    : `${word(cannotTell)} can't be judged yet because training records are incomplete`);
+  if (holdsUp > 0) rest.push(holdsUp === 1 ? "one holds up" : `${word(holdsUp)} hold up`);
+  if (rest.length > 0) {
+    const last = rest[rest.length - 1]!;
+    const before = rest.slice(0, -1);
+    const joined = before.length > 0 ? `${before.join(", ")}, and ${last}` : last;
+    lines.push(`${joined.charAt(0).toUpperCase() + joined.slice(1)}.`);
+  }
+  return lines.join(" ");
+}
+
 function renderOpeningScreen(data: DemoSnapshot): string {
   const pm = data.possibilityMap;
   const plans = data.optionScreen.plans;
+  const claims: ClaimRecord[] = data.claims ?? [];
   const targetSlots = pm.targetSlots ?? 2500;
   const horizonYears = pm.horizonYears ?? 3;
 
@@ -224,25 +275,38 @@ function renderOpeningScreen(data: DemoSnapshot): string {
     ? `<div class="warning-line" role="note">${esc(warnText)}</div>`
     : "";
 
-  // 3. Plan table
+  // 3. Shared conditions (C1) + verdict summary (C3) + scope notice (C3)
+  const sharedConds = computeSharedConditions(plans);
+  const sharedLine = sharedConds.length > 0
+    ? `<div class="shared-assumption-line" role="note">All findings assume: ${sharedConds.map(esc).join(" · ")}</div>`
+    : "";
+  const verdictSummary = buildVerdictSummary(plans);
+  const introHtml = `<div class="verdict-intro" role="note">
+  ${verdictSummary ? `<p class="verdict-summary">${verdictSummary}</p>` : ""}
+  <p class="scope-notice">${esc(SCOPE_NOTICE)}</p>
+</div>`;
+
+  // 4. Plan table
   const planRows = plans
     .map((pr) => {
       const vd = renderVerdict(pr.verdict);
       const isMisses = pr.verdict.type === "Misses";
-      const conditionsHtml = pr.conditions.length
-        ? pr.conditions.map((c) => `<li>${esc(c)}</li>`).join("")
-        : "<li>None recorded.</li>";
+      const plainName = plain("plan", pr.plan.planId);
+      const nameCell = pr.plan.description !== plainName
+        ? `<strong>${esc(plainName)}</strong><br><small>${esc(pr.plan.description)}</small>`
+        : `<strong>${esc(plainName)}</strong>`;
+      const ownConditions = pr.conditions.filter((c) => !sharedConds.includes(c));
+      const conditionsHtml = ownConditions.length
+        ? ownConditions.map((c) => `<li>${esc(c)}</li>`).join("")
+        : "<li>None beyond the shared assumptions.</li>";
       // Conditions on "Misses" rows must never be collapsed (3.3, JWC §5.3)
       const conditionsBlock = isMisses
         ? `<ul class="conditions-list">${conditionsHtml}</ul>`
-        : `<details class="technical"><summary>Holds only if…</summary><ul class="conditions-list">${conditionsHtml}</ul></details>`;
+        : `<details class="technical"><summary>Assumptions behind this finding…</summary><ul class="conditions-list">${conditionsHtml}</ul></details>`;
       return `<tr>
-  <td class="plan-name-cell">
-    <strong>${esc(plain("plan", pr.plan.planId))}</strong><br>
-    <small>${esc(pr.plan.description)}</small>
-  </td>
-  <td class="verdict-cell ${vd.cssClass}" style="color:${vd.color}">
-    <span class="verdict-label">${esc(vd.label)}</span>
+  <td class="plan-name-cell">${nameCell}</td>
+  <td class="verdict-cell">
+    <span class="verdict-badge ${vd.cssClass}" style="color:${vd.color}">${esc(vd.label)}</span>
   </td>
   <td class="why-cell">${renderWhyCell(pr.verdict)}</td>
   <td class="conditions-cell">${conditionsBlock}</td>
@@ -252,19 +316,20 @@ function renderOpeningScreen(data: DemoSnapshot): string {
 
   const planTableHtml = `<section class="plan-table-section">
   <h2>Plans</h2>
+  ${sharedLine}
   <table class="plan-table">
     <thead><tr>
-      <th>Plan</th><th>Finding</th><th>Why</th><th>Holds only if</th>
+      <th>Plan</th><th>Finding</th><th>Why</th><th>Assumptions behind this finding</th>
     </tr></thead>
     <tbody>${planRows}</tbody>
   </table>
 </section>`;
 
-  // 4. Ruled-out card for the baseline plan (P-SUBSIDY)
+  // 5. Ruled-out card for the baseline plan (P-SUBSIDY)
   const baselineId = pm.baselinePlanId ?? "P-SUBSIDY";
   const baseline = plans.find((p) => p.plan.planId === baselineId);
   const ruledOutHtml = baseline
-    ? renderRuledOutCard(baseline, pm.staffFloor, pm.staffCeiling, targetSlots, horizonYears)
+    ? renderRuledOutCard(baseline, pm.staffFloor, pm.staffCeiling, targetSlots, horizonYears, claims)
     : "";
 
   // 5. What counts as a place
@@ -273,7 +338,7 @@ function renderOpeningScreen(data: DemoSnapshot): string {
   // 6. Explanations tested
   const explHtml = renderExplanationsTested(plans);
 
-  return [questionHtml, warnHtml, planTableHtml, ruledOutHtml, mdHtml, explHtml]
+  return [questionHtml, warnHtml, introHtml, planTableHtml, ruledOutHtml, mdHtml, explHtml]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -284,10 +349,23 @@ function renderRuledOutCard(
   staffCeiling: number,
   targetSlots: number,
   horizonYears: number,
+  claims: ClaimRecord[],
 ): string {
   const pct = staffFloor > 0 ? Math.round((staffCeiling / staffFloor) * 100) : 0;
   const conditionsHtml = plan.conditions.map((c) => `<li>${esc(c)}</li>`).join("");
   const planName = esc(plain("plan", plan.plan.planId));
+  // A3: find backing claim for strength/validity
+  const backingClaim = claims.length > 0 ? claims[0] : null;
+  const strengthText = backingClaim
+    ? esc(plain("strength", backingClaim.warrantState))
+    : "Limit from past staffing records";
+  const validityText = backingClaim
+    ? esc(plain("validity", backingClaim.validityState) ?? backingClaim.validityState)
+    : "Current";
+  const claimHref = backingClaim ? `#claim-${esc(backingClaim.claimId)}` : "#evidence";
+  const validityNote = backingClaim && backingClaim.validityState !== "Current"
+    ? ` <span class="validity-note">${validityText}</span>`
+    : "";
   return `<section class="ruled-out-card">
   <h2>${planName} cannot reach ${targetSlots.toLocaleString()} more staffed places in ${horizonYears} years</h2>
   <p>The most staff the best past growth could add is still below what this target needs at today's mix of ages. This holds under both explanations tested so far.</p>
@@ -311,10 +389,10 @@ function renderRuledOutCard(
     <p class="bar-gap">Gap: ${(staffFloor - staffCeiling).toLocaleString()} staff</p>
   </div>
   <div class="conditions-panel">
-    <strong>Holds only if:</strong>
+    <strong>Assumptions behind this finding:</strong>
     <ul class="conditions-list">${conditionsHtml}</ul>
-    <p class="strength-line">Strength: Limit from past staffing records · Validity: Current</p>
-    <a href="#evidence" class="claim-link">Full claim record</a>
+    <p class="strength-line">Strength: ${strengthText}${validityNote}</p>
+    <a href="${claimHref}" class="claim-link">Full claim record</a>
   </div>
 </section>`;
 }
@@ -385,26 +463,45 @@ function renderExplanationsTested(plans: PlanRow[]): string {
 // ── Evidence tab ──────────────────────────────────────────────────────────────
 
 function renderEvidenceTab(data: DemoSnapshot): string {
-  const { watermark, claims } = data;
+  const { watermark } = data;
+  const claims = data.claims ?? [];
   const wm = watermarkBar(watermark);
   const sl = standingLine();
   if (!claims || claims.length === 0) {
     return `<div>${wm}${sl}<p>No claim records loaded.</p></div>`;
   }
   const rows = claims
-    .map(
-      (c) => `<tr id="claim-${esc(c.claimId)}">
-  <td>${esc(c.claimId)}</td>
-  <td>${esc(c.warrantState)}</td>
-  <td>${esc(c.validityState)}</td>
+    .map((c) => {
+      const deps = c.dependencies?.dependsOn ?? [];
+      const sourceItems = deps.map((e) => {
+        if (e.type === "measurement") {
+          const name = esc(e.datasetId ?? "");
+          const code = esc(`${e.datasetId ?? ""} · ${e.fieldId ?? ""}`);
+          return `<li>${name}<details class="technical"><summary>Technical detail</summary>${code}</details></li>`;
+        } else if (e.type === "rule") {
+          const name = esc(e.ruleDocId ?? "");
+          const code = esc(`${e.ruleDocId ?? ""} · ${e.ruleSection ?? ""}`);
+          return `<li>${name}<details class="technical"><summary>Technical detail</summary>${code}</details></li>`;
+        } else {
+          return `<li><details class="technical"><summary>Technical detail</summary>${esc(e.type)}${e.assumptionId ? ` · ${esc(e.assumptionId)}` : ""}${e.claimId ? ` · ${esc(e.claimId)}` : ""}</details></li>`;
+        }
+      });
+      const sourcesCell = sourceItems.length > 0
+        ? `<ul class="source-list">${sourceItems.join("")}</ul>`
+        : "—";
+      return `<tr id="claim-${esc(c.claimId)}">
+  <td><details class="technical"><summary>Technical detail</summary>${esc(c.claimId)}</details></td>
+  <td>${esc(plain("strength", c.warrantState))}</td>
+  <td>${esc(plain("validity", c.validityState))}</td>
   <td>${esc(c.evidenceCutoff)}</td>
-</tr>`,
-    )
+  <td>${sourcesCell}</td>
+</tr>`;
+    })
     .join("\n");
   return `<div>${wm}${sl}
 <h2>Claim records</h2>
 <table class="claims-table">
-  <thead><tr><th>Claim</th><th>Strength</th><th>Validity</th><th>Evidence cutoff</th></tr></thead>
+  <thead><tr><th>Claim</th><th>Strength</th><th>Validity</th><th>Evidence cutoff</th><th>Sources</th></tr></thead>
   <tbody>${rows}</tbody>
 </table>
 </div>`;

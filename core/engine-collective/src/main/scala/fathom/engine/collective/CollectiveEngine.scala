@@ -64,10 +64,27 @@ def staffCeiling(
     }
     growths.maxOption.getOrElse(0)
   }
+  val SECTOR_ORDER = Vector("CCARE", "ELDER", "DISABILITY", "K12")
+  val SECTOR_PLAIN = Map(
+    "CCARE"      -> "child care",
+    "ELDER"      -> "elder care",
+    "DISABILITY" -> "disability care",
+    "K12"        -> "school-age care"
+  )
+  val sectorDesc =
+    if workerPools.size <= 1 then "child care workers only"
+    else {
+      val names = SECTOR_ORDER.filter(workerPools.contains).map(SECTOR_PLAIN.getOrElse(_, "workers"))
+      names.length match
+        case 0 => "workers"
+        case 1 => names.head + " workers"
+        case 2 => names.mkString(" and ") + " workers"
+        case _ => names.init.mkString(", ") + " and " + names.last + " workers"
+    }
   StaffAvailable(
     value = maxGrowthByPool.sum,
     conditions = Vector(
-      if workerPools.size == 1 then "child care workers only" else s"${workerPools.size} sectors",
+      sectorDesc,
       if historicalYears.nonEmpty then
         s"best growth in any $horizon years, ${historicalYears.min}–${historicalYears.max}"
       else s"best growth in any $horizon years",

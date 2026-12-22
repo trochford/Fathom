@@ -4,6 +4,7 @@
 // Never shows forecast, probability or recommendation text (I-5).
 
 import { STANDING_LINE, renderWatermark } from "../lib/render.js";
+import { plain } from "../lib/plain.js";
 import type { SharedWorkerPoolInfo, Watermark } from "../lib/types.js";
 
 export interface ConnectedSectorsData {
@@ -16,22 +17,42 @@ export function renderConnectedSectors(data: ConnectedSectorsData): string {
   const watermarkText = renderWatermark(watermark);
 
   const sectorBadges = info.sectors
-    .map((s) => `<span class="sector-badge">${escHtml(s)}</span>`)
+    .map((s) => {
+      const sPlain = plain("sector", s);
+      const tech = sPlain !== s ? `<details class="technical"><summary>Technical detail</summary>${escHtml(s)}</details>` : "";
+      return `<span class="sector-badge">${escHtml(sPlain)}${tech}</span>`;
+    })
     .join(" ");
 
   const planRows = Object.entries(info.sectorsDrawnFrom)
     .map(([planId, sectors]) => {
-      const sectorList = sectors.map(escHtml).join(", ");
+      const planPlain = plain("plan", planId);
+      const planCell = planPlain !== planId
+        ? `${escHtml(planPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(planId)}</details>`
+        : escHtml(planPlain);
+      const sectorList = sectors
+        .map((s) => {
+          const sp = plain("sector", s);
+          return sp !== s ? `${escHtml(sp)}<details class="technical"><summary>Technical detail</summary>${escHtml(s)}</details>` : escHtml(sp);
+        })
+        .join(", ");
       return `
       <tr>
-        <td>${escHtml(planId)}</td>
+        <td>${planCell}</td>
         <td>${sectorList}</td>
       </tr>`;
     })
     .join("\n");
 
   const { sharedStudy } = info;
-  const informsPlansText = sharedStudy.informsPlans.map(escHtml).join(", ");
+  const informsPlansText = sharedStudy.informsPlans
+    .map((id) => {
+      const planPlain = plain("plan", id);
+      return planPlain !== id
+        ? `${escHtml(planPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(id)}</details>`
+        : escHtml(planPlain);
+    })
+    .join(", ");
 
   return `
 <article class="view connected-sectors" aria-label="Connected sectors and shared worker pool">
@@ -63,17 +84,15 @@ export function renderConnectedSectors(data: ConnectedSectorsData): string {
     <p class="reach-note">
       Reach for plans that draw from adjacent sectors is limited to child care only —
       adjacent sector workers are competing employers.
-      <details class="technical"><summary>Technical detail</summary>NAICS 624410; K-5, F-2</details>
+      <details class="technical"><summary>Technical detail</summary>NAICS 624410; F-2</details>
     </p>
   </section>
 
   <section class="shared-study" aria-label="Study that informs all plans">
     <h3>Shared study</h3>
     <dl class="study-details">
-      <dt>Study ID</dt>
-      <dd>${escHtml(sharedStudy.studyId)}</dd>
       <dt>Question</dt>
-      <dd>${escHtml(sharedStudy.question)}</dd>
+      <dd>${escHtml(sharedStudy.question)}<details class="technical"><summary>Technical detail</summary>${escHtml(sharedStudy.studyId)}</details></dd>
       <dt>Informs plans</dt>
       <dd>${informsPlansText}</dd>
       <dt>Indicative cost</dt>

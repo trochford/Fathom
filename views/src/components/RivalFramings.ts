@@ -5,7 +5,8 @@
 // Each party gets a "where did my factor go" section (L-7).
 // No label differs between parties' views (I-4, L-10).
 
-import { renderWatermark, STANDING_LINE, ILLUSTRATIVE_FRAMINGS_NOTICE, checkRender } from "../lib/render.js";
+import { renderWatermark, STANDING_LINE, ILLUSTRATIVE_FRAMINGS_NOTICE, checkRender, renderEntryTag } from "../lib/render.js";
+import { plain } from "../lib/plain.js";
 import type {
   FramingResult,
   FramingPartyView,
@@ -67,6 +68,7 @@ const PLACEMENT_PLAIN_NAMES: Record<string, string> = {
   connected_system:        "treated as a linked system",
   measurement_gap:         "not measured yet",
   out_of_scope:            "out of scope",
+  core_constraint:         "constraint in the analysis core",
 };
 
 const PARTY_ROLE_PLAIN_NAMES: Record<string, string> = {
@@ -81,11 +83,11 @@ function renderCommonGround(fr: FramingResult): string {
   const warrantPlain = WARRANT_PLAIN_NAMES[cg.warrantClass] ?? cg.warrantClass;
   return `
   <section class="common-ground" aria-label="Common ground">
-    <h2>Common ground — what holds under every framing</h2>
+    <h2>Possible common ground ${renderEntryTag("manual")}</h2>
     <p>${escHtml(cg.description)}</p>
     <dl class="common-ground-meta">
       <dt>Warrant</dt><dd>${escHtml(warrantPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(cg.warrantClass)}</details></dd>
-      <dt>Holds under</dt><dd>${holdsUnder}</dd>
+      <dt>Entered as holding for</dt><dd>${holdsUnder}</dd>
       <dt>Source scenario</dt><dd><details class="technical"><summary>Technical detail</summary>${escHtml(cg.sourceScenario)}</details></dd>
     </dl>
   </section>`;
@@ -98,26 +100,38 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
   }
 
   const objRows = pv.objectives
-    .map(
-      (o) =>
-        `<tr><td>${escHtml(o.label)}</td><td>${escHtml(o.statement)}</td></tr>`
-    )
+    .map((o) => {
+      const labelPlain = plain("objectiveLabel", o.label);
+      const labelCell = labelPlain !== o.label
+        ? `${escHtml(labelPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(o.label)}</details>`
+        : escHtml(labelPlain);
+      const techBlock = o.technical
+        ? `<details class="technical"><summary>Technical detail</summary>${escHtml(o.technical)}</details>`
+        : "";
+      return `<tr><td>${labelCell}</td><td>${escHtml(o.statement)}${techBlock}</td></tr>`;
+    })
     .join("\n");
 
   const myPlacements = fr.factorPlacements.filter((fp) => fp.raisedBy === pv.partyId);
   const placementRows = myPlacements
     .map((fp) => {
       const placementPlain = PLACEMENT_PLAIN_NAMES[fp.placement] ?? fp.placement;
-      return `<tr><td>${escHtml(fp.factor)}</td><td class="placement-tag">${escHtml(placementPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(fp.placement)}</details></td><td>${escHtml(fp.reason)}</td></tr>`;
+      const techBlock = fp.technical
+        ? `<details class="technical"><summary>Technical detail</summary>${escHtml(fp.technical)}</details>`
+        : "";
+      return `<tr><td>${escHtml(fp.factor)}</td><td class="placement-tag">${escHtml(placementPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(fp.placement)}</details></td><td>${escHtml(fp.reason)}${techBlock}</td></tr>`;
     })
     .join("\n");
 
   const myDisputes = fr.disputes.filter((d) => d.parties.includes(pv.partyId));
   const disputeLinks = myDisputes
-    .map(
-      (d) =>
-        `<li class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.label)} (${escHtml(d.kind)} dispute, state: ${escHtml(renderDisputeState(d.currentState))})</li>`
-    )
+    .map((d) => {
+      const labelPlain = plain("disputeLabel", d.label);
+      const labelWithTech = labelPlain !== d.label
+        ? `${escHtml(labelPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(d.label)}</details>`
+        : escHtml(labelPlain);
+      return `<li class="dispute-kind-${escHtml(d.kind)}">${labelWithTech} (${escHtml(plain("disputeKind", d.kind))} dispute, state: ${escHtml(renderDisputeState(d.currentState))})</li>`;
+    })
     .join("\n");
 
   const partyRolePlain = PARTY_ROLE_PLAIN_NAMES[pv.partyRole] ?? pv.partyRole;
@@ -127,12 +141,12 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
 
       <section aria-label="Question">
         <h4>Question</h4>
-        <p>${escHtml(pv.questionRestated)}</p>
+        <p>${escHtml(pv.questionRestated)}${pv.technical ? `<details class="technical"><summary>Technical detail</summary>${escHtml(pv.technical)}</details>` : ""}</p>
       </section>
 
       <section aria-label="Causal account">
         <h4>Causal account</h4>
-        <p><strong>${escHtml(pv.causalAccountLabel)}</strong>
+        <p><strong>${escHtml(plain("causalAccount", pv.causalAccountLabel))}</strong><details class="technical"><summary>Technical detail</summary>${escHtml(pv.causalAccountLabel)}</details>
         ${pv.causalAccountAdmitted ? '<span class="admitted">admitted</span>' : '<span class="not-admitted">pending admission</span>'}</p>
       </section>
 
@@ -170,16 +184,23 @@ function renderPartyView(pv: FramingPartyView, fr: FramingResult): string {
 function renderDisputes(disputes: DisputeEntry[]): string {
   if (disputes.length === 0) return "";
   const rows = disputes.map((d) => {
-    const parties = d.parties.map(escHtml).join(", ");
-    const ro      = d.researchOpportunity
-      ? `<span class="ro-link">${escHtml(d.researchOpportunity)}</span>`
+    const parties  = d.parties.map(escHtml).join(", ");
+    const labelPlain = plain("disputeLabel", d.label);
+    const labelCell = labelPlain !== d.label
+      ? `${escHtml(labelPlain)}<details class="technical"><summary>Technical detail</summary>${escHtml(d.label)}</details>`
+      : escHtml(labelPlain);
+    const techBlock = d.technical
+      ? `<details class="technical"><summary>Technical detail</summary>${escHtml(d.technical)}</details>`
+      : "";
+    const ro = d.researchOpportunity
+      ? `<details class="technical"><summary>Technical detail</summary><span class="ro-link">${escHtml(d.researchOpportunity)}</span></details>`
       : "—";
     return `
     <tr>
-      <td class="dispute-kind-${escHtml(d.kind)}">${escHtml(d.kind)}</td>
-      <td>${escHtml(d.label)}</td>
+      <td class="dispute-kind-${escHtml(d.kind)}">${escHtml(plain("disputeKind", d.kind))}<details class="technical"><summary>Technical detail</summary>${escHtml(d.kind)}</details></td>
+      <td>${labelCell}</td>
       <td>${escHtml(parties)}</td>
-      <td>${escHtml(d.description)}</td>
+      <td>${escHtml(d.description)}${techBlock}</td>
       <td class="dispute-state">${escHtml(renderDisputeState(d.currentState))}</td>
       <td>${ro}</td>
     </tr>`;
@@ -207,6 +228,11 @@ function renderDisputeState(state: string): string {
   if (state === "not_yet_swept") {
     return "not yet tested: a difference in values, which evidence cannot settle";
   }
+  if (state === "swept_not_arbitrated") {
+    return "tested, not yet settled";
+  }
+  if (state === "live") return "open";
+  if (state === "resolved") return "resolved";
   return state;
 }
 

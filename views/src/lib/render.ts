@@ -90,6 +90,18 @@ export const EXPLANATIONS_NOTICE =
   "from other care jobs and schools. The other explanations named in the requirements (affordability, " +
   "awareness of eligibility, fit, durability and refusal of offered care) are not yet built.";
 
+// Scope notice — appears at top of opening screen (C3).
+export const SCOPE_NOTICE =
+  "These results test staffing only. Other limits, such as rooms, licensing and whether families would use the places, are not yet examined.";
+
+// Entry tag for hand-entered vs computed data (A4).
+export function renderEntryTag(kind: "computed" | "manual"): string {
+  if (kind === "manual") {
+    return `<span class="entry-tag entry-tag-manual">Entered by hand · not yet computed</span>`;
+  }
+  return `<span class="entry-tag entry-tag-computed">Computed by the engine</span>`;
+}
+
 // Illustrative framings notice (A-5, L-1). Must appear before common ground in the rival-framings view.
 export const ILLUSTRATIVE_FRAMINGS_NOTICE =
   "Illustrative framings. These three parties are invented for this demonstration. " +
