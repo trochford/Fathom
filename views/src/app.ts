@@ -374,18 +374,16 @@ function renderRuledOutCard(
     <div class="bar-row">
       <span class="bar-label">Staff needed · at today's mix of ages and current ratio rules</span>
       <div class="bar-track">
-        <div class="bar-fill bar-needed" style="width:100%" aria-label="Staff needed: ${staffFloor}">
-          <span class="bar-value">${staffFloor.toLocaleString()}</span>
-        </div>
+        <div class="bar-fill bar-needed" style="width:100%"></div>
       </div>
+      <span class="bar-value">${staffFloor.toLocaleString()}</span>
     </div>
     <div class="bar-row">
       <span class="bar-label">Most staff available · best growth in any three years, at proposed pay</span>
       <div class="bar-track">
-        <div class="bar-fill bar-available" style="width:${pct}%" aria-label="Most staff available: ${staffCeiling}">
-          <span class="bar-value">${staffCeiling.toLocaleString()}</span>
-        </div>
+        <div class="bar-fill bar-available" style="width:${pct}%"></div>
       </div>
+      <span class="bar-value">${staffCeiling.toLocaleString()}</span>
     </div>
     <p class="bar-gap">Gap: ${(staffFloor - staffCeiling).toLocaleString()} staff</p>
   </div>
