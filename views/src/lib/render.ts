@@ -7,7 +7,6 @@ export interface VerdictDisplay {
   label: string;
   cssClass: string;
   summary: string;
-  color: string;
 }
 
 export function renderVerdict(v: Verdict): VerdictDisplay {
@@ -17,28 +16,24 @@ export function renderVerdict(v: Verdict): VerdictDisplay {
         label: "Holds up",
         cssClass: "verdict-holds-up",
         summary: `The plan holds up across all tested accounts and scenarios. Reach: ${v.reach}.`,
-        color: "#2d6a2d",
       };
     case "Misses":
       return {
         label: "Misses",
         cssClass: "verdict-misses",
         summary: `${v.reason} Upper bound ${v.upperBound.toFixed(0)} is below target ${v.target.toFixed(0)}.`,
-        color: "#8b1a1a",
       };
     case "DependsOn":
       return {
         label: "Depends on",
         cssClass: "verdict-depends-on",
         summary: `Whether this holds depends on the value of "${v.variable}" (range ${v.range[0].toFixed(2)}–${v.range[1].toFixed(2)}).`,
-        color: "#6b4c11",
       };
     case "CannotTellYet":
       return {
         label: "Cannot tell yet",
         cssClass: "verdict-cannot-tell-yet",
         summary: `Open limits prevent a verdict: ${v.openLimits.join("; ")}.`,
-        color: "#2a3d6b",
       };
   }
 }

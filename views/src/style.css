@@ -337,9 +337,9 @@ a.claim-link:hover { text-decoration: underline solid #333; }
 .bar-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; flex-wrap: wrap; }
 .bar-label { font-size: .8rem; color: #555; width: 22rem; flex-shrink: 0; }
 .bar-track { flex: 1; min-width: 6rem; height: 1.4rem; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
-.bar { height: 100%; border-radius: 3px; }
-.bar-need  { background: #8b1a1a; }
-.bar-avail { background: #2a5a8a; }
+.bar-fill      { height: 100%; border-radius: 3px; min-width: 3px; }
+.bar-needed    { background: #8b1a1a; }
+.bar-available { background: #2a5a8a; }
 .bar-value { font-size: .9rem; font-weight: 700; min-width: 2.5rem; text-align: right; }
 .bar-gap   { font-size: .85rem; color: #8b1a1a; margin-top: .3rem; font-weight: 600; }
 
@@ -371,15 +371,40 @@ a.claim-link:hover { text-decoration: underline solid #333; }
 details.technical { margin-top: .5rem; }
 details.technical summary {
   font-size: .78rem;
-  color: #888;
+  color: #1a3a6a;
   cursor: pointer;
   display: inline-block;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
 }
-details.technical summary:hover { color: #555; }
+details.technical summary:hover { color: #2a5a8a; text-decoration: underline solid; }
+details.technical summary:focus-visible { outline: 2px solid #2a5a8a; outline-offset: 2px; border-radius: 2px; }
 details.technical > *:not(summary) { font-size: .82rem; color: #666; margin-top: .3rem; }
 
 /* Requirement IDs in headings are removed per 3.3; this keeps legacy ones subtle */
 .req-id { font-size: .75rem; color: #aaa; font-weight: 400; }
+
+/* D2: highlighted claim row (scrolled to from #claim-* link) */
+.claim-highlight { background: #fff8e1; outline: 2px solid #f0c040; }
+
+/* D2: back link on evidence tab */
+.evidence-back { margin-bottom: .75rem; }
+.back-link { color: #2a5a8a; text-decoration: underline; font-size: .9rem; }
+
+/* D2: claim ID column in evidence table */
+.claim-id-cell { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+
+/* Opening screen summary and verdict elements */
+.verdict-intro { margin-bottom: 1rem; }
+.verdict-summary { font-size: .95rem; margin-bottom: .3rem; }
+.verdict-cell { vertical-align: middle; }
+.verdict-inline { font-size: .85rem; font-weight: 600; }
+
+/* Bar chart container */
+.bar-chart { margin: 1rem 0; }
+
+/* Research menu: could-change verdict moves */
+.verdict-moves { font-size: .85rem; }
 
 @media (max-width: 600px) {
   .staffing-bounds { grid-template-columns: 1fr; }
