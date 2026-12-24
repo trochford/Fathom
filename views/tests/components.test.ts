@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderApp, getRoute, type DemoSnapshot, type Route } from "../src/app.js";
-import { PLAN_NAMES, plain } from "../src/lib/plain.js";
+import { PLAN_NAMES, plain, DATASET_NAMES, RULE_NAMES } from "../src/lib/plain.js";
 import { renderPossibilityMap } from "../src/components/PossibilityMap.js";
 import { renderOptionScreen } from "../src/components/OptionScreen.js";
 import { renderTriggerCards, type PlanTriggerCard } from "../src/components/TriggerCards.js";
@@ -1671,5 +1671,216 @@ describe("D research menu table", () => {
     const text = toText(tabHtml);
     expect(text).not.toContain("P-PARITY");
     expect(text).not.toContain("P-WAGE");
+  });
+});
+
+// ── D1: verdict badge has no inline style ──────────────────────────────────────
+
+describe("D1 verdict badge — no inline style, contrast passes", () => {
+  // Convert a hex color to sRGB [0,1]
+  function hexToSrgb(hex: string): [number, number, number] {
+    const n = parseInt(hex.replace("#", ""), 16);
+    return [(n >> 16 & 0xff) / 255, (n >> 8 & 0xff) / 255, (n & 0xff) / 255];
+  }
+  function linearize(c: number): number {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function luminance(hex: string): number {
+    const [r = 0, g = 0, b = 0] = hexToSrgb(hex).map(linearize);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(bg: string, fg: string): number {
+    const l1 = Math.max(luminance(bg), luminance(fg));
+    const l2 = Math.min(luminance(bg), luminance(fg));
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+
+  it("no verdict-badge element has a style attribute in any tab", () => {
+    const routes: Route[] = ["ruled-out", "plans", "parties", "watch", "studies", "evidence"];
+    for (const route of routes) {
+      const html = renderApp(fixture, route);
+      const badgeMatches = html.match(/<span class="verdict-badge[^"]*"[^>]*>/g) ?? [];
+      for (const tag of badgeMatches) {
+        expect(tag, `verdict-badge in ${route} has inline style`).not.toContain("style=");
+      }
+    }
+  });
+
+  it("each verdict background has ≥ 4.5:1 contrast against white text", () => {
+    // Backgrounds from style.css
+    const verdictColors: Record<string, string> = {
+      "verdict-holds-up":       "#2d6a2d",
+      "verdict-misses":         "#8b1a1a",
+      "verdict-depends-on":     "#6b4c11",
+      "verdict-cannot-tell-yet": "#2a3d6b",
+    };
+    for (const [cls, bg] of Object.entries(verdictColors)) {
+      const ratio = contrast(bg, "#ffffff");
+      expect(ratio, `${cls} (${bg}) contrast ${ratio.toFixed(2)} < 4.5`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+// ── D2: claim navigation ──────────────────────────────────────────────────────
+
+describe("D2 claim navigation", () => {
+  it("getRoute('#claim-C-001') returns 'evidence'", () => {
+    expect(getRoute("#claim-C-001")).toBe("evidence");
+  });
+
+  it("getRoute('#claim-anything') returns 'evidence'", () => {
+    expect(getRoute("#claim-XYZ")).toBe("evidence");
+  });
+
+  it("renderApp with claim route shows Evidence tab without hidden", () => {
+    const html = renderApp(fixture, getRoute("#claim-C-001"));
+    expect(html).toContain('<section class="tab-content" id="tab-evidence">');
+    expect(html).not.toContain('<section class="tab-content" hidden id="tab-evidence">');
+  });
+
+  it("claim row has tabindex=-1", () => {
+    const html = renderApp(fixture, "evidence");
+    expect(html).toContain('id="claim-C-001" tabindex="-1"');
+  });
+
+  it("'Full claim record' link targets an ID present in the Evidence tab", () => {
+    const ruledOutHtml = renderApp(fixture, "ruled-out");
+    const evidenceHtml = renderApp(fixture, "evidence");
+    // Find href="claim-…" link in ruled-out
+    const match = ruledOutHtml.match(/href="#(claim-[^"]+)"/);
+    expect(match, "No claim link found on ruled-out tab").not.toBeNull();
+    const targetId = match![1];
+    expect(evidenceHtml).toContain(`id="${targetId}"`);
+  });
+
+  it("Evidence tab has 'Back to the finding' link", () => {
+    const html = renderApp(fixture, "evidence");
+    expect(html).toContain("Back to the finding");
+    expect(html).toContain('href="#ruled-out"');
+  });
+});
+
+// ── D3: bar class coverage ────────────────────────────────────────────────────
+
+describe("D3 bar/verdict/claim/tab classes all have CSS rules", () => {
+  const cssText = readFileSync(new URL("../src/style.css", import.meta.url)).toString();
+
+  function collectClasses(html: string): Set<string> {
+    const result = new Set<string>();
+    const matches = html.matchAll(/class="([^"]+)"/g);
+    for (const m of matches) {
+      for (const cls of (m[1] ?? "").split(/\s+/)) {
+        if (cls) result.add(cls);
+      }
+    }
+    return result;
+  }
+
+  function cssHasRule(css: string, className: string): boolean {
+    // Check for .className followed by whitespace, { , or :
+    const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\.${escaped}[\\s{,:]`).test(css);
+  }
+
+  const PREFIXES = ["bar-", "verdict-", "claim-", "tab-"];
+  const routes: Route[] = ["ruled-out", "plans", "parties", "watch", "studies", "evidence"];
+
+  it("every bar-*, verdict-*, claim-*, tab-* class used in HTML has a CSS rule", () => {
+    const allClasses = new Set<string>();
+    for (const route of routes) {
+      const html = renderApp(fixture, route);
+      for (const cls of collectClasses(html)) {
+        if (PREFIXES.some((p) => cls.startsWith(p))) allClasses.add(cls);
+      }
+    }
+    const missing: string[] = [];
+    for (const cls of allClasses) {
+      if (!cssHasRule(cssText, cls)) missing.push(cls);
+    }
+    expect(missing, `Missing CSS rules for: ${missing.join(", ")}`).toEqual([]);
+  });
+});
+
+// ── D4: Evidence tab plain source names ───────────────────────────────────────
+
+describe("D4 Evidence tab plain source names", () => {
+  it("Evidence tab shows plain name 'Quarterly employment by sector' for SYN_SEC_LABOR_QTR", () => {
+    const html = renderApp(fixture, "evidence");
+    expect(html).toContain("Quarterly employment by sector");
+  });
+
+  it("Evidence tab shows plain name 'Yearly wages by occupation' for SYN_OCC_WAGE_YR", () => {
+    const html = renderApp(fixture, "evidence");
+    expect(html).toContain("Yearly wages by occupation");
+  });
+
+  it("Evidence tab shows plain name 'Staff-to-child ratio rules' for SYN_RULE_RATIO", () => {
+    const html = renderApp(fixture, "evidence");
+    expect(html).toContain("Staff-to-child ratio rules");
+  });
+
+  it("claim ID C-001 appears outside any <details> element", () => {
+    const html = renderApp(fixture, "evidence");
+    // Strip details blocks; C-001 should still be present
+    const stripped = stripTechnical(html);
+    expect(stripped).toContain("C-001");
+  });
+
+  it("every dataset and rule ID in fixture dependencies has a plain name", () => {
+    const claims = fixture.claims ?? [];
+    for (const c of claims) {
+      const deps = c.dependencies?.dependsOn ?? [];
+      for (const dep of deps) {
+        if (dep.type === "measurement" && dep.datasetId) {
+          const name = plain("dataset", dep.datasetId);
+          expect(name, `dataset ${dep.datasetId} has no plain name`).not.toBe(dep.datasetId);
+        }
+        if (dep.type === "rule" && dep.ruleDocId) {
+          const name = plain("rule", dep.ruleDocId);
+          expect(name, `rule ${dep.ruleDocId} has no plain name`).not.toBe(dep.ruleDocId);
+        }
+      }
+    }
+  });
+});
+
+// ── D5: Analyst panel text ────────────────────────────────────────────────────
+
+describe("D5 analyst panel text", () => {
+  it("contains 'placeholder'", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).toContain("placeholder");
+  });
+
+  it("does not contain 'zero supply'", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).not.toContain("zero supply");
+  });
+
+  it("heading does not contain '(C-3)'", () => {
+    const html = renderAnalystPanel({ watermark: W, apiBase: "/api" });
+    expect(html).not.toContain("(C-3)");
+  });
+});
+
+// ── D6: disclosure control CSS ────────────────────────────────────────────────
+
+describe("D6 disclosure control CSS", () => {
+  const cssText = readFileSync(new URL("../src/style.css", import.meta.url)).toString();
+
+  it("details.technical summary has a colour other than #888", () => {
+    // Find the summary block
+    const summaryBlock = cssText.match(/details\.technical summary\s*\{([^}]+)\}/)?.[1] ?? "";
+    expect(summaryBlock).not.toContain("#888");
+    expect(summaryBlock).toMatch(/color\s*:/);
+  });
+
+  it("style.css does not set list-style: none on details summary", () => {
+    // Check no rule targeting details summary has list-style: none
+    const relevantBlocks = [...cssText.matchAll(/details[^{]*summary[^{]*\{([^}]+)\}/g)]
+      .map((m) => m[1]);
+    for (const block of relevantBlocks) {
+      expect(block).not.toMatch(/list-style\s*:\s*none/);
+    }
   });
 });

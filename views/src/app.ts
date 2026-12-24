@@ -56,6 +56,7 @@ const VALID_ROUTES: Route[] = [
 
 export function getRoute(hash: string): Route {
   const h = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (h.startsWith("claim-")) return "evidence";
   return (VALID_ROUTES.includes(h as Route) ? h : "ruled-out") as Route;
 }
 
@@ -306,7 +307,7 @@ function renderOpeningScreen(data: DemoSnapshot): string {
       return `<tr>
   <td class="plan-name-cell">${nameCell}</td>
   <td class="verdict-cell">
-    <span class="verdict-badge ${vd.cssClass}" style="color:${vd.color}">${esc(vd.label)}</span>
+    <span class="verdict-badge ${vd.cssClass}">${esc(vd.label)}</span>
   </td>
   <td class="why-cell">${renderWhyCell(pr.verdict)}</td>
   <td class="conditions-cell">${conditionsBlock}</td>
@@ -467,19 +468,20 @@ function renderEvidenceTab(data: DemoSnapshot): string {
   const claims = data.claims ?? [];
   const wm = watermarkBar(watermark);
   const sl = standingLine();
+  const backLink = `<p class="evidence-back"><a href="#ruled-out" class="back-link">← Back to the finding</a></p>`;
   if (!claims || claims.length === 0) {
-    return `<div>${wm}${sl}<p>No claim records loaded.</p></div>`;
+    return `<div>${wm}${sl}${backLink}<p>No claim records loaded.</p></div>`;
   }
   const rows = claims
     .map((c) => {
       const deps = c.dependencies?.dependsOn ?? [];
       const sourceItems = deps.map((e) => {
         if (e.type === "measurement") {
-          const name = esc(e.datasetId ?? "");
+          const name = esc(plain("dataset", e.datasetId ?? ""));
           const code = esc(`${e.datasetId ?? ""} · ${e.fieldId ?? ""}`);
           return `<li>${name}<details class="technical"><summary>Technical detail</summary>${code}</details></li>`;
         } else if (e.type === "rule") {
-          const name = esc(e.ruleDocId ?? "");
+          const name = esc(plain("rule", e.ruleDocId ?? ""));
           const code = esc(`${e.ruleDocId ?? ""} · ${e.ruleSection ?? ""}`);
           return `<li>${name}<details class="technical"><summary>Technical detail</summary>${code}</details></li>`;
         } else {
@@ -489,8 +491,8 @@ function renderEvidenceTab(data: DemoSnapshot): string {
       const sourcesCell = sourceItems.length > 0
         ? `<ul class="source-list">${sourceItems.join("")}</ul>`
         : "—";
-      return `<tr id="claim-${esc(c.claimId)}">
-  <td><details class="technical"><summary>Technical detail</summary>${esc(c.claimId)}</details></td>
+      return `<tr id="claim-${esc(c.claimId)}" tabindex="-1">
+  <td class="claim-id-cell">${esc(c.claimId)}</td>
   <td>${esc(plain("strength", c.warrantState))}</td>
   <td>${esc(plain("validity", c.validityState))}</td>
   <td>${esc(c.evidenceCutoff)}</td>
@@ -499,6 +501,7 @@ function renderEvidenceTab(data: DemoSnapshot): string {
     })
     .join("\n");
   return `<div>${wm}${sl}
+${backLink}
 <h2>Claim records</h2>
 <table class="claims-table">
   <thead><tr><th>Claim</th><th>Strength</th><th>Validity</th><th>Evidence cutoff</th><th>Sources</th></tr></thead>
@@ -637,10 +640,10 @@ async function main(): Promise<void> {
 
   const route = getRoute(window.location.hash);
   app.innerHTML = renderApp(data, route, API_BASE);
-
   wireAnalystPanel(API_BASE);
   wireChangeEventPanel(API_BASE);
   wireGlossaryTooltips();
+  highlightClaimIfNeeded(window.location.hash);
 
   window.addEventListener("hashchange", () => {
     const newRoute = getRoute(window.location.hash);
@@ -648,7 +651,18 @@ async function main(): Promise<void> {
     wireAnalystPanel(API_BASE);
     wireChangeEventPanel(API_BASE);
     wireGlossaryTooltips();
+    highlightClaimIfNeeded(window.location.hash);
   });
+}
+
+function highlightClaimIfNeeded(hash: string): void {
+  const h = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (!h.startsWith("claim-")) return;
+  const el = document.getElementById(h);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.add("claim-highlight");
+  el.focus();
 }
 
 function wireAnalystPanel(apiBase: string): void {

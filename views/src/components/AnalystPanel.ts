@@ -22,10 +22,9 @@ export function renderAnalystPanel(data: AnalystPanelData): string {
     <span>${escHtml(watermarkText)}</span>
   </header>
 
-  <h2>Add an account (C-3)</h2>
+  <h2>Add an account</h2>
   <p class="analyst-description">
-    Enter a new account ID and description. The engine reruns with this account
-    added (zero supply, zero ceiling). Verdict changes per plan are shown below.
+    This adds a placeholder explanation with no supply. It shows how a rerun works; it doesn't test the explanation. Verdict changes per plan are shown below.
   </p>
 
   <form class="analyst-form" id="analyst-rerun-form" aria-label="Add account form">

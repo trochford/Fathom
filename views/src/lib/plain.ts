@@ -110,6 +110,25 @@ export const DISPUTE_LABEL_NAMES: Record<string, string> = {
   provider_viability_vs_family_access: "Provider viability vs family access",
 };
 
+export const DATASET_NAMES: Record<string, string> = {
+  SYN_SEC_LABOR_QTR: "Quarterly employment by sector",
+  SYN_OCC_WAGE_YR: "Yearly wages by occupation",
+  SYN_RULE_RATIO: "Staff-to-child ratio rules",
+  SYN_LIC_PROVIDER: "Licensed provider registry",
+  SYN_WFR_PERSON: "Workforce person records",
+  SYN_SUB_FAMILY_MONTH: "Subsidy family-month records",
+  SYN_SUB_CHILD_MONTH: "Subsidy child-month records",
+  SYN_HH_SURVEY: "Household survey",
+  SYN_LIC_APPLICATION: "Licensing applications",
+  SYN_CRED_ELIGIBILITY: "Credential eligibility records",
+  SYN_JOB_ATTRIBUTE: "Job attribute records",
+};
+
+export const RULE_NAMES: Record<string, string> = {
+  SYN_RULE_RATIO: "Staff-to-child ratio rules",
+  SYN_RULE_ELIG: "Eligibility rules",
+};
+
 const ALL_DICTS: Record<string, Record<string, string>> = {
   plan: PLAN_NAMES,
   explanation: EXPLANATION_NAMES,
@@ -127,6 +146,8 @@ const ALL_DICTS: Record<string, Record<string, string>> = {
   causalAccount: CAUSAL_ACCOUNT_NAMES,
   objectiveLabel: OBJECTIVE_LABEL_NAMES,
   disputeLabel: DISPUTE_LABEL_NAMES,
+  dataset: DATASET_NAMES,
+  rule: RULE_NAMES,
 };
 
 export function plain(kind: string, code: string): string {
