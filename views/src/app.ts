@@ -64,6 +64,7 @@ interface PossibilityMapPayload {
   question: string;
   questioner: string;
   staffFloor: number;
+  staffFloorTodayMix?: number;
   staffCeiling: number;
   staffFloorConditions: string[];
   staffCeilingConditions: string[];
@@ -188,13 +189,18 @@ function buildWarningLine(plans: PlanRow[]): string {
 
 // ── Why column (3.6 plan table) ───────────────────────────────────────────────
 
-function renderWhyCell(verdict: Verdict): string {
+function renderWhyCell(verdict: Verdict, staffFloorTodayMix?: number): string {
   switch (verdict.type) {
     case "HoldsUp":
       return `Staffing no longer rules it out. Reach: ${esc(verdict.reach)}.`;
     case "Misses": {
       const gap = verdict.target - verdict.upperBound;
-      return `Needs ${verdict.target.toLocaleString()} more staff at today's mix of ages; at most ${verdict.upperBound.toLocaleString()} would be available, ${gap.toLocaleString()} short.`;
+      let text = `Needs at least ${verdict.target.toLocaleString()} more staff, whatever ages are served; at most ${verdict.upperBound.toLocaleString()} would be available, so at least ${gap.toLocaleString()} short.`;
+      if (staffFloorTodayMix !== undefined) {
+        const todayGap = staffFloorTodayMix - verdict.upperBound;
+        text += ` At today's mix of ages: ${staffFloorTodayMix.toLocaleString()} needed, ${todayGap.toLocaleString()} short.`;
+      }
+      return text;
     }
     case "DependsOn": {
       const lo = Math.round(verdict.range[0] * 100);
@@ -309,7 +315,7 @@ function renderOpeningScreen(data: DemoSnapshot): string {
   <td class="verdict-cell">
     <span class="verdict-badge ${vd.cssClass}">${esc(vd.label)}</span>
   </td>
-  <td class="why-cell">${renderWhyCell(pr.verdict)}</td>
+  <td class="why-cell">${renderWhyCell(pr.verdict, pm.staffFloorTodayMix)}</td>
   <td class="conditions-cell">${conditionsBlock}</td>
 </tr>`;
     })
@@ -330,7 +336,7 @@ function renderOpeningScreen(data: DemoSnapshot): string {
   const baselineId = pm.baselinePlanId ?? "P-SUBSIDY";
   const baseline = plans.find((p) => p.plan.planId === baselineId);
   const ruledOutHtml = baseline
-    ? renderRuledOutCard(baseline, pm.staffFloor, pm.staffCeiling, targetSlots, horizonYears, claims)
+    ? renderRuledOutCard(baseline, pm.staffFloor, pm.staffCeiling, targetSlots, horizonYears, claims, pm.staffFloorTodayMix)
     : "";
 
   // 5. What counts as a place
@@ -351,8 +357,12 @@ function renderRuledOutCard(
   targetSlots: number,
   horizonYears: number,
   claims: ClaimRecord[],
+  staffFloorTodayMix?: number,
 ): string {
-  const pct = staffFloor > 0 ? Math.round((staffCeiling / staffFloor) * 100) : 0;
+  const hasToday = staffFloorTodayMix !== undefined;
+  const scale = Math.max(staffFloor, hasToday ? staffFloorTodayMix! : staffFloor, staffCeiling);
+  const pctNeeded = scale > 0 ? Math.round((staffFloor / scale) * 100) : 100;
+  const pctAvail = scale > 0 ? Math.round((staffCeiling / scale) * 100) : 0;
   const conditionsHtml = plan.conditions.map((c) => `<li>${esc(c)}</li>`).join("");
   const planName = esc(plain("plan", plan.plan.planId));
   // A3: find backing claim for strength/validity
@@ -367,25 +377,39 @@ function renderRuledOutCard(
   const validityNote = backingClaim && backingClaim.validityState !== "Current"
     ? ` <span class="validity-note">${validityText}</span>`
     : "";
+  const minGap = staffFloor - staffCeiling;
+  const gapLine = hasToday
+    ? `Short by at least ${minGap.toLocaleString()} staff; ${(staffFloorTodayMix! - staffCeiling).toLocaleString()} at today's mix of ages.`
+    : `Short by at least ${minGap.toLocaleString()} staff.`;
+  const todayBar = hasToday
+    ? `<div class="bar-row">
+      <span class="bar-label">Staff needed at today's mix of ages · for illustration</span>
+      <div class="bar-track">
+        <div class="bar-fill bar-today" style="width:100%"></div>
+      </div>
+      <span class="bar-value">${staffFloorTodayMix!.toLocaleString()}</span>
+    </div>`
+    : "";
   return `<section class="ruled-out-card">
   <h2>${planName} cannot reach ${targetSlots.toLocaleString()} more staffed places in ${horizonYears} years</h2>
-  <p>The most staff the best past growth could add is still below what this target needs at today's mix of ages. This holds under both explanations tested so far.</p>
+  <p>The most staff the best past growth could add is below the fewest this target could need, whatever ages are served. This holds under both explanations tested so far.</p>
   <div class="bar-chart" aria-label="Staff needed versus staff available">
     <div class="bar-row">
-      <span class="bar-label">Staff needed · at today's mix of ages and current ratio rules</span>
+      <span class="bar-label">Fewest staff needed · any mix of ages, center ratio rules</span>
       <div class="bar-track">
-        <div class="bar-fill bar-needed" style="width:100%"></div>
+        <div class="bar-fill bar-needed" style="width:${pctNeeded}%"></div>
       </div>
       <span class="bar-value">${staffFloor.toLocaleString()}</span>
     </div>
+    ${todayBar}
     <div class="bar-row">
       <span class="bar-label">Most staff available · best growth in any three years, at proposed pay</span>
       <div class="bar-track">
-        <div class="bar-fill bar-available" style="width:${pct}%"></div>
+        <div class="bar-fill bar-available" style="width:${pctAvail}%"></div>
       </div>
       <span class="bar-value">${staffCeiling.toLocaleString()}</span>
     </div>
-    <p class="bar-gap">Gap: ${(staffFloor - staffCeiling).toLocaleString()} staff</p>
+    <p class="bar-gap">${gapLine}</p>
   </div>
   <div class="conditions-panel">
     <strong>Assumptions behind this finding:</strong>
@@ -411,7 +435,7 @@ function renderMeasurementDefs(defs: MeasurementDefResult[]): string {
       return `<td class="def-cell">
   <strong>${esc(plain("definition", d.definitionId))}</strong><br>
   <span class="def-outcome">${esc(d.outcomeLabel)}</span><br>
-  Staff needed: ${d.floor.toLocaleString()}<br>
+  Staff needed at today's mix of ages: ${d.floor.toLocaleString()}<br>
   Pre-K pay plan: <span class="verdict-inline">${esc(vd.label)}</span><br>
   <small>${ratifiedLine}</small>
   ${thresholdDetails}

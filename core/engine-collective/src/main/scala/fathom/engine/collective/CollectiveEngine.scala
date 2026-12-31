@@ -35,6 +35,29 @@ def staffFloor(
     )
   )
 
+// ─── N_min: minimum over all single-age mixes (D-3, decision Tim Rochford 2026-12-30) ──────
+// leanestStaffFloor = min over age bands b of ceil(total / r_b)
+// This gives the floor for exclusion. The minimum is always at a single-band mix,
+// so it suffices to test each band independently with all slots in that band.
+
+def leanestStaffFloor(
+    totalPlaces: Int,
+    ratioRules: RatioRules
+): StaffNeeded =
+  if ratioRules.ratioByAgeBand.isEmpty then
+    throw new IllegalArgumentException("leanestStaffFloor: ratioRules has no age bands")
+  val minValue = ratioRules.ratioByAgeBand.values.map { ratio =>
+    math.ceil(totalPlaces.toDouble / ratio).toInt
+  }.min
+  StaffNeeded(
+    value = minValue,
+    conditions = Vector(
+      "any mix of ages, school-age included",
+      s"center staff-to-child ratio rules in force since ${ratioRules.effectiveDate.getYear}",
+      f"$totalPlaces%,d more staffed places"
+    )
+  )
+
 // ─── S_max: staff ceiling (capacity accounting formula) ──────────────────────
 // S_max = Σ_k max_t g_k(t, w_p)
 // D-3: g_k(t, w_p) = net growth (headcount(t+h) − headcount(t)) in years where

@@ -2,10 +2,16 @@ package fathom.api
 
 import munit.FunSuite
 import fathom.types.*
-import fathom.engine.collective.{staffCeiling, WorkerPool, WageProposal}
+import fathom.engine.collective.{
+  staffCeiling,
+  leanestStaffFloor,
+  WorkerPool,
+  WageProposal,
+  RatioRules
+}
 import fathom.manifest.loadManifest
 import fathom.warnings.{FathomWarning, ChoiceSetChange, HiddenAttribute, OutOfRange, SharedPool}
-import java.time.Instant
+import java.time.{Instant, LocalDate}
 import java.nio.file.{Files, Path}
 
 // Tests are named after the requirement or scenario they cover.
@@ -88,10 +94,18 @@ class RunEngineTest extends FunSuite:
     )
   }
 
-  // A-2: DEF-STAFFED floor correct for 2500 target with MN Rules 9502
-  test("S1 DEF-STAFFED floor equals 359 for 2500-slot target with MN Rules 9502") {
+  // A-2, D-3: exclusion floor is the minimum over all age mixes (decision Tim Rochford 2026-12-30)
+  test("S1 leanestStaffFloor equals 167 for 2500 slots under center rules (D-3, E-2)") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
-    assertEquals(runResult.floor.value, 359)
+    assertEquals(runResult.floor.value, 167)
+  }
+
+  // A-2: today's-mix floor stays at 359 for the DEF-STAFFED panel
+  test("S1 staffedFloorTodayMix equals 359 and DEF-STAFFED panel uses it") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    assertEquals(runResult.staffedFloorTodayMix.value, 359)
+    val staffedDef = runResult.measurementDefs.find(_.definition.definitionId == "DEF-STAFFED").get
+    assertEquals(staffedDef.floor.value, 359)
   }
 
   // A-2: DEF-LICENSED floor correct for 2500 target with 1:10 opening ratio
@@ -112,6 +126,88 @@ class RunEngineTest extends FunSuite:
           assert(lo < hi, s"DependsOn range must have lo < hi: [$lo, $hi]")
         case other =>
           fail(s"${defResult.definition.definitionId}: expected DependsOn but got $other")
+  }
+
+  // ── leanestStaffFloor (D-3, E-1) ────────────────────────────────────────────
+
+  private val CENTER_RULES = RatioRules(
+    ratioByAgeBand = Map("INF" -> 4.0, "TOD" -> 7.0, "PRE" -> 10.0, "SCH" -> 15.0),
+    source = "test",
+    effectiveDate = LocalDate.of(2018, 1, 1)
+  )
+
+  test("E-1 leanestStaffFloor gives 167 for 2500 places under center rules") {
+    val result = leanestStaffFloor(2500, CENTER_RULES)
+    assertEquals(result.value, 167)
+  }
+
+  test(
+    "E-1 leanestStaffFloor is never above staffFloor for single-age and today's-mix mixes (D-3)"
+  ) {
+    val slotDelta = RunEngine.staffedFloor.value         // leanest floor
+    val todayMix  = RunEngine.staffedFloorTodayMix.value // today's mix
+    assert(
+      slotDelta <= todayMix,
+      s"leanestStaffFloor ($slotDelta) must be <= today's mix ($todayMix)"
+    )
+    // Single-age mixes: all 2500 in one band each
+    val singleBandResults = Map(
+      "INF" -> math.ceil(2500.0 / 4).toInt,  // 625
+      "TOD" -> math.ceil(2500.0 / 7).toInt,  // 358
+      "PRE" -> math.ceil(2500.0 / 10).toInt, // 250
+      "SCH" -> math.ceil(2500.0 / 15).toInt  // 167
+    )
+    for (band, expected) <- singleBandResults do
+      assert(
+        slotDelta <= expected,
+        s"leanestStaffFloor ($slotDelta) must be <= single-band $band ($expected)"
+      )
+  }
+
+  test("E-1 leanestStaffFloor fails on empty rules") {
+    val empty = RatioRules(Map.empty, "test", LocalDate.of(2018, 1, 1))
+    intercept[IllegalArgumentException] {
+      leanestStaffFloor(2500, empty)
+    }
+  }
+
+  test("E-2 four verdict classes match section 2 table against floor 167") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val verdicts = runResult.plans.map(pr => pr.plan.planId -> pr.verdict).toMap
+    verdicts("P-STATUS-QUO") match
+      case Misses(_, _, _) => ()
+      case other           => fail(s"P-STATUS-QUO: expected Misses, got $other")
+    verdicts("P-SUBSIDY") match
+      case Misses(_, _, _) => ()
+      case other           => fail(s"P-SUBSIDY: expected Misses, got $other")
+    verdicts("P-WAGE") match
+      case CannotTellYet(_) => ()
+      case other            => fail(s"P-WAGE: expected CannotTellYet, got $other")
+    verdicts("P-PARITY") match
+      case DependsOn(_, _) => ()
+      case other           => fail(s"P-PARITY: expected DependsOn, got $other")
+  }
+
+  test("E-3 both Misses plans have target 167 and upperBound 17") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for planId <- Seq("P-STATUS-QUO", "P-SUBSIDY") do
+      val pr = runResult.plans.find(_.plan.planId == planId).get
+      pr.verdict match
+        case Misses(_, ub, t) =>
+          assertEquals(t.toInt, 167, s"$planId: target must be 167")
+          assertEquals(ub.toInt, 17, s"$planId: upperBound must be 17")
+        case other => fail(s"$planId: expected Misses, got $other")
+  }
+
+  test("JSON carries staffFloor 167 and staffFloorTodayMix 359") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val json = Json.encodeRunResult(runResult)
+    assert(json.contains(""""staffFloor": 167"""), s"JSON must carry staffFloor 167")
+    assert(
+      json.contains(""""staffFloorTodayMix": 359"""),
+      s"JSON must carry staffFloorTodayMix 359"
+    )
+    assert(!json.contains(""""staffFloor": 359"""), s"JSON must not carry staffFloor 359")
   }
 
   // ── S2: subsidy-only → Misses ────────────────────────────────────────────────
@@ -558,7 +654,7 @@ class RunEngineTest extends FunSuite:
   // ── H-1, H-2, H-3, S9: Research menu ────────────────────────────────────────
 
   // H-1: RO-SWITCHING can move P-PARITY from DependsOn to Misses (not HoldsUp — pay account
-  // tops out at 73 against a need of 359, so HoldsUp is unreachable even at high θ)
+  // tops out at 73 against a need of 167, so HoldsUp is unreachable even at high θ)
   test("H-1 RO-SWITCHING covers P-PARITY DependsOn → Misses (not HoldsUp)") {
     val menu = researchRunResult.researchMenu
     assert(menu.nonEmpty, "researchMenu must be non-empty when fixture is loaded")
@@ -583,18 +679,20 @@ class RunEngineTest extends FunSuite:
     )
   }
 
-  // H-1: switchingCeiling for P-PARITY is below floor at θ=0.1 and above at θ=0.8
-  test("H-1 P-PARITY switchingCeiling is below floor at θ=0.1 and above at θ=0.8") {
+  // H-1: switchingCeiling for P-PARITY is below floor at θ=0.05 and above at θ=0.8.
+  // At θ=0.05: 73 + round(1333 × 0.05) = 73 + 67 = 140 < 167.
+  // At θ=0.1: 73 + round(1333 × 0.1) = 73 + 133 = 206 > 167, so θ=0.1 no longer tests below.
+  test("H-1 P-PARITY switchingCeiling is below floor at θ=0.05 and above at θ=0.8") {
     val parityWage      = WageProposal(21.45, "USD/hr", Provenance.Measured)
     val adjacentWorkers = 267 + 177 + 889
     val floor           = runResult.floor.value
     val lowCeiling =
-      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.1)
+      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.05)
     val highCeiling =
       RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.8)
     assert(
       lowCeiling.value < floor,
-      s"H-1: at θ=0.1, switching ceiling ${lowCeiling.value} must be < floor $floor"
+      s"H-1: at θ=0.05, switching ceiling ${lowCeiling.value} must be < floor $floor"
     )
     assert(
       highCeiling.value > floor,

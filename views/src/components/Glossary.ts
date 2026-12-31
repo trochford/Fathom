@@ -45,7 +45,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   { id: "g-synthetic-flag", term: "Synthetic flag", definition: "A marker on every record and every output indicating that the data are machine-generated. No step may drop it." },
   { id: "g-fingerprint", term: "Fingerprint", definition: "A cryptographic hash of a file or component version, recorded with every output so the exact code that produced it can be identified." },
   { id: "g-reach", term: "Reach statement", definition: "The scope and conditions under which a 'holds up' verdict applies. It describes what the evidence covers, not what will happen." },
-  { id: "g-staffing-floor", term: "Staff floor (N_min)", definition: "The minimum number of workers the plan needs, computed as: sum over age bands of (slot change ÷ staff-child ratio), minimised over age mixes." },
+  { id: "g-staffing-floor", term: "Staff floor (N_min)", definition: "The fewest workers the target could need under the ratio rules, whatever mix of ages is served. It uses center rules; home-based care needs more staff per child." },
   { id: "g-staffing-ceiling", term: "Staff ceiling (S_max)", definition: "The maximum number of workers the sector could supply, computed as: sum over worker pools of the maximum headcount across historical years at the proposed wage." },
   { id: "g-accounting-excluded", term: "Accounting excluded", definition: "The strongest claim an accounting identity can support: a plan is ruled out because the arithmetic alone shows it cannot work." },
   { id: "g-capacity-bounded", term: "Capacity bounded", definition: "A claim supported by observed or recorded capacity: a plan is ruled out because the most the sector has ever supplied is still below what the plan needs." },

@@ -191,6 +191,7 @@ object Json:
        |    "question": "${escape(r.question)}",
        |    "questioner": "${escape(r.questioner)}",
        |    "staffFloor": ${r.floor.value},
+       |    "staffFloorTodayMix": ${r.staffedFloorTodayMix.value},
        |    "staffCeiling": ${r.ceiling.value},
        |    "staffFloorConditions": $floorConds,
        |    "staffCeilingConditions": $ceilConds,
