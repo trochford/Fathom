@@ -66,7 +66,7 @@
     "provenance": "Stipulated",
     "ratifiedBy": "Tim Rochford",
     "ratifiedDate": "2026-12-20",
-    "notes": "Ratified 2026-12-20. Revised from 8,400 to 2,500 to match practice-delivery workforce scale (delivery-01 has ~1,700 total care workers statewide; floor=359, ceiling at sector-switching θ=0.8 gives 391 for DependsOn). Alternatives considered: 1,000; 1,500; 4,000; 8,400."
+    "notes": "Ratified 2026-12-20. Revised from 8,400 to 2,500 to match practice-delivery workforce scale (delivery-01 has ~1,700 total care workers statewide; floor=359, ceiling at sector-switching θ=0.8 gives 391 for DependsOn). Alternatives considered: 1,000; 1,500; 4,000; 8,400. 2026-12-30, Tim Rochford: school-age places count toward the target. Plans are ruled out against the fewest staff any mix of ages would need (167). 359 is today's mix, shown for illustration."
   },
   "measurementDefinitions": [
     {

@@ -431,16 +431,16 @@ describe("renderGlossary", () => {
 const makeAccountResult = (id: string, isConsensus: boolean): AccountResult => ({
   accountId: id,
   description: `${id} description`,
-  floor: 359,
+  floor: 167,
   ceiling: 16,
-  verdict: { type: "Misses", reason: "gap", upperBound: 16, target: 359 },
+  verdict: { type: "Misses", reason: "gap", upperBound: 16, target: 167 },
   isConsensus,
 });
 
 const makeDependsOnAccountResult = (id: string): AccountResult => ({
   accountId: id,
   description: `${id} description`,
-  floor: 359,
+  floor: 167,
   ceiling: 391,
   verdict: { type: "DependsOn", variable: "sector-switching-fraction", range: [0, 0.8] },
   isConsensus: false,
@@ -547,9 +547,10 @@ describe("renderPossibilityMap — Phase 3 (S1, A-2, SC-3, I-3, B-1, B-2)", () =
       question: "Can each plan reach 2,500 net new staffed slots in three years?",
       questioner: "Legislature",
       sweepResult: { verdict: holdsUp, coreVersion: "0.1.0", manifestVersion: "1.0", dataVersion: "d1" },
-      staffFloor: 359,
+      staffFloor: 167,
+      staffFloorTodayMix: 359,
       staffCeiling: 16,
-      staffFloorConditions: ["MN Rules 9502"],
+      staffFloorConditions: ["any mix of ages, school-age included"],
       staffCeilingConditions: ["CCARE 2020-2024"],
       warnings: [],
       watermark: W,
@@ -652,8 +653,8 @@ const makeRerunResult = (): RerunResult => ({
   changes: [
     {
       planId: "P-STATUS-QUO",
-      before: { type: "Misses", reason: "gap", upperBound: 0, target: 359 },
-      after: { type: "Misses", reason: "gap", upperBound: 0, target: 359 },
+      before: { type: "Misses", reason: "gap", upperBound: 0, target: 167 },
+      after: { type: "Misses", reason: "gap", upperBound: 0, target: 167 },
       status: "unchanged",
     },
     {
@@ -1052,7 +1053,7 @@ describe("renderOptionScreen — Phase 5 (K-1 to K-5 per-plan warnings)", () => 
   it("S12 plan without warnings renders no warning badges row", () => {
     const noWarnRow = {
       plan: { planId: "P-STATUS-QUO", description: "Status quo", horizon: 3 },
-      verdict: { type: "Misses" as const, reason: "gap", upperBound: 16, target: 359 },
+      verdict: { type: "Misses" as const, reason: "gap", upperBound: 16, target: 167 },
       warrantState: "CapacityBounded" as const,
       reachStatement: "Staff supply ceiling falls short.",
       conditions: [],
@@ -1239,21 +1240,61 @@ describe("3.6 opening screen — plan table and ruled-out card", () => {
     expect(html).toContain("3 years");
   });
 
-  it("ruled-out card shows staffFloor (359) and staffCeiling (17) as bar values", () => {
+  it("ruled-out card shows three bars: fewest needed (167), today's mix (359), most available (17)", () => {
     const html = renderApp(fixture, "ruled-out");
-    expect(html).toContain("Staff needed");
+    expect(html).toContain("Fewest staff needed");
+    expect(html).toContain(">167<");
     expect(html).toContain(">359<");
     expect(html).toContain(">17<");
   });
 
-  it("ruled-out card gap is 342 (359 - 17)", () => {
+  it("ruled-out card gap line shows both gaps: at least 150 and 342 at today's mix", () => {
     const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("150");
     expect(html).toContain("342");
+    expect(html).toContain("at today's mix of ages");
   });
 
   it("question section shows stipulated badge", () => {
     const html = renderApp(fixture, "ruled-out");
     expect(html).toContain("stipulated");
+  });
+
+  it("E4 Misses why-cell contains 'at least 167' and 'at least 150 short'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("at least 167");
+    expect(html).toContain("at least 150 short");
+  });
+
+  it("E4 Misses why-cell contains ‘At today\\'s mix of ages: 359'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("At today's mix of ages: 359");
+  });
+
+  it("E4 Misses why-cell never contains 'at least 359'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).not.toContain("at least 359");
+  });
+
+  it("E4 without staffFloorTodayMix renders without today's-mix wording, no undefined or NaN", () => {
+    const noToday: DemoSnapshot = {
+      ...fixture,
+      possibilityMap: { ...fixture.possibilityMap, staffFloorTodayMix: undefined },
+    };
+    const html = renderApp(noToday, "ruled-out");
+    expect(html).not.toContain("undefined");
+    expect(html).not.toContain("NaN");
+    // The today's-mix bar and why-cell sentence are absent.
+    // "Staff needed at today's mix of ages" in measurement defs is always shown (E3)
+    // and "At today's mix of ages: DEF-..." appears in the hidden thresholdNote,
+    // so we check only the parts that appear solely in the today's-mix additions.
+    expect(html).not.toContain("for illustration"); // today's-mix bar label
+    expect(html).not.toContain(", 342 short"); // today's-mix why-cell sentence (342 = 359-17)
+  });
+
+  it("E4 definitions panel labels floors as 'Staff needed at today's mix of ages'", () => {
+    const html = renderApp(fixture, "ruled-out");
+    expect(html).toContain("Staff needed at today's mix of ages");
   });
 });
 
@@ -1284,7 +1325,7 @@ describe("3.6 explanations tested section is dynamic", () => {
           ...pr,
           accountResults: (pr.accountResults ?? []).map((ar) => ({
             ...ar,
-            verdict: { type: "Misses" as const, reason: "gap", upperBound: 0, target: 359 },
+            verdict: { type: "Misses" as const, reason: "gap", upperBound: 0, target: 167 },
           })),
         })),
       },
@@ -1301,10 +1342,10 @@ describe("3.6 explanations tested section is dynamic", () => {
         plans: fixture.optionScreen.plans.map((pr) => ({
           ...pr,
           accountResults: [
-            { accountId: "A-WORKFORCE-PAY", description: "", floor: 359, ceiling: 0,
-              verdict: { type: "Misses" as const, reason: "gap", upperBound: 0, target: 359 },
+            { accountId: "A-WORKFORCE-PAY", description: "", floor: 167, ceiling: 0,
+              verdict: { type: "Misses" as const, reason: "gap", upperBound: 0, target: 167 },
               isConsensus: false },
-            { accountId: "A-WORKFORCE-BEYOND-PAY", description: "", floor: 359, ceiling: 450,
+            { accountId: "A-WORKFORCE-BEYOND-PAY", description: "", floor: 167, ceiling: 450,
               verdict: { type: "HoldsUp" as const, reach: "if switching > threshold" },
               isConsensus: false },
           ],
@@ -1573,20 +1614,19 @@ for (const tab of MAIN_TABS) {
   });
 }
 
-// ── A1: why cell shows target (359), not gap ──────────────────────────────────
+// ── A1: why cell shows target (167), not gap ──────────────────────────────────
 
 describe("A1 Misses why cell shows target not gap", () => {
-  it("why cell for Misses plans shows 'Needs 359 more staff'", () => {
+  it("why cell for Misses plans shows 'Needs at least 167'", () => {
     const html = renderApp(fixture, "ruled-out");
-    expect(html).toContain("Needs 359 more staff");
+    expect(html).toContain("Needs at least 167");
   });
 
-  it("why cell does not show raw gap number 342 without context", () => {
-    // 342 appears only in the bar chart gap line, not in the why cell
+  it("why cell does not open with raw gap number", () => {
+    // Gap is 150 (167-17). The why cell opens with the floor, not the gap.
     const html = renderApp(fixture, "ruled-out");
-    // "Needs 359 more staff" is in the why cell; "342" is only in the bar gap
-    expect(html).toContain("Needs 359 more staff");
-    expect(html).not.toContain("Needs 342");
+    expect(html).toContain("Needs at least 167");
+    expect(html).not.toContain("Needs 150");
   });
 });
 

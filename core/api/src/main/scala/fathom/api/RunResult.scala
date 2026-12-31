@@ -220,8 +220,9 @@ final case class RunResult(
     evidenceCutoff: String,
     question: String,
     questioner: String,
-    floor: StaffNeeded,      // DEF-STAFFED floor (overall)
-    ceiling: StaffAvailable, // ceiling at base wage (subsidy plan)
+    floor: StaffNeeded,                // minimum over all age mixes (used for exclusion)
+    staffedFloorTodayMix: StaffNeeded, // today's-mix floor (illustrative; not used for exclusion)
+    ceiling: StaffAvailable,           // ceiling at base wage (subsidy plan)
     sweepResult: SweepResult,
     warnings: Vector[FathomWarning],
     plans: Vector[PlanRunResult],

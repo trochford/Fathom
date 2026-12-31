@@ -339,6 +339,7 @@ a.claim-link:hover { text-decoration: underline solid #333; }
 .bar-track { flex: 1; min-width: 6rem; height: 1.4rem; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
 .bar-fill      { height: 100%; border-radius: 3px; min-width: 3px; }
 .bar-needed    { background: #8b1a1a; }
+.bar-today     { background: #c47878; }
 .bar-available { background: #2a5a8a; }
 .bar-value { font-size: .9rem; font-weight: 700; min-width: 2.5rem; text-align: right; color: #222; flex-shrink: 0; }
 .bar-gap   { font-size: .85rem; color: #8b1a1a; margin-top: .3rem; font-weight: 600; }

@@ -700,8 +700,13 @@ object RunEngine:
 
   // ── Floor / ceiling helpers ───────────────────────────────────────────────
 
-  /** DEF-STAFFED floor (MN Rules 9502). */
-  def staffedFloor: StaffNeeded = staffFloor(SLOT_DELTA, RATIO_RULES, Vector(IDENTITY_MIX))
+  // Decision 2026-12-30 (Tim Rochford): rule out plans against the fewest staff any mix of ages
+  // would need. School-age places count toward the target.
+  def staffedFloor: StaffNeeded =
+    leanestStaffFloor(SLOT_DELTA.slotsByAgeBand.values.sum, RATIO_RULES)
+
+  /** Today's-mix floor for the DEF-STAFFED panel (illustrative; not used for exclusion). */
+  def staffedFloorTodayMix: StaffNeeded = staffFloor(SLOT_DELTA, RATIO_RULES, Vector(IDENTITY_MIX))
 
   /** DEF-LICENSED floor (opening ratio 1:10). */
   def licensedFloor: StaffNeeded =
@@ -740,8 +745,9 @@ object RunEngine:
   ): RunResult =
 
     // ── 1. Floors ────────────────────────────────────────────────────────
-    val floorStaffed  = staffedFloor
-    val floorLicensed = licensedFloor
+    val floorStaffed         = staffedFloor
+    val floorStaffedTodayMix = staffedFloorTodayMix
+    val floorLicensed        = licensedFloor
 
     // ── 2. Build sweep cells for all 4 plans × 2 accounts × 2 weight points ──
 
@@ -967,7 +973,7 @@ object RunEngine:
 
     def reachText(plan: Plan, v: Verdict, f: Int, ub: Int): String = v match
       case Misses(_, u, t) =>
-        s"At most $u staff would be available against ${t.toInt} needed at today's mix of ages."
+        s"At most $u staff would be available. At least ${t.toInt} are needed, whatever ages are served."
       case HoldsUp(r)       => r
       case DependsOn(vr, _) =>
         // S7/E-7: revised plan (P-WAGE) and parity plan (P-PARITY) draw from the shared pool.
@@ -993,7 +999,7 @@ object RunEngine:
       v match
         case Misses(_, ub, t) if plan.planId == "P-STATUS-QUO" =>
           Vector(
-            s"Current trajectory falls short by ${t.toInt - ub.toInt} staff. " +
+            s"Falls short by at least ${t.toInt - ub.toInt} staff, whatever ages are served. " +
               "Credential training typically takes 18–24 months. " +
               "Barriers other than pay are not yet in the records."
           )
@@ -1141,11 +1147,11 @@ object RunEngine:
       )
       assignVerdict(cells2)
     }
-    // θ_critical: the switching fraction at which ceiling = floor
-    // DEF-STAFFED θ_crit = (floor_staffed - organic) / adjacent_workers
+    // θ_critical: the switching fraction at which ceiling = floor.
+    // Both panels use today's-mix floor (E3: keep the staffed-vs-licensed panel at today's mix).
     val organicParity = payAccountCeiling(WAGE_PARITY, POOLS_PARITY).value
     val thetaCritStaffed = if ADJACENT_WORKERS_PARITY > 0 then
-      f"${(floorStaffed.value.toDouble - organicParity) / ADJACENT_WORKERS_PARITY}%.3f"
+      f"${(floorStaffedTodayMix.value.toDouble - organicParity) / ADJACENT_WORKERS_PARITY}%.3f"
     else "N/A"
     val thetaCritLicensed = if ADJACENT_WORKERS_PARITY > 0 then
       f"${(floorLicensed.value.toDouble - organicParity) / ADJACENT_WORKERS_PARITY}%.3f"
@@ -1154,17 +1160,17 @@ object RunEngine:
     val measurementDefs = Vector(
       MeasurementDefResult(
         definition = DEFINITION_STAFFED,
-        floor = floorStaffed,
+        floor = floorStaffedTodayMix,
         verdictForWagePlan = verdictParity,
         thresholdNote =
-          s"DEF-STAFFED floor=${floorStaffed.value}. P-PARITY DependsOn sector-switching-fraction θ > $thetaCritStaffed (organic growth=$organicParity, adjacent pool=$ADJACENT_WORKERS_PARITY)."
+          s"At today's mix of ages: DEF-STAFFED floor=${floorStaffedTodayMix.value}. P-PARITY DependsOn sector-switching-fraction θ > $thetaCritStaffed (organic growth=$organicParity, adjacent pool=$ADJACENT_WORKERS_PARITY)."
       ),
       MeasurementDefResult(
         definition = DEFINITION_LICENSED,
         floor = floorLicensed,
         verdictForWagePlan = licensedParityVerdict,
         thresholdNote =
-          s"DEF-LICENSED floor=${floorLicensed.value} (opening ratio 1:10). P-PARITY DependsOn θ > $thetaCritLicensed. Gap of ${floorStaffed.value - floorLicensed.value} workers = rooms closed for staffing."
+          s"At today's mix of ages: DEF-LICENSED floor=${floorLicensed.value} (opening ratio 1:10). P-PARITY DependsOn θ > $thetaCritLicensed. Gap of ${floorStaffedTodayMix.value - floorLicensed.value} workers = rooms closed for staffing."
       )
     )
 
@@ -1184,6 +1190,7 @@ object RunEngine:
       question = manifest.question,
       questioner = manifest.questioner,
       floor = floorStaffed,
+      staffedFloorTodayMix = floorStaffedTodayMix,
       ceiling = payAccountCeiling(WAGE_SUBSIDY, POOLS_SUBSIDY),
       sweepResult = sweepResult,
       warnings = warnings,
