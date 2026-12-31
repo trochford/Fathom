@@ -317,12 +317,11 @@ class RunEngineTest extends FunSuite:
   // S3: P-PARITY A-WORKFORCE-BEYOND-PAY ceiling at θ=0.8 exceeds floor
   test("S3 P-PARITY beyond-pay account ceiling at high θ exceeds DEF-STAFFED floor") {
     assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
-    val parityPlan = runResult.plans.find(_.plan.planId == "P-PARITY").get
-    val beyondAcc  = parityPlan.accountResults.find(_.accountId == "A-WORKFORCE-BEYOND-PAY").get
+    val adjacentWorkers = RunEngine.SWITCHING_ADJACENT.values.sum // 444
     val highCeiling = RunEngine.switchingCeiling(
       WageProposal(21.45, "USD/hr", Provenance.Measured),
-      RunEngine.workerPools,
-      1333,
+      RunEngine.growthPool,
+      adjacentWorkers,
       0.8
     )
     assert(
@@ -654,7 +653,7 @@ class RunEngineTest extends FunSuite:
   // ── H-1, H-2, H-3, S9: Research menu ────────────────────────────────────────
 
   // H-1: RO-SWITCHING can move P-PARITY from DependsOn to Misses (not HoldsUp — pay account
-  // tops out at 73 against a need of 167, so HoldsUp is unreachable even at high θ)
+  // tops out at 17 against a need of 167, so HoldsUp is unreachable even at high θ)
   test("H-1 RO-SWITCHING covers P-PARITY DependsOn → Misses (not HoldsUp)") {
     val menu = researchRunResult.researchMenu
     assert(menu.nonEmpty, "researchMenu must be non-empty when fixture is loaded")
@@ -671,7 +670,7 @@ class RunEngineTest extends FunSuite:
   // H-1: no menu entry moves P-PARITY to HoldsUp (pay account ceiling < floor at every θ)
   test("H-1 payAccountCeiling is below staffedFloor for P-PARITY at every switching fraction") {
     val parityWage = WageProposal(21.45, "USD/hr", Provenance.Measured)
-    val payCeiling = RunEngine.payAccountCeiling(parityWage, RunEngine.workerPools)
+    val payCeiling = RunEngine.payAccountCeiling(parityWage, RunEngine.growthPool)
     val floor      = runResult.floor.value
     assert(
       payCeiling.value < floor,
@@ -680,16 +679,17 @@ class RunEngineTest extends FunSuite:
   }
 
   // H-1: switchingCeiling for P-PARITY is below floor at θ=0.05 and above at θ=0.8.
-  // At θ=0.05: 73 + round(1333 × 0.05) = 73 + 67 = 140 < 167.
-  // At θ=0.1: 73 + round(1333 × 0.1) = 73 + 133 = 206 > 167, so θ=0.1 no longer tests below.
+  // Adjacent pool = 444 (ELDER 267 + DISABILITY 177; K12 excluded per 2026-12-30 decision).
+  // At θ=0.05: 17 + round(444 × 0.05) = 17 + 22 = 39 < 167.
+  // At θ=0.8: 17 + round(444 × 0.8) = 17 + 355 = 372 > 167.
   test("H-1 P-PARITY switchingCeiling is below floor at θ=0.05 and above at θ=0.8") {
     val parityWage      = WageProposal(21.45, "USD/hr", Provenance.Measured)
-    val adjacentWorkers = 267 + 177 + 889
+    val adjacentWorkers = RunEngine.SWITCHING_ADJACENT.values.sum // 444
     val floor           = runResult.floor.value
     val lowCeiling =
-      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.05)
+      RunEngine.switchingCeiling(parityWage, RunEngine.growthPool, adjacentWorkers, 0.05)
     val highCeiling =
-      RunEngine.switchingCeiling(parityWage, RunEngine.workerPools, adjacentWorkers, 0.8)
+      RunEngine.switchingCeiling(parityWage, RunEngine.growthPool, adjacentWorkers, 0.8)
     assert(
       lowCeiling.value < floor,
       s"H-1: at θ=0.05, switching ceiling ${lowCeiling.value} must be < floor $floor"
@@ -889,4 +889,145 @@ class RunEngineTest extends FunSuite:
     assert(json.contains("SYN Families for Child Care"), "encoded JSON must include FMU party")
     assert(json.contains("commonGround"), "encoded JSON must have commonGround")
     assert(json.contains("take_up_vs_compensation"), "encoded JSON must include causal dispute")
+  }
+
+  // ── Engine correction 2: who counts as a recruit (D-3, E-3, F-1, K-3) ───────
+
+  // D-3: pay-alone ceiling is 17 for all four plans (child care growth only)
+  test("D-3 pay-alone ceiling is 17 for all four plans") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      assertEquals(
+        plan.ceiling.value,
+        17,
+        s"${plan.plan.planId}: pay-alone ceiling must be 17 (D-3)"
+      )
+  }
+
+  // F-4: ceiling at 80% switching is 372 for P-WAGE and P-PARITY
+  // 17 + round(444 × 0.8) = 17 + 355 = 372
+  test("F-4 ceiling at θ=0.8 is 372 for P-WAGE and P-PARITY") {
+    val adjacentWorkers = RunEngine.SWITCHING_ADJACENT.values.sum // 444
+    for (planId, wage) <- Seq("P-WAGE" -> 17.40, "P-PARITY" -> 21.45) do
+      val c = RunEngine.switchingCeiling(
+        WageProposal(wage, "USD/hr", Provenance.Measured),
+        RunEngine.growthPool,
+        adjacentWorkers,
+        0.8
+      )
+      assertEquals(c.value, 372, s"$planId: ceiling at θ=0.8 must be 372")
+  }
+
+  // F-4: growthPool contains only CCARE — elder and disability past headcounts are excluded
+  // from payAccountCeiling, so changing them cannot affect any plan's ceiling.
+  test("F-4 growthPool contains only CCARE (elder and disability excluded from ceiling)") {
+    assertEquals(
+      RunEngine.growthPool.keySet,
+      Set("CCARE"),
+      "growthPool must contain only CCARE (F-4): elder and disability history must not affect ceiling"
+    )
+  }
+
+  // E-3/K-3: "child care workers only" appears on the first two plans only
+  test("E-3 'child care workers only' condition appears on P-STATUS-QUO and P-SUBSIDY only") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      val conditions      = plan.conditions.mkString(" ")
+      val hasChildOnly    = conditions.contains("child care workers only")
+      val expectChildOnly = Seq("P-STATUS-QUO", "P-SUBSIDY").contains(plan.plan.planId)
+      assertEquals(
+        hasChildOnly,
+        expectChildOnly,
+        s"${plan.plan.planId}: 'child care workers only' expected=$expectChildOnly, got=$hasChildOnly"
+      )
+  }
+
+  // E-3/K-3: switching condition appears on P-WAGE and P-PARITY only
+  test("E-3 switching condition appears on P-WAGE and P-PARITY only") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      val conditions   = plan.conditions.mkString(" ")
+      val hasSwitch    = conditions.contains("elder care and disability care staff could switch in")
+      val expectSwitch = Seq("P-WAGE", "P-PARITY").contains(plan.plan.planId)
+      assertEquals(
+        hasSwitch,
+        expectSwitch,
+        s"${plan.plan.planId}: switching condition expected=$expectSwitch, got=$hasSwitch"
+      )
+  }
+
+  // K-3: pay-range condition appears on P-WAGE and P-PARITY (wages above historical range)
+  test("K-3 pay-range condition appears on P-WAGE and P-PARITY") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      val conditions  = plan.conditions.mkString(" ")
+      val hasRange    = conditions.contains("past growth was at pay of")
+      val expectRange = Seq("P-WAGE", "P-PARITY").contains(plan.plan.planId)
+      assertEquals(
+        hasRange,
+        expectRange,
+        s"${plan.plan.planId}: pay-range condition expected=$expectRange, got=$hasRange"
+      )
+  }
+
+  // F2: school exclusion note appears on P-PARITY only
+  test("F2 school-exclusion condition appears on P-PARITY only") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      val conditions = plan.conditions.mkString(" ")
+      val hasSchool  = conditions.contains("public pre-K and school staff not counted as recruits")
+      assertEquals(
+        hasSchool,
+        plan.plan.planId == "P-PARITY",
+        s"${plan.plan.planId}: school-exclusion condition expected=${plan.plan.planId == "P-PARITY"}, got=$hasSchool"
+      )
+  }
+
+  // F-1: sectorsDrawnFrom for P-PARITY excludes K12, while sectors includes K12
+  test("F-1 sectorsDrawnFrom P-PARITY excludes K12; sectors includes K12") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val info   = runResult.connectedSectorInfo
+    val parity = info.sectorsDrawnFrom.getOrElse("P-PARITY", Vector.empty)
+    assert(
+      !parity.contains("K12"),
+      s"P-PARITY sectorsDrawnFrom must not contain K12; got $parity"
+    )
+    assert(
+      info.sectors.contains("K12"),
+      s"sectors must still contain K12; got ${info.sectors}"
+    )
+  }
+
+  // plans.yaml eligibleSectors must match sectorsDrawnFrom for all four plans
+  test("plans.yaml eligibleSectors matches sectorsDrawnFrom for all four plans") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    val PLANS_PATH = Path.of("../fixtures/syn-state/plans.yaml")
+    assume(Files.exists(PLANS_PATH), s"plans.yaml not found at $PLANS_PATH")
+    val info = runResult.connectedSectorInfo
+    val yaml = Files.readString(PLANS_PATH)
+    for (planId, fromEngine) <- info.sectorsDrawnFrom do
+      val planBlock = yaml.drop(yaml.indexOf(s""""planId": "$planId""""))
+      val start     = planBlock.indexOf("\"eligibleSectors\"")
+      val arr       = planBlock.drop(start).dropWhile(_ != '[').drop(1).takeWhile(_ != ']')
+      val fromYaml  = arr.split(",").map(_.replaceAll("[\"\\ \n]", "")).filter(_.nonEmpty).toSet
+      assertEquals(
+        fromEngine.toSet,
+        fromYaml,
+        s"$planId: sectorsDrawnFrom ${fromEngine.toSet} must equal eligibleSectors $fromYaml"
+      )
+  }
+
+  // No plan conditions carry old wording
+  test("no plan conditions contain 'other care jobs and schools' or 'school-age care workers'") {
+    assume(Files.exists(MANIFEST_PATH), s"fixture not found at $MANIFEST_PATH")
+    for plan <- runResult.plans do
+      val conditions = plan.conditions.mkString(" ")
+      assert(
+        !conditions.contains("other care jobs and schools"),
+        s"${plan.plan.planId}: conditions must not contain 'other care jobs and schools'"
+      )
+      assert(
+        !conditions.contains("school-age care workers"),
+        s"${plan.plan.planId}: conditions must not contain 'school-age care workers'"
+      )
   }

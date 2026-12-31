@@ -92,7 +92,7 @@ def staffCeiling(
     "CCARE"      -> "child care",
     "ELDER"      -> "elder care",
     "DISABILITY" -> "disability care",
-    "K12"        -> "school-age care"
+    "K12"        -> "public pre-K and school"
   )
   val sectorDesc =
     if workerPools.size <= 1 then "child care workers only"

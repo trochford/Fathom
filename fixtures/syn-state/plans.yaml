@@ -41,7 +41,7 @@
       "includesPipeline": true,
       "provenance": "Stipulated",
       "ratifiedBy": "Tim Rochford",
-      "notes": "Proposed wage $17.40 = 2024 median $15.13 + 15% ≈ $17.40. At this wage, elder care (NAICS 623110, wage $14.58) and disability care (NAICS 624120, wage $14.58) workers are wage-eligible. Pipeline component creates open limit on completion rate."
+      "notes": "Proposed wage $17.40 = 2024 median $15.13 + 15% ≈ $17.40. At this wage, elder care (NAICS 623110, wage $14.58) and disability care (NAICS 624120, wage $14.58) workers are wage-eligible. Elder care and disability care staff may switch in; those sectors' own past growth is not counted as child care supply (Tim Rochford, 2026-12-30). Pipeline component creates open limit on completion rate."
     },
     {
       "planId": "P-PARITY",
@@ -53,11 +53,11 @@
       ],
       "horizon": 3,
       "proposedWageUsd": 21.45,
-      "eligibleSectors": ["CCARE", "ELDER", "DISABILITY", "K12"],
+      "eligibleSectors": ["CCARE", "ELDER", "DISABILITY"],
       "includesPipeline": false,
       "provenance": "Stipulated",
       "ratifiedBy": "Tim Rochford",
-      "notes": "Proposed wage $21.45 = SOC 25-2011 2024 median (SYN_OCC_WAGE_YR.txt). At this wage all care sectors including K-12 (NAICS 611110, wage $21.45) are wage-eligible. S3 DependsOn scenario (sector-switching-fraction)."
+      "notes": "Proposed wage $21.45 = SOC 25-2011 2024 median (SYN_OCC_WAGE_YR.txt). School staff (NAICS 611110) are not counted as recruits, because the plan matches their median pay (Tim Rochford, 2026-12-30). Elder care and disability care staff may switch in; those sectors' own past growth is not counted as child care supply (Tim Rochford, 2026-12-30). S3 DependsOn scenario (sector-switching-fraction)."
     }
   ],
   "targetSlots": {

@@ -82,7 +82,7 @@ export const STANDING_LINE =
 // Explanations notice — appears in the "Explanations tested" section of the opening screen.
 export const EXPLANATIONS_NOTICE =
   "Two versions of the workforce explanation are tested so far: pay alone, and pay plus workers moving in " +
-  "from other care jobs and schools. The other explanations named in the requirements (affordability, " +
+  "from elder care and disability care. The other explanations named in the requirements (affordability, " +
   "awareness of eligibility, fit, durability and refusal of offered care) are not yet built.";
 
 // Scope notice — appears at top of opening screen (C3).

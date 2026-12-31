@@ -206,7 +206,7 @@ function renderWhyCell(verdict: Verdict, staffFloorTodayMix?: number): string {
       const lo = Math.round(verdict.range[0] * 100);
       const hi = Math.round(verdict.range[1] * 100);
       return (
-        `Depends on how many workers in other care jobs and schools would move into child care ` +
+        `Depends on how many workers in elder care and disability care would move into child care ` +
         `(tested from ${lo}% to ${hi}%). The records can't say. ` +
         `Even if enough did, that only removes staffing as an obstacle.`
       );
@@ -248,8 +248,8 @@ function buildVerdictSummary(plans: PlanRow[]): string {
   }
   const rest: string[] = [];
   if (dependsOn > 0) rest.push(dependsOn === 1
-    ? "one depends on how many workers would move in from other care jobs and schools"
-    : `${word(dependsOn)} depend on how many workers would move in from other care jobs and schools`);
+    ? "one depends on how many workers would move in from elder care and disability care"
+    : `${word(dependsOn)} depend on how many workers would move in from elder care and disability care`);
   if (cannotTell > 0) rest.push(cannotTell === 1
     ? "one can't be judged yet because training records are incomplete"
     : `${word(cannotTell)} can't be judged yet because training records are incomplete`);
