@@ -15,7 +15,7 @@ export const EXPLANATION_NAMES: Record<string, string> = {
 
 export const VARIABLE_NAMES: Record<string, string> = {
   "sector-switching-fraction":
-    "share of workers in other care jobs and schools who would move into child care",
+    "share of workers in elder care and disability care who would move into child care",
 };
 
 export const SECTOR_NAMES: Record<string, string> = {

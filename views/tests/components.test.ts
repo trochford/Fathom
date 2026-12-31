@@ -798,11 +798,11 @@ const makeConnectedSectors = (): SharedWorkerPoolInfo => ({
     "P-STATUS-QUO": ["CCARE"],
     "P-SUBSIDY": ["CCARE"],
     "P-WAGE": ["CCARE", "ELDER", "DISABILITY"],
-    "P-PARITY": ["CCARE", "ELDER", "DISABILITY", "K12"],
+    "P-PARITY": ["CCARE", "ELDER", "DISABILITY"],
   },
   sharedStudy: {
     studyId: "RO-SWITCHING",
-    question: "What fraction of ELDER, DISABILITY and K12 workers would enter CCARE?",
+    question: "What fraction of elder care and disability care workers would enter child care under the wage offer of each plan?",
     informsPlans: ["P-STATUS-QUO", "P-SUBSIDY", "P-WAGE", "P-PARITY"],
     indicativeCost: "$400,000–$600,000",
   },

@@ -197,50 +197,37 @@ object RunEngine:
   private val WAGE_WAGE       = WageProposal(17.40, "USD/hr", Provenance.Stipulated)
   private val WAGE_PARITY     = WageProposal(21.45, "USD/hr", Provenance.Measured)
 
-  // Eligible sectors per plan (determines which pools used for A-WORKFORCE-BEYOND-PAY)
-  // A pool is eligible when its workers' wages are <= proposed wage.
-  private val POOLS_STATUS_QUO =
-    Map(
-      "CCARE" -> ccarePool
-    ) // $15.13: adjacent at $14.58 also eligible, but no wage incentive to switch
-  private val POOLS_SUBSIDY =
-    Map(
-      "CCARE" -> ccarePool
-    ) // $15.13: same as status quo — subsidy plan adds no wage supplement
-  private val POOLS_WAGE =
-    Map("CCARE" -> ccarePool, "ELDER" -> elderPool, "DISABILITY" -> disabilityPool)
-  private val POOLS_PARITY = Map(
-    "CCARE"      -> ccarePool,
-    "ELDER"      -> elderPool,
-    "DISABILITY" -> disabilityPool,
-    "K12"        -> k12Pool
-  )
+  // Growth pool: child care workers only. Used for all pay-account ceilings.
+  // Decision (Tim Rochford, 2026-12-30): past growth in other care sectors is not counted
+  // as child care supply — those workers joined other sectors.
+  // Decision (Tim Rochford, 2026-12-30): public pre-K and school staff are not counted as
+  // recruits — the plan matches their median pay, so it offers them no raise at the median.
+  def growthPool: Map[String, WorkerPool] = Map("CCARE" -> ccarePool)
 
-  // Adjacent workers (non-CCARE) wage-eligible to switch under each plan.
-  // Used to compute the switching ceiling for A-WORKFORCE-BEYOND-PAY.
-  // Source: SYN_SEC_LABOR_QTR.txt + SYN_OCC_WAGE_YR.txt (2024 headcounts).
-  private val ADJACENT_WORKERS_WAGE: Int =
-    267 + 177 // ELDER+DISABILITY, 2024 headcount, wage $14.58 <= $17.40
-  private val ADJACENT_WORKERS_PARITY: Int =
-    267 + 177 + 889 // +K12 (wage $21.45 <= $21.45), 2024 headcount
+  // Switching sources: workers in adjacent sectors who could move in under higher-pay plans.
+  // Source: SYN_SEC_LABOR_QTR.txt (2024 headcounts). No switching under status-quo or subsidy.
+  val SWITCHING_ADJACENT: Map[String, Int] = Map("ELDER" -> 267, "DISABILITY" -> 177)
+
+  private val ADJACENT_WORKERS_WAGE: Int   = SWITCHING_ADJACENT.values.sum // 444
+  private val ADJACENT_WORKERS_PARITY: Int = SWITCHING_ADJACENT.values.sum // 444
 
   // ── Accounts ─────────────────────────────────────────────────────────────
 
   private val ACCOUNT_WORKFORCE_PAY = Account(
     accountId = "A-WORKFORCE-PAY",
     description =
-      "Workforce compensation account: organic net growth in sectors whose current wage is at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.",
+      "Workforce compensation account: child care's own net growth, in years where the actual wage was at or below the proposed wage. Covers retention and direct-hire effects within the existing wage-eligible pool.",
     units = "net new staff",
-    scope = "SYN state-wide NAICS 624410 (+ adjacent at parity where wage-eligible)",
+    scope = "SYN state-wide NAICS 624410",
     provenance = Provenance.Measured
   )
 
   private val ACCOUNT_WORKFORCE_BEYOND_PAY = Account(
     accountId = "A-WORKFORCE-BEYOND-PAY",
     description =
-      "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120, 611110) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.",
+      "Sector-switching account: workers drawn from adjacent care sectors (NAICS 623110, 624120) by the wage offer. Note: requirements define a broader 'beyond pay' account covering non-wage barriers (difficulty of work, career paths); that account is not yet implemented. Supply is scaled by sector-switching-fraction θ ∈ [0.0, 0.8]. K-5: shared pool — over-counting risk noted.",
     units = "net new staff",
-    scope = "SYN state-wide NAICS 623110 + 624120 + 611110 (adjacent to NAICS 624410)",
+    scope = "SYN state-wide NAICS 623110 + 624120 (adjacent to NAICS 624410)",
     provenance = Provenance.Measured
   )
 
@@ -263,7 +250,7 @@ object RunEngine:
     assumptions = Vector(
       "Wage offer draws workers from adjacent care sectors",
       "Sector-switching fraction θ unidentified — swept over [0.0, 0.8]",
-      "Adjacent sectors: NAICS 623110, 624120 (and 611110 under P-PARITY)"
+      "Adjacent sectors: NAICS 623110, 624120"
     ),
     heldFixed = Vector("K-12 enrollment held fixed (no net K-12 job loss)", "MN Rules 9502 ratios")
   )
@@ -317,25 +304,23 @@ object RunEngine:
   private val CONNECTED_SECTOR_INFO = SharedWorkerPoolInfo(
     sectors = Vector("CCARE", "ELDER", "DISABILITY", "K12"),
     sharedAssumption =
-      "No simultaneous demand shock in adjacent sectors (NAICS 623110, 624120, 611110) " +
-        "during 2025–2027 planning horizon. If another sector raises wages or expands " +
-        "simultaneously, available switching workers decline and all plans drawing from " +
-        "the shared pool are affected. Source: SYN_SEC_LABOR_QTR.txt. Provenance: Assumed.",
+      "No simultaneous demand shock in adjacent sectors during 2025–2027 planning horizon. " +
+        "If another sector raises wages or expands simultaneously, available switching workers " +
+        "decline and all plans drawing from the shared pool are affected.",
     sectorsDrawnFrom = Map(
       "P-STATUS-QUO" -> Vector("CCARE"),
       "P-SUBSIDY"    -> Vector("CCARE"),
       "P-WAGE"       -> Vector("CCARE", "ELDER", "DISABILITY"),
-      "P-PARITY"     -> Vector("CCARE", "ELDER", "DISABILITY", "K12")
+      "P-PARITY"     -> Vector("CCARE", "ELDER", "DISABILITY")
     ),
     sharedStudy = SectorStudy(
       studyId = "RO-SWITCHING",
       question =
-        "What fraction of ELDER (NAICS 623110), DISABILITY (NAICS 624120) and K12 " +
-          "(NAICS 611110) workers would enter CCARE under the wage offer of each plan?",
+        "What fraction of elder care and disability care workers would enter child care " +
+          "under the wage offer of each plan?",
       informsPlans = Vector("P-WAGE", "P-PARITY"),
       indicativeCost =
-        "$400,000–$600,000: linked survey of workers in adjacent sectors; 12 months. " +
-          "Informs P-WAGE and P-PARITY, which draw from the shared adjacent-sector pool."
+        "$400,000–$600,000: linked survey of workers in adjacent sectors; 12 months."
     )
   )
 
@@ -357,10 +342,10 @@ object RunEngine:
       ),
       whatRelaxesIt =
         "Availability of a free or affordable center slot that fits the household's " +
-          "work hours in its region. D-5 sourcing order: map this limit before any preference is inferred.",
+          "work hours in its region.",
       relaxationCost =
         "No direct cost — the constraint relaxes when supply-side conditions change. " +
-          "Preference is not inferred before slots exist (DR-6, D-5).",
+          "Preference is not inferred before slots exist.",
       isCannotOrWont = "wont",
       ratifiedBy = "Tim Rochford",
       provenance = "Measured (SYN_HH_SURVEY 2022–2023)"
@@ -379,11 +364,11 @@ object RunEngine:
       ),
       whatRelaxesIt =
         "Increase in licensing agency throughput: additional inspector FTEs, digital intake " +
-          "system, or rule streamlining (J-1). " +
+          "system, or rule streamlining. " +
           "Provider non-expansion is traced to this throughput limit, not to unwillingness.",
       relaxationCost =
         "$200,000–$500,000 annually per additional inspector FTE + digital intake; " +
-          "stipulated, ratified 2026-12-20 by Tim Rochford (J-1)",
+          "stipulated, ratified 2026-12-20 by Tim Rochford",
       isCannotOrWont = "cannot",
       ratifiedBy = "Tim Rochford",
       provenance =
@@ -432,10 +417,9 @@ object RunEngine:
       affectedSectors =
         Vector(CareSubsector.ChildCare, CareSubsector.ElderCare, CareSubsector.DisabilityCare),
       description =
-        "Child care workers share a workforce with elder care (NAICS 623110) and " +
-          "disability care (NAICS 624120). Plans drawing from adjacent sectors may " +
-          "over-count available capacity if those sectors face simultaneous demand growth. " +
-          "Source: SYN_SEC_LABOR_QTR.txt (SD-2); SYN_OCC_WAGE_YR.txt (wage comparison).",
+        "Child care workers share a workforce with elder care and disability care workers. " +
+          "Plans drawing from adjacent sectors may over-count available capacity " +
+          "if those sectors face simultaneous demand growth.",
       warrantState = CapacityBounded
     )
 
@@ -448,10 +432,9 @@ object RunEngine:
         CareSubsector.PreK
       ),
       description =
-        "P-PARITY draws workers from child care, elder care (NAICS 623110), " +
-          "disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). " +
-          "Simultaneous demand growth in any adjacent sector would reduce the pool " +
-          "available to child care. Source: SYN_SEC_LABOR_QTR.txt; SYN_CRED_ELIGIBILITY.txt.",
+        "This plan draws on child care, elder care and disability care workers. " +
+          "Public pre-K and schools hire from the same workers, and could draw staff away. " +
+          "They are not counted as a source.",
       warrantState = CapacityBounded
     )
 
@@ -754,7 +737,6 @@ object RunEngine:
     def makeCells(
         plan: Plan,
         wageProposal: WageProposal,
-        pools: Map[String, WorkerPool],
         adjacentWorkers: Int,
         includesPipeline: Boolean,
         scenario: Scenario
@@ -762,8 +744,31 @@ object RunEngine:
 
       val floor = floorStaffed.value.toDouble
 
+      // F2: extra conditions for plans drawing from adjacent sectors (replaces "child care workers only")
+      val switchingNote: Vector[String] =
+        if adjacentWorkers > 0 then
+          Vector(
+            "elder care and disability care staff could switch in; those sectors' own growth is not counted"
+          ) ++ (
+            if wageProposal.proposedWage > CCARE_WAGE_HIST_RANGE._2 then
+              Vector(
+                f"past growth was at pay of $$${CCARE_WAGE_HIST_RANGE._1}%.2f–$$${CCARE_WAGE_HIST_RANGE._2}%.2f an hour; this plan pays more"
+              )
+            else Vector.empty[String]
+          ) ++ (
+            if plan.planId == "P-PARITY" then
+              Vector(
+                "public pre-K and school staff not counted as recruits (the plan matches their median pay)"
+              )
+            else Vector.empty[String]
+          )
+        else Vector.empty[String]
+
       // A-WORKFORCE-PAY cells: organic growth only, weight point has no effect
-      val payCeiling = payAccountCeiling(wageProposal, pools)
+      val payCeiling = payAccountCeiling(wageProposal, growthPool)
+      val planConditions =
+        if switchingNote.nonEmpty then switchingNote ++ payCeiling.conditions.drop(1)
+        else payCeiling.conditions
       val payLow = SweepCell(
         plan = plan,
         account = ACCOUNT_WORKFORCE_PAY,
@@ -777,14 +782,16 @@ object RunEngine:
           upperBound = payCeiling.value.toDouble,
           openLimits = Vector.empty,
           warrantState = CapacityBounded,
-          conditions = floorStaffed.conditions ++ payCeiling.conditions
+          conditions = floorStaffed.conditions ++ planConditions
         )
       )
       val payHigh = payLow.copy(weightPoint = WP_HIGH)
 
       // A-WORKFORCE-BEYOND-PAY cells: switching effect applies
-      val beyondLowCeiling  = switchingCeiling(wageProposal, pools, adjacentWorkers, WP_LOW.value)
-      val beyondHighCeiling = switchingCeiling(wageProposal, pools, adjacentWorkers, WP_HIGH.value)
+      val beyondLowCeiling =
+        switchingCeiling(wageProposal, growthPool, adjacentWorkers, WP_LOW.value)
+      val beyondHighCeiling =
+        switchingCeiling(wageProposal, growthPool, adjacentWorkers, WP_HIGH.value)
 
       val pipelineOpenLimits: Vector[String] =
         if includesPipeline then
@@ -793,6 +800,12 @@ object RunEngine:
           )
         else Vector.empty
 
+      val beyondLowConditions =
+        if switchingNote.nonEmpty then switchingNote ++ beyondLowCeiling.conditions.drop(1)
+        else beyondLowCeiling.conditions
+      val beyondHighConditions =
+        if switchingNote.nonEmpty then switchingNote ++ beyondHighCeiling.conditions.drop(1)
+        else beyondHighCeiling.conditions
       val beyondLow = SweepCell(
         plan = plan,
         account = ACCOUNT_WORKFORCE_BEYOND_PAY,
@@ -806,51 +819,25 @@ object RunEngine:
           upperBound = beyondHighCeiling.value.toDouble, // upper bound uses high θ
           openLimits = pipelineOpenLimits,
           warrantState = CapacityBounded,
-          conditions = floorStaffed.conditions ++ beyondLowCeiling.conditions
+          conditions = floorStaffed.conditions ++ beyondLowConditions
         )
       )
       val beyondHigh = beyondLow.copy(
         weightPoint = WP_HIGH,
         result = beyondLow.result.copy(
           value = beyondHighCeiling.value.toDouble,
-          conditions = floorStaffed.conditions ++ beyondHighCeiling.conditions
+          conditions = floorStaffed.conditions ++ beyondHighConditions
         )
       )
 
       Vector(payLow, payHigh, beyondLow, beyondHigh)
 
-    val statusQuoCells = makeCells(
-      PLAN_STATUS_QUO,
-      WAGE_STATUS_QUO,
-      POOLS_STATUS_QUO,
-      0,
-      false,
-      SCENARIO_BASELINE
-    )
-    val subsidyCells = makeCells(
-      PLAN_SUBSIDY,
-      WAGE_SUBSIDY,
-      POOLS_SUBSIDY,
-      0,
-      false,
-      SCENARIO_BASELINE
-    )
-    val wageCells = makeCells(
-      PLAN_WAGE,
-      WAGE_WAGE,
-      POOLS_WAGE,
-      ADJACENT_WORKERS_WAGE,
-      true,
-      SCENARIO_WAGE_PARITY
-    )
-    val parityCells = makeCells(
-      PLAN_PARITY,
-      WAGE_PARITY,
-      POOLS_PARITY,
-      ADJACENT_WORKERS_PARITY,
-      false,
-      SCENARIO_WAGE_PARITY
-    )
+    val statusQuoCells = makeCells(PLAN_STATUS_QUO, WAGE_STATUS_QUO, 0, false, SCENARIO_BASELINE)
+    val subsidyCells   = makeCells(PLAN_SUBSIDY, WAGE_SUBSIDY, 0, false, SCENARIO_BASELINE)
+    val wageCells =
+      makeCells(PLAN_WAGE, WAGE_WAGE, ADJACENT_WORKERS_WAGE, true, SCENARIO_WAGE_PARITY)
+    val parityCells =
+      makeCells(PLAN_PARITY, WAGE_PARITY, ADJACENT_WORKERS_PARITY, false, SCENARIO_WAGE_PARITY)
 
     val allCells = statusQuoCells ++ subsidyCells ++ wageCells ++ parityCells
 
@@ -877,21 +864,15 @@ object RunEngine:
     def accountResults(
         plan: Plan,
         wageProposal: WageProposal,
-        pools: Map[String, WorkerPool],
         adjacentWorkers: Int,
         includesPipeline: Boolean,
         cells: Vector[SweepCell]
     ): Vector[AccountResult] =
-      val payCeiling    = payAccountCeiling(wageProposal, pools)
+      val payCeiling    = payAccountCeiling(wageProposal, growthPool)
       val payVerdict    = assignVerdict(cells.filter(_.account.accountId == "A-WORKFORCE-PAY"))
       val beyondCells   = cells.filter(_.account.accountId == "A-WORKFORCE-BEYOND-PAY")
       val beyondVerdict = assignVerdict(beyondCells)
-      val beyondCeiling = switchingCeiling(
-        wageProposal,
-        pools,
-        adjacentWorkers,
-        WP_LOW.value
-      )
+      val beyondCeiling = switchingCeiling(wageProposal, growthPool, adjacentWorkers, WP_LOW.value)
       Vector(
         AccountResult(
           accountId = "A-WORKFORCE-PAY",
@@ -983,7 +964,7 @@ object RunEngine:
           then
             " Applies to the child care target only. Other care sectors and schools hire from the same workers."
           else ""
-        s"Depends on how many workers in other care jobs and schools would move into child care. The records can't say.$sharedNote"
+        s"Depends on how many workers in elder care and disability care would move into child care. The records can't say.$sharedNote"
       case CannotTellYet(_) =>
         val sharedNote =
           if plan.planId == "P-WAGE"
@@ -1007,7 +988,7 @@ object RunEngine:
           Vector("Staffing misses across all tested accounts and scenarios.")
         case DependsOn(variable, (lo, hi)) =>
           Vector(
-            "Verdict depends on how many workers would move in from other care jobs and schools " +
+            "Verdict depends on how many workers would move in from elder care and disability care " +
               s"(the share was swept from $lo to $hi). The share is not in the records."
           )
         case CannotTellYet(limits) =>
@@ -1017,7 +998,7 @@ object RunEngine:
     def dependsOnCard(v: Verdict): Option[TriggerCard] = v match
       case DependsOn(variable, (lo, hi)) =>
         Some(TriggerCard(
-          indicator = "Share of workers in other care jobs and schools moving into child care",
+          indicator = "Share of workers in elder care and disability care moving into child care",
           threshold = "Watch for a measured share; the records can't say yet",
           reviewDate = LocalDate.of(2027, 6, 30),
           linkedClaimIds = Vector("C-001"),
@@ -1029,13 +1010,34 @@ object RunEngine:
     def makePlanResult(
         plan: Plan,
         wageProposal: WageProposal,
-        pools: Map[String, WorkerPool],
         adjacentWorkers: Int,
         includesPipeline: Boolean,
         cells: Vector[SweepCell],
         verdict: Verdict
     ): PlanRunResult =
-      val ceilingBase    = payAccountCeiling(wageProposal, pools)
+      val ceilingBase = payAccountCeiling(wageProposal, growthPool)
+      // F2: same switching conditions as makeCells
+      val switchingNote: Vector[String] =
+        if adjacentWorkers > 0 then
+          Vector(
+            "elder care and disability care staff could switch in; those sectors' own growth is not counted"
+          ) ++ (
+            if wageProposal.proposedWage > CCARE_WAGE_HIST_RANGE._2 then
+              Vector(
+                f"past growth was at pay of $$${CCARE_WAGE_HIST_RANGE._1}%.2f–$$${CCARE_WAGE_HIST_RANGE._2}%.2f an hour; this plan pays more"
+              )
+            else Vector.empty[String]
+          ) ++ (
+            if plan.planId == "P-PARITY" then
+              Vector(
+                "public pre-K and school staff not counted as recruits (the plan matches their median pay)"
+              )
+            else Vector.empty[String]
+          )
+        else Vector.empty[String]
+      val planConditions =
+        if switchingNote.nonEmpty then switchingNote ++ ceilingBase.conditions.drop(1)
+        else ceilingBase.conditions
       val planWarnVector = planWarnings.getOrElse(plan.planId, Vector.empty)
       PlanRunResult(
         plan = plan,
@@ -1044,15 +1046,9 @@ object RunEngine:
         verdict = verdict,
         warrantState = CapacityBounded,
         reachStatement = reachText(plan, verdict, floorStaffed.value, ceilingBase.value),
-        conditions = floorStaffed.conditions ++ ceilingBase.conditions,
-        accountResults = accountResults(
-          plan,
-          wageProposal,
-          pools,
-          adjacentWorkers,
-          includesPipeline,
-          cells
-        ),
+        conditions = floorStaffed.conditions ++ planConditions,
+        accountResults =
+          accountResults(plan, wageProposal, adjacentWorkers, includesPipeline, cells),
         costOfWaiting = costOfWaitingText(verdict),
         actionItems = actionItemsFor(plan, verdict, ceilingBase),
         dependsOnTriggerCard = dependsOnCard(verdict),
@@ -1060,37 +1056,12 @@ object RunEngine:
       )
 
     val planResults = Vector(
-      makePlanResult(
-        PLAN_STATUS_QUO,
-        WAGE_STATUS_QUO,
-        POOLS_STATUS_QUO,
-        0,
-        false,
-        statusQuoCells,
-        verdictStatusQuo
-      ),
-      makePlanResult(
-        PLAN_SUBSIDY,
-        WAGE_SUBSIDY,
-        POOLS_SUBSIDY,
-        0,
-        false,
-        subsidyCells,
-        verdictSubsidy
-      ),
-      makePlanResult(
-        PLAN_WAGE,
-        WAGE_WAGE,
-        POOLS_WAGE,
-        ADJACENT_WORKERS_WAGE,
-        true,
-        wageCells,
-        verdictWage
-      ),
+      makePlanResult(PLAN_STATUS_QUO, WAGE_STATUS_QUO, 0, false, statusQuoCells, verdictStatusQuo),
+      makePlanResult(PLAN_SUBSIDY, WAGE_SUBSIDY, 0, false, subsidyCells, verdictSubsidy),
+      makePlanResult(PLAN_WAGE, WAGE_WAGE, ADJACENT_WORKERS_WAGE, true, wageCells, verdictWage),
       makePlanResult(
         PLAN_PARITY,
         WAGE_PARITY,
-        POOLS_PARITY,
         ADJACENT_WORKERS_PARITY,
         false,
         parityCells,
@@ -1100,17 +1071,12 @@ object RunEngine:
 
     // ── 8. Measurement definition results (S1) ────────────────────────────
     // Show DEF-STAFFED and DEF-LICENSED side by side for the wage-parity plan.
-    val licensedParityCeiling = switchingCeiling(
-      WAGE_PARITY,
-      POOLS_PARITY,
-      ADJACENT_WORKERS_PARITY,
-      WP_HIGH.value
-    )
+    val licensedParityCeiling =
+      switchingCeiling(WAGE_PARITY, growthPool, ADJACENT_WORKERS_PARITY, WP_HIGH.value)
     val licensedParityVerdict = {
       val lFloor = floorLicensed.value.toDouble
-      val lowC = switchingCeiling(WAGE_PARITY, POOLS_PARITY, ADJACENT_WORKERS_PARITY, WP_LOW.value)
-      val highC =
-        switchingCeiling(WAGE_PARITY, POOLS_PARITY, ADJACENT_WORKERS_PARITY, WP_HIGH.value)
+      val lowC   = switchingCeiling(WAGE_PARITY, growthPool, ADJACENT_WORKERS_PARITY, WP_LOW.value)
+      val highC  = switchingCeiling(WAGE_PARITY, growthPool, ADJACENT_WORKERS_PARITY, WP_HIGH.value)
       val cells2 = Vector(
         SweepCell(
           PLAN_PARITY,
@@ -1149,7 +1115,7 @@ object RunEngine:
     }
     // θ_critical: the switching fraction at which ceiling = floor.
     // Both panels use today's-mix floor (E3: keep the staffed-vs-licensed panel at today's mix).
-    val organicParity = payAccountCeiling(WAGE_PARITY, POOLS_PARITY).value
+    val organicParity = payAccountCeiling(WAGE_PARITY, growthPool).value
     val thetaCritStaffed = if ADJACENT_WORKERS_PARITY > 0 then
       f"${(floorStaffedTodayMix.value.toDouble - organicParity) / ADJACENT_WORKERS_PARITY}%.3f"
     else "N/A"
@@ -1191,7 +1157,7 @@ object RunEngine:
       questioner = manifest.questioner,
       floor = floorStaffed,
       staffedFloorTodayMix = floorStaffedTodayMix,
-      ceiling = payAccountCeiling(WAGE_SUBSIDY, POOLS_SUBSIDY),
+      ceiling = payAccountCeiling(WAGE_SUBSIDY, growthPool),
       sweepResult = sweepResult,
       warnings = warnings,
       plans = planResults,

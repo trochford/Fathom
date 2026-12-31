@@ -29,7 +29,7 @@ def choiceSetChangeWarning(
       actorType = actorType,
       addedOptions = added,
       removedOptions = removed,
-      description = s"Plan ${plan.planId} changes choice set for $actorType: " +
+      description = s"This plan changes choice set for $actorType: " +
         s"${added.size} added, ${removed.size} removed.",
       triggerCard = TriggerCard(
         indicator = s"Jobs open to $actorType",
@@ -59,7 +59,7 @@ def hiddenAttributeWarning(
       warningId = s"K2-${plan.planId}-$attributeLabel",
       attributeLabel = attributeLabel,
       planId = plan.planId,
-      description = s"Plan ${plan.planId} may narrow the gap on '$attributeLabel', " +
+      description = s"This plan may narrow the gap on '$attributeLabel', " +
         "which is not measured in the available data. " +
         "Historical variation recorded; other attributes did not vary enough to separate the effect.",
       triggerCard = TriggerCard(
