@@ -83,10 +83,11 @@ const makeTriggerCard = (): TriggerCard => ({
   rationale: "Hiring below threshold invalidates the account.",
 });
 
-const makeWarning = (id: string): FathomWarning => ({
+const makeWarning = (id: string, informsPlans: string[] = []): FathomWarning => ({
   type: "SharedPool",
   warningId: id,
   description: "The plan draws from a shared worker pool.",
+  informsPlans,
   triggerCard: makeTriggerCard(),
 });
 
@@ -260,6 +261,23 @@ describe("renderTriggerCards", () => {
       description: "This plan will add 500 workers.",
     };
     expect(() => renderTriggerCards({ warnings: [bad], watermark: W })).toThrow(/check_render/);
+  });
+
+  it("shows plan name in heading when informsPlans has one entry", () => {
+    const html = renderTriggerCards({
+      warnings: [makeWarning("W1", ["P-PARITY"])],
+      watermark: W,
+    });
+    expect(html).toContain("Subsidy plus pre-K pay");
+  });
+
+  it("two warnings with different plans have distinct headings", () => {
+    const html = renderTriggerCards({
+      warnings: [makeWarning("W1", ["P-WAGE"]), makeWarning("W2", ["P-PARITY"])],
+      watermark: W,
+    });
+    expect(html).toContain("Subsidy, $17.40 pay");
+    expect(html).toContain("Subsidy plus pre-K pay");
   });
 });
 
@@ -955,6 +973,7 @@ const makeParityWarnings = (): FathomWarning[] => [
     warningId: "K1-P-PARITY-CareWorker-with-BAECE",
     description:
       "P-PARITY adds BAECE credential pathway. Workers with BAECE gain access to K12-LT roles (SYN_CRED_ELIGIBILITY R000004). Choice set expands beyond child care.",
+    informsPlans: ["P-PARITY"],
     triggerCard: {
       indicator: "CareWorker-with-BAECE credential role set",
       threshold: "K12-LT added to eligible roles",
@@ -968,6 +987,7 @@ const makeParityWarnings = (): FathomWarning[] => [
     warningId: "K2-P-PARITY-schedule-fit-and-workload-vs-K12",
     description:
       "P-PARITY closes the pay gap with K12 but schedule-fit and workload are not measured in SYN_JOB_ATTRIBUTE for K12-LT. Historical pay gap variation measurable; whether workers switch depends on unmeasured attributes.",
+    informsPlans: ["P-PARITY"],
     triggerCard: {
       indicator: "schedule-fit-and-workload-vs-K12 not in SYN_JOB_ATTRIBUTE",
       threshold: "K12-LT absent from SYN_JOB_ATTRIBUTE",
@@ -981,6 +1001,7 @@ const makeParityWarnings = (): FathomWarning[] => [
     warningId: "K3-P-PARITY-CCARE-proposed-wage-P-PARITY",
     description:
       "Proposed wage $21.45/hr for P-PARITY exceeds the CCARE historical range (SYN_OCC_WAGE_YR 2020–2024: $13.75–$15.13). No historical precedent for workforce response at this wage level.",
+    informsPlans: ["P-PARITY"],
     triggerCard: {
       indicator: "CCARE-proposed-wage-P-PARITY",
       threshold: "Historical max: $15.13/hr",
@@ -994,6 +1015,7 @@ const makeParityWarnings = (): FathomWarning[] => [
     warningId: "K5-P-PARITY",
     description:
       "P-PARITY draws workers from child care, elder care (NAICS 623110), disability care (NAICS 624120), and public pre-K/K-12 (NAICS 611110). Simultaneous demand growth in any adjacent sector would reduce the pool.",
+    informsPlans: ["P-PARITY"],
     triggerCard: {
       indicator: "Shared worker pool: CCARE+ELDER+DISABILITY+K12",
       threshold: "Simultaneous demand shock in adjacent sector",
@@ -1069,6 +1091,7 @@ describe("renderOptionScreen — Phase 5 (K-1 to K-5 per-plan warnings)", () => 
       type: "SharedPool",
       warningId: "K5-TEST",
       description: '<script>alert("xss")</script>',
+      informsPlans: [],
       triggerCard: makeTriggerCard(),
     };
     const row = {

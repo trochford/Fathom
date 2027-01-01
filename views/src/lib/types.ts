@@ -45,6 +45,7 @@ export interface FathomWarning {
   type: WarningType;
   warningId: string;
   description: string;
+  informsPlans: string[];
   triggerCard: TriggerCard;
 }
 

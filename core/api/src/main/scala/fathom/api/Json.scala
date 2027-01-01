@@ -257,11 +257,14 @@ object Json:
     case _: ResponderHeldFixed => "ResponderHeldFixed"
 
   private def encodeWarning(w: FathomWarning): String =
-    val tpe = warningTypeName(w)
-    val tc  = encodeTriggerCard(w.triggerCard)
+    val tpe       = warningTypeName(w)
+    val tc        = encodeTriggerCard(w.triggerCard)
+    val plansJson = w.informsPlans.map(p => s""""${escape(p)}"""").mkString("[", ", ", "]")
     val baseJson = s"""{"type": "$tpe", "warningId": "${escape(
         w.warningId
-      )}", "description": "${escape(w.description)}", "triggerCard": $tc"""
+      )}", "description": "${escape(
+        w.description
+      )}", "informsPlans": $plansJson, "triggerCard": $tc"""
     val extra = w match
       case c: ChoiceSetChange =>
         val added = c.addedOptions.map(o => s""""${escape(o.value)}"""").mkString("[", ", ", "]")
