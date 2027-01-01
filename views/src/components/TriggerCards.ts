@@ -42,9 +42,14 @@ export function renderTriggerCards(data: TriggerCardsData): string {
         throw new Error(`check_render failed on warning ${w.warningId}: ${check.detail}`);
       }
       const plainName = WARNING_PLAIN_NAMES[w.type] ?? w.type;
+      const planSuffix =
+        w.informsPlans.length > 0
+          ? ` — ${w.informsPlans.map((p) => plain("plan", p)).join(", ")}`
+          : "";
+      const heading = `${plainName}${planSuffix}`;
       return renderCard({
-        heading: plainName,
-        headingHtml: escHtml(plainName),
+        heading,
+        headingHtml: `${escHtml(plainName)}${escHtml(planSuffix)}`,
         headingTechnical: `${linkWarningType(w.type)} · ${escHtml(w.warningId)}`,
         badge: "",
         description: w.description,

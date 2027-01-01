@@ -10,6 +10,7 @@ sealed trait FathomWarning:
   def warningId: String
   def description: String
   def triggerCard: TriggerCard
+  def informsPlans: Vector[String]
 
 // K-1: Plan changes the choice set for some actor type before the verdict is run.
 final case class ChoiceSetChange(
@@ -18,7 +19,8 @@ final case class ChoiceSetChange(
     addedOptions: Vector[OptionId],
     removedOptions: Vector[OptionId],
     description: String,
-    triggerCard: TriggerCard
+    triggerCard: TriggerCard,
+    informsPlans: Vector[String] = Vector.empty
 ) extends FathomWarning
 
 // K-2: Plan narrows gap on an attribute not measured in the data.
@@ -27,7 +29,8 @@ final case class HiddenAttribute(
     attributeLabel: String,
     planId: String,
     description: String,
-    triggerCard: TriggerCard
+    triggerCard: TriggerCard,
+    informsPlans: Vector[String] = Vector.empty
 ) extends FathomWarning
 
 // K-3: Input pushed beyond the historical range.
@@ -37,7 +40,8 @@ final case class OutOfRange(
     historicalRange: (Double, Double),
     projectedValue: Double,
     description: String,
-    triggerCard: TriggerCard
+    triggerCard: TriggerCard,
+    informsPlans: Vector[String] = Vector.empty
 ) extends FathomWarning
 
 // K-4: An authority is modelled as a fixed environment (not a responding actor).
@@ -46,7 +50,8 @@ final case class ResponderHeldFixed(
     actorId: String,
     heldFixedAs: String,
     description: String,
-    triggerCard: TriggerCard
+    triggerCard: TriggerCard,
+    informsPlans: Vector[String] = Vector.empty
 ) extends FathomWarning
 
 // K-5: Shared worker pool flag raised.
@@ -54,7 +59,8 @@ final case class SharedPool(
     warningId: String,
     affectedSectors: Vector[String],
     description: String,
-    triggerCard: TriggerCard
+    triggerCard: TriggerCard,
+    informsPlans: Vector[String] = Vector.empty
 ) extends FathomWarning
 
 // ─── Trigger card (K-6) ───────────────────────────────────────────────────────

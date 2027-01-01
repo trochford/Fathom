@@ -156,20 +156,23 @@ def generateWarnings(
     reviewDate: java.time.LocalDate,
     linkedClaimIds: Vector[String]
 ): WarningSet =
-  val ws = scala.collection.mutable.ArrayBuffer.empty[FathomWarning]
+  val ws    = scala.collection.mutable.ArrayBuffer.empty[FathomWarning]
+  val plans = Vector(plan.planId)
   for (actorType, before, after) <- choiceSetChanges do
     choiceSetChangeWarning(plan, actorType, before, after, reviewDate, linkedClaimIds)
-      .foreach(ws.addOne)
+      .foreach(w => ws.addOne(w.copy(informsPlans = plans)))
   for (attr, variation, otherVaried) <- hiddenAttributes do
     hiddenAttributeWarning(plan, attr, variation, otherVaried, reviewDate, linkedClaimIds)
-      .foreach(ws.addOne)
+      .foreach(w => ws.addOne(w.copy(informsPlans = plans)))
   for (inputId, range, projected) <- outOfRangeInputs do
     outOfRangeWarning(inputId, range, projected, reviewDate, linkedClaimIds)
-      .foreach(ws.addOne)
+      .foreach(w => ws.addOne(w.copy(informsPlans = plans)))
   for (actorId, heldAs) <- heldFixedActors do
     responderHeldFixedWarning(actorId, heldAs, reviewDate, linkedClaimIds)
-      .foreach(ws.addOne)
+      .foreach(w => ws.addOne(w.copy(informsPlans = plans)))
   sharedPoolFlag.foreach { flag =>
-    ws.addOne(sharedPoolWarningFromFlag(flag, reviewDate, linkedClaimIds))
+    ws.addOne(sharedPoolWarningFromFlag(flag, reviewDate, linkedClaimIds).copy(informsPlans =
+      plans
+    ))
   }
   WarningSet(ws.toVector)
